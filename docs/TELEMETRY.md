@@ -124,7 +124,9 @@ order n; which lines players pick = `CropPoint` by CF02. Only talent purchases a
   (also from `BindToClose`, so stopping a server or a playtest counts as a quit); Telemetry writes `LastQuit` there.
   `PlayerProfile.IsNew(player)` (no stored record and no legacy data) gives `Session`'s `new` / `returning`.
 - **Quit area:** the running stage, else `garden` on the garden island, else the score panel's place (`hub` or the world name;
-  `PlayerTimerHandler` pushes it with `Telemetry.SetArea`, because it forgets the panel in its own `PlayerRemoving`).
+  `PlayerTimerHandler` pushes it with `Telemetry.SetArea`, because it forgets the panel in its own `PlayerRemoving`). A leaving
+  player's character is already gone, so the garden check uses a sample taken every second. Idle quits recorded up to 2026-11-28 never
+  say `garden`: read their `hub` (or world / stage) as possibly the garden.
 - The kill-script variants (16 + 8 copies + `DebugBaseplate`) carry one line each that marks the character; edit them as content changes on
   disk (never move or rename the folders), with the usual copy discipline (LAYOUT.md → Reusable script variants) and the `ServerStorage.StageKit` copies.
 

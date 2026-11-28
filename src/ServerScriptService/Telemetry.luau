@@ -33,6 +33,7 @@ local REPORT_COOLDOWN = 1 -- seconds; a second kill / fall report within it is d
 -- cancelled the run, which starts a ghost run that GateExit ends a moment later; such a run ending by "exit" sends nothing
 local GHOST_TIME = 2
 local SESSION_WAIT = 15 -- seconds to wait for the client's platform before Session logs "unknown"
+local AREA_INTERVAL = 1 -- seconds between samples of who stands on the garden island (idleArea)
 local RATE_BASE, RATE_PER_PLAYER = 100, 15 -- events per minute and server (the API allows 120 + 20 × CCU per experience)
 local PLATFORMS = { touch = true, gamepad = true, keyboard = true }
 local DEATH_BUCKETS = { { 0, "0" }, { 2, "1-2" }, { 5, "3-5" }, { 10, "6-10" } } -- above the last: "11+"
@@ -50,7 +51,7 @@ local Telemetry = {}
 --   run = { id, stage, startClock, cp (position of the current checkpoint, 0 before the first), maxStep, deaths, loadout,
 --     queue (events held back while the run is younger than GHOST_TIME) } or nil, lastStage (key of the last run's stage),
 --   lastActivity (os.clock of the last checkpoint / run start / run end / join), lastReport, clientKill = { part, at },
---   platform, area (score panel key, SetArea), fails = { [key] = { stage, segment, cause, count } },
+--   platform, area (score panel key, SetArea), onGarden (last sample), fails = { [key] = { stage, segment, cause, count } },
 --   reached = { [stage key] = furthest checkpoint position this session (0 = a run started, none reached) } (FB2 progress)
 -- }
 local states = {}
@@ -568,20 +569,32 @@ report.OnServerEvent:Connect(function(player, kind, arg)
 	countFail(player, if run then run.stage.key else "none", if run then segment(run) else "#-", "fall")
 end)
 
--- Where an idle player is: the garden island, else the score panel's place ("hub" or a world name / stage key)
-local function idleArea(player: Player): string
+-- Whether the character stands on the garden island; nil without a character
+local function onIsland(player: Player): boolean?
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local garden = workspace:FindFirstChild("Garden")
 	local island = garden and garden:FindFirstChild("Island")
-	if root and island and island:IsA("BasePart") then
-		local offset = root.Position - island.Position
-		-- inside the island's disc (a cylinder along X: its diameter is Size.Y)
-		if Vector3.new(offset.X, 0, offset.Z).Magnitude < island.Size.Y / 2 then
-			return "garden"
-		end
+	if not (root and island and island:IsA("BasePart")) then
+		return nil
 	end
-	local key = states[player] and states[player].area
+	local offset = root.Position - island.Position
+	-- inside the island's disc (a cylinder along X: its diameter is Size.Y)
+	return Vector3.new(offset.X, 0, offset.Z).Magnitude < island.Size.Y / 2
+end
+
+-- Where an idle player is: the garden island, else the score panel's place ("hub" or a world name / stage key).
+-- A leaving player's character is gone before the leave callbacks run: the last sample (onGarden) answers then.
+local function idleArea(player: Player): string
+	local s = states[player]
+	local garden = onIsland(player)
+	if garden == nil then
+		garden = s and s.onGarden
+	end
+	if garden then
+		return "garden"
+	end
+	local key = s and s.area
 	return if key == nil or key == StageConfig.HubName then "hub" else key
 end
 
@@ -651,6 +664,18 @@ Players.PlayerRemoving:Connect(function(player)
 	task.delay(CLASSIFY_DELAY + 1, function() -- after a death classified during the leave
 		states[player] = nil
 	end)
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(AREA_INTERVAL)
+		for player, s in states do
+			local garden = onIsland(player)
+			if garden ~= nil then
+				s.onGarden = garden
+			end
+		end
+	end
 end)
 
 task.spawn(function()
