@@ -512,7 +512,7 @@ return {
 	["pet.critter.Slugs"] = "slugs",
 	["pet.critter.Raccoons"] = "raccoons",
 	["petDetail.aptLevel"] = "{name} {level} / {cap}",
-	["petDetail.aptDesc.Tending"] = "Harvests ripe crops and replants them while you are away",
+	["petDetail.aptDesc.Tending"] = "Harvests ripe crops and replants them",
 	["petDetail.aptDesc.Cuteness"] = "So cute that everyone pays you more while it is with you",
 	["petDetail.aptDesc.Scouting"] = "While it follows you, it fills the stages' rare-seed meters faster",
 	["petDetail.aptDesc.PestControl"] = "While you are away, it chases crows off the ripe crops in its reach",

@@ -35,6 +35,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 | HX0 | Hybrid plants: look prototype (Studio reviewer only) | ✔ | ✔ | – |
 | TR | Fruit trees: perennials on a 2 × 2 block, a stall tree and a rare obby tree ([EXPANSION §5.4](EXPANSION.md)); the first update after 1.0 | TR0–TR4 | ✔ (phone, Czech review open) | – |
 | PL | Field pet life: idle motion (PL1), eyes: blink + shut in a nap (PL2), owner reactions (PL3a), jobs (PL3b), followers (PL4) | PL1–PL3a, PL4 | PL1 (2 pets; full field and phone open), PL2, PL3a, PL4 (the user's look in play open) | – |
+| TD | Online tending: Tending pets also harvest and replant while the owner is online | steps 1–5 | server rules, messages, hop and pop (also from a second client), texts (Czech review open) | – |
 | HX1 | Hybrid breeding mechanic ([HYBRIDS.md](HYBRIDS.md)): main rules decided, numbers open | design only | – | – |
 | K1 | First-hour fixes (kid playtest 2026-11-01): Stage 5, G1 fallback, Double Jump world reward, hatch panel done; the rest is measured in M6a | partial | partial | – |
 | TH | Store thumbnails ([THUMBNAILS.md](THUMBNAILS.md) §8–9): logo, release candidates A1–A3, C1–C3; stud sign decision, grid tile test, kid test open | partial | – | – |
@@ -122,12 +123,57 @@ own (not in sync between clients, which is fine for a cosmetic). Cut into:
   woken in play (none came in 4 min). **Second client** (F7, 2026-11-28): a visitor 22 studs away saw another player's cat greet its
   owner; the visitor walking up to that player's panda got no greet. **Open:** the user's look in play.
 - **PL3b Jobs (not scoped):** a Tending pet turns to
-  and sniffs ripe crops in its reach (must not look like an online harvest: Tending works only during absences); a guard pet is alert in a
+  and sniffs ripe crops in its reach (it must not look like the harvest hop of TD); a guard pet is alert in a
   crow block (sits up, watches the sky, walks its reach) and dozes outside one; how lively by aptitudes (needs the feed to carry them).
 - **Checks per step:** one playtest boot without client errors; a look at 1, 3 and 5 pets on the own field at Lv 1 / 10 / 20 (sizes, no
   clipping into soil, plants or the neighbour square, label steady); a full own field plus visitor plots stays within the frame budget
   (GardenView's slow-frame step-down must not trigger more often than before); the pet still drops / moves / leaves its square through
   the real UI (FieldHand) with no leftover anchor, 💤 or model.
+
+### TD — Online tending (scoped 2026-11-29, the user; steps 1–5 done, Czech review open; order against 1.0 not set)
+Target: a Tending pet also harvests and replants while its owner is online. *Decided (user):* auto-harvest, not growth speed (EV2f loses
+that part); a ripe crop waits **60 s** for the owner; toasts only for milestones; the pet visibly acts. Rejected: telling every harvest.
+
+**Rules**
+- Online, a pet takes a crop that has been ripe in its reach for `CropConfig.TendOnlineDelaySeconds` (60) real seconds. Everything else is
+  as in an absence: the same per-planting roll (a lost one marks `Tried`; the crop waits for the owner), barn room, replant from the seeds
+  held (rare crops too), Shears, mastery, requests, Hall, trees picked once per pick count. Aptitude XP and crows do not change.
+- Only the periodic server pass tends. The settle before a field action and the leave settle never do, so a tap never loses its crop to a
+  pet. The pass runs every few seconds (Potato ripens in 10 s online), also when no growth elapsed since the last settle.
+- "Ripe since" is server memory per square (no new stored field; a rejoin restarts the 60 s, and the join settle takes ripe crops as
+  today). A tree counts from the first pass that finds fruit on it.
+
+**Work**
+1. **Done:** `economy_ev.py` models harvest-and-replant, absences and online (ECONOMY → Decisions (TD)). Base checks 15 / 15; EV 20 / 22
+   before (G1, G8) and after (G4, G9). *Accepted (the user, 2026-11-29):* G4 and G9, which fail from dropping the growth speed;
+   re-balance later with play data.
+2. **Done, Studio-validated** (2026-11-29, test profiles, Studio playtests): the server rules (`GardenField` `tendOnline`, `petHarvest`,
+   `petPick`; `CropConfig.TendOnlineDelaySeconds` / `TendPassSeconds`). A level-10 tender took a Potato 62 s after it ripened and a tree's
+   fruit after 60 s, one seed used, the square empty without one; a hand harvest within the 60 s worked; a full barn took nothing until
+   a sale; a lost roll stored `Tried` and the join settle left that crop; outside the reach nothing happened; the join settle harvested
+   as before (4 Potatoes, 8 Apples). Checked in code only: field actions never tend. Not run: Shears, a rare crop.
+3. **Done, Studio-validated** (2026-11-29, test profile): `Result("Tended", …)` for a crop level-up or a crop unlocked (a finished
+   request already has its toast). No harvest or barn-full toast. A pet's Potato gave ★1 and finished a request in one toast, its
+   Lettuce opened Onion in another, a plain harvest showed none. Not run: a level-up from a tree pick.
+4. **Done, Studio-validated** (2026-11-29, test profiles): the pet hops towards the square and the crop pops, seen by
+   every viewer within the idle distance (`GardenRemotes.PetHarvest`; `PlotView:PetHarvest` / `:Pop`, `FieldPetIdle.Work`,
+   `PetRoutine` "work"). A pass with a Potato, a tree pick (which also gave Apple ★1, step 3's open path) and a second pet's own square
+   showed three pops, and the first pet hopped to its first square and back. A pet whose own square emptied finished its hop on the
+   rebuilt model; a hand harvest through the UI popped as before; from 144 studs nothing played. A second client (three-player
+   test) saw another owner's pass: three pops, and both pets hopped and settled back.
+5. **Done, Studio-validated** (2026-11-29, test profile): the Tending description on the pet page and hatch summary
+   (`petDetail.aptDesc.Tending`; the 60 s wait is not told to the player, the user), GDD, EXPANSION and PROTOCOL;
+   `loc.py check` 0 errors, `lint` 0. Seen in Czech on both screens. **Open:** the user's review of the Czech text.
+
+**Acceptance** (fixture profile, snapshot first)
+- A level-10 tender takes a ripe crop in reach no earlier than 60 s and no later than 70 s after it ripens; one seed is used, the barn
+  gains the crop (two with Shears). Outside its reach nothing happens.
+- A tap on a ripe crop within the 60 s harvests it by hand; planting, harvesting or moving a pet never triggers a pet harvest.
+- A lost roll leaves the crop, and neither a later pass nor a rejoin rolls that planting again.
+- Barn full: nothing is taken. No seed left: the square is empty afterwards. A tree is picked once per pick count, up to the barn's room.
+- A level-up and an unlock caused by a pet each show one toast; a pet's harvest counts for a request; other harvests show none.
+- The hop and pop show for the owner and a second client; the join ledger, crows and offline results are unchanged.
+- Boot without server or client errors; `economy.py check` as agreed in step 1; `loc.py check` 0 errors, `lint` within the baseline.
 
 ### K1 — First-hour fixes, open part (kid playtest 2026-11-01)
 Target: a new player who does not pay always has a next step for the first hour; World 1 and the garden are tuned for 8–10 year olds on a
@@ -143,8 +189,8 @@ Rules and targets: ECONOMY.md → EV. Decided (the user, 2026-11-07): repeat obb
 a 7-day streak with an Epic+ pet on day 7; perennials; free play scarce enough that comfort products are worth buying (headroom 1.2–1.5×);
 Rebirth is evaluated by the model, not decided. Long term (recorded only): gifts, a pet auction, quests.
 After 1.0, each scoped when it starts: **EV2c** Sunshine (repeat-run Coins → 0), **EV2d** Scouting XP (15 min of XP per medal finish against
-10 h for level 2), **EV2f** field pets (Tending as growth speed, guards make their squares safe, crows scale with the field: a mechanics
-change the model assumes). Open (the user, EV3): the quest's seed pack (4 seeds of the new crop, a first guess); the cart taste of a locked
+10 h for level 2), **EV2f** field pets (guards make their squares safe, crows scale with the field: a mechanics change the model assumes;
+Tending as growth speed was dropped for TD). Open (the user, EV3): the quest's seed pack (4 seeds of the new crop, a first guess); the cart taste of a locked
 crop stays (tasted plants count toward its ★ but do not unlock it); a "farm book" review of crops / barn / quests (timing open); no free
 point reset (a paid comfort in D2 or an event item, EXPANSION §13).
 

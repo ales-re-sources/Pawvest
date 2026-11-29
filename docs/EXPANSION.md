@@ -99,7 +99,7 @@ flexible, not stronger at a job. New aptitudes get new ids (stored ids never cha
 - Personal spending: dyes, outfits and a den furnished to the pet's preferences (a fox wants a burrow).
 
 ## 5. Crop economy
-*Built (GDD §7.9, ECONOMY.md): the field loop (one crop per square, ripe crops wait, Tending replants during absences), one crop ladder with
+*Built (GDD §7.9, ECONOMY.md): the field loop (one crop per square, ripe crops wait, Tending harvests and replants, away and online), one crop ladder with
 tiers that set Coins per hour (`CropConfig`), crop mastery, the market cart and seed stall, the size roll with records, selling with pet
 bonuses, crops as pet food.* **Not built:** fruit trees (§5.4).
 
@@ -158,7 +158,7 @@ squares of its tier earn; the Apple tree is the cheapest tree and sits in the fi
 - **On the field (TR4):** a sapling takes the free 2 × 2 block nearest the tap; every square of the block acts as the tree (card, Basket,
   dig-up); pets keep their own square under it, and a Tending pet or guard reaches the tree through any of its squares.
 - **Picking:** a Basket tap (or the card's Pick all) on a bearing tree picks every ripe fruit (the barn limits only pets, as for crops); each fruit rolls its own size (Hall records,
-  ribbons and requests work unchanged). A Tending pet picks during absences (nothing to replant); crows eat at most one fruit, never the
+  ribbons and requests work unchanged). A Tending pet picks, away and online (nothing to replant); crows eat at most one fruit, never the
   tree; a rare tree is never raided.
 - **Mastery:** each picked fruit of a stall tree counts one plant toward that tree's ★ and points (star counts of the quick class by its
   fruit time); Speed shortens the time between fruits. Rare trees give no mastery (as rare crops).

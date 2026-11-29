@@ -512,7 +512,7 @@ return {
 	["pet.critter.Slugs"] = "slimáci",
 	["pet.critter.Raccoons"] = "mývalové",
 	["petDetail.aptLevel"] = "{name} {level} / {cap}",
-	["petDetail.aptDesc.Tending"] = "Když jsi pryč, sklízí zralou úrodu a znovu sází",
+	["petDetail.aptDesc.Tending"] = "Sklízí zralou úrodu a znovu sází",
 	["petDetail.aptDesc.Cuteness"] = "Je tak roztomilý, že ti všichni víc zaplatí, když je s tebou",
 	["petDetail.aptDesc.Scouting"] = "Když tě doprovází, plní ukazatele vzácných semínek v úrovních rychleji",
 	["petDetail.aptDesc.PestControl"] = "Když jsi pryč, odhání vrány od zralé úrody ve svém dosahu",

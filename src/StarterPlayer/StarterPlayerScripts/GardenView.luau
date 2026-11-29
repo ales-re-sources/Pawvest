@@ -1,6 +1,7 @@
 -- GardenView (E1a1, docs/EXPANSION.md §16): draws the garden's plots on this client, into the client-local folder
 -- Workspace.GardenView (the server keeps only data). Starts when first required (IncubatorClient, FieldClient, HintSources).
 --   * owned plots: GardenRemotes.Plot (GardenPlotFeed), one state per player; RequestPlots on start;
+--   * a pet's online harvest (GardenRemotes.PetHarvest, TD): PlotView:PetHarvest on that owner's plot;
 --   * free slots 1..GardenConfig.ShownFreeSlots nobody holds: an empty "Free plot";
 --   * Test hook (Studio, and admins in a live game: AdminFieldTest): Workspace attribute GardenViewFake = N fills slots 1..N
 --     nobody holds with synthetic full plots, and GardenViewField = open squares (0 = none, at most CropConfig.MaxSquares) adds a
@@ -155,6 +156,14 @@ end
 function GardenView.SquareCFrame(square: number, block: boolean?): CFrame?
 	local view = ownView()
 	return view and view:SquareCFrame(square, block)
+end
+
+-- The harvest pop over the own field's square `square` (PlotView:Pop; the owner's own harvest).
+function GardenView.Pop(square: number, crop, size: number?, count: number?, tag: string?)
+	local view = ownView()
+	if view then
+		view:Pop(square, crop, size, count, tag)
+	end
 end
 
 -- The own plot's drawn model (the tap ray's include list), or nil.
@@ -490,6 +499,14 @@ remotes:WaitForChild("Plot").OnClientEvent:Connect(function(userId, state)
 	refresh()
 end)
 player:GetAttributeChangedSignal(GardenConfig.PlotAttribute):Connect(refresh)
+-- TD: a plot's Tending pets harvested online (its crops pop, the pets hop)
+remotes:WaitForChild("PetHarvest").OnClientEvent:Connect(function(userId, harvests)
+	for _, view in views do
+		if view.state and view.state.ownerId == userId then
+			view:PetHarvest(harvests)
+		end
+	end
+end)
 local function relike() -- SH: the Like prompts follow the plots liked today
 	for userId in received do
 		withNames(userId)

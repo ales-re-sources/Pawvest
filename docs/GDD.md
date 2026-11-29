@@ -485,8 +485,8 @@ servers.
 ### 7.9 Crop field
 Every player has the crop field. Exact numbers live in `CropConfig` / `PetConfig` / `GardenConfig` and are pinned by `tools/economy.py`;
 why they are what they are: [ECONOMY.md](ECONOMY.md); what comes next: [EXPANSION.md](EXPANSION.md). *Decided, not built (after 1.0,
-ROADMAP → EV2c / EV2d / EV2f):* Sunshine for repeat finishes (§5), Scouting XP from timer seconds, and field-pet changes (Tending as
-growth speed, guards that make their squares safe from crows, crows scaling with the field). The rules below are the current ones.
+ROADMAP → EV2c / EV2d / EV2f):* Sunshine for repeat finishes (§5), Scouting XP from timer seconds, and field-pet changes (guards that
+make their squares safe from crows, crows scaling with the field). The rules below are the current ones.
 
 **Crop art.** Every crop grows continuously, with stable variation tied to each planting and visible harvest-size differences; ripeness
 is readable from shape and colour. Nearby and mid-distance art keeps the crop's identity, distant art is hidden. Full art reaches 60
@@ -691,16 +691,24 @@ There is no Garden panel; each piece sits where it is used.
   never rerolled; a hatch while the owner has no Tending pet gets Tending. Food and obby XP also train the work traits up to the food
   limit (§7.4). A pet with Tending or Pest control can stand on a square (one per square, not equipped; 1 free field pet slot + 4 bought).
   Reach by the job's level: its square (1–3), plus its 4 neighbours (4–6), the 3 × 3 block (7–10); on overlaps the strongest pet of a job
-  counts. **Tending** works only during absences: a crop that ripens in reach is harvested with the pet's strength (20 % at level 1 to
-  100 % at 10) while the barn has room, then replanted from the seeds held (rolled once per planting). Placed pets gain aptitude XP on a
+  counts. **Tending** harvests the ripe crops in reach, away and online: in an absence on the join settle; while the owner plays, once a
+  crop has been ripe for 60 s (`CropConfig.TendOnlineDelaySeconds`, the owner's time to take it; why harvesting and not faster growth:
+  ECONOMY.md → Decisions (TD)). Each planting is rolled once with the pet's strength (20 % at level 1 to 100 % at 10): a lost roll leaves
+  the crop for the owner, also after a rejoin. A harvest needs barn room, counts like the owner's (mastery, requests, Hall, Shears) and
+  replants from the seeds held (none: the square empties); a tree's fruit is picked, one roll per pick, up to the barn's room. Online only
+  the server's pass every 2 s tends, never a field action or leaving; its "ripe since" is not stored (a rejoin restarts the 60 s). An
+  online harvest says nothing: only a new ★ or an unlocked crop gets a toast (a finished request has its own). Placed pets gain aptitude XP on a
   separate work clock: online ×1, offline ×0.5 (24 h cap), unaffected by crop rates, Growth, crop Speed or Cloches; aptitude XP per
   weighted work hour (level L → L + 1 takes 10 × 1.56^(L−1) h). A profile from before the field converted once on join
   (`Garden.Converted`): the old pens became field pet slots (1 pen = 1, 2–3 = 2, 4–6 = 3; pen prices beyond the slots' value refunded),
   penned pets went back to the inventory.
 - **Field pet idle (PL1, client only).** A placed pet within 90 studs of the camera breathes and, every few seconds (sooner at
   higher look tiers), looks around, hops, sits up, shuffles along its square's edges to sniff towards the crop and back, or naps
-  under a floating 💤 (at most once per 90 s) with its eyes shut; near the camera it blinks (PL2). It never leaves its square, and
+  under a floating 💤 (at most once per 90 s) with its eyes shut; near the camera it blinks (PL2). Idle, it never leaves its square, and
   its label stays still. Not in step between clients.
+  **Harvest hop (TD):** when pets harvest while their owner is online, each crop pops ("+1 🥔", as a hand harvest) and the pet turns to
+  its square, hops towards it, dips and hops back (one hop per pet per pass, even with several crops). Every viewer within 90 studs of
+  the camera sees it, on a plot drawn in full.
   **Owner reactions (PL3a):** when the plot's owner comes within 8 studs, the pet turns to them and hops twice under a rising ❤️
   (once per approach: the owner must go beyond 14 studs again, and at most every 30 s; every viewer sees it). Tapping the own pet
   itself gives three higher hops towards the camera under a ❤️ (only the tapper sees it), besides what the tap does. A reaction wakes

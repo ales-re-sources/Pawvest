@@ -1,5 +1,5 @@
 -- FieldPetIdle (PL1, PL2, PL3a; docs/ROADMAP.md → PL): drives the idle life (PetRoutine: breathe, look, hop, sit, shuffle, nap,
--- blink) and the owner reactions (greet, cheer) of the full-detail field pets PlotView draws. Client only, cosmetic, not in step between clients. A field pet's rest
+-- blink), the owner reactions (greet, cheer) and the harvest hop (Work, TD) of the full-detail field pets PlotView draws. Client only, cosmetic, not in step between clients. A field pet's rest
 -- frame is the spot PlotView stood it on; the routine's pose is applied with PivotTo, as PetFollow moves followers.
 -- The label moves onto a still anchor part beside the model, so it never bobs (the 💤 hangs on the anchor too). The orbiting
 -- motes and the emitters' distance LOD run through PetLook.UpdateFx (as for followers).
@@ -28,6 +28,8 @@ local GREET_IN, GREET_OUT = 8, 14 -- studs (flat) from the rest spot: the owner 
 local GREET_HEIGHT = 12 -- studs: an owner further above or below is not near
 local GREET_GAP = 30 -- seconds at least between two greets of one pet
 local CHEER_GAP = 2 -- seconds at least between two cheers of one pet
+local WORK_KEEP = 2 -- seconds after a harvest within which a rebuilt model resumes its hop (TD)
+FieldPetIdle.Distance = ANIM_DISTANCE -- studs from the camera within which a pet's harvest shows (PlotView)
 
 type Pet = {
 	model: Model,
@@ -42,11 +44,29 @@ type Pet = {
 	ownerId: number?,
 	memory: Memory,
 }
-type Memory = { armed: boolean, greetedAt: number, cheeredAt: number }
+type Memory = { armed: boolean, greetedAt: number, cheeredAt: number, work: { at: number, target: Vector3 }? }
 
 local pets: { Pet } = {}
-local memories: { [string]: Memory } = {} -- [ownerId .. ":" .. uid] (a pet's greets outlive its rebuilt piece)
+local memories: { [string]: Memory } = {} -- [ownerId .. ":" .. uid] (a pet's greets and work outlive its rebuilt piece)
 local connection: RBXScriptConnection? = nil
+
+local function memoryOf(ownerId: number?, uid: string): Memory
+	local key = tostring(ownerId) .. ":" .. uid
+	local memory = memories[key]
+	if not memory then
+		memory = { armed = true, greetedAt = -math.huge, cheeredAt = -math.huge }
+		memories[key] = memory
+	end
+	return memory
+end
+
+-- TD: starts (or, on a rebuilt model, resumes) the hop of the pet's harvest
+local function playWork(pet: Pet)
+	local work = pet.memory.work
+	if work and os.clock() - work.at < WORK_KEEP then
+		pet.routine:React(work.at, "work", pet.rest:PointToObjectSpace(work.target))
+	end
+end
 
 local function step()
 	local camera = workspace.CurrentCamera
@@ -109,6 +129,7 @@ local function step()
 		if not pet.animating then
 			pet.animating = true
 			routine:Start(now)
+			playWork(pet)
 		end
 		local ownerPosition = pet.ownerId and ownerAt(pet.ownerId)
 		if ownerPosition then
@@ -180,15 +201,7 @@ function FieldPetIdle.Attach(model: Model, uid: string, level: number, centre: V
 		frameAt = 0,
 		hold = nil,
 		ownerId = ownerId,
-		memory = (function()
-			local key = tostring(ownerId) .. ":" .. uid
-			local memory = memories[key]
-			if not memory then
-				memory = { armed = true, greetedAt = -math.huge, cheeredAt = -math.huge }
-				memories[key] = memory
-			end
-			return memory
-		end)(),
+		memory = memoryOf(ownerId, uid),
 	}
 	table.insert(pets, pet)
 	if not connection then
@@ -216,6 +229,17 @@ function FieldPetIdle.Cheer(model: Model): boolean
 		end
 	end
 	return false
+end
+
+-- TD: the pet `uid` of plot owner `ownerId` harvested the square whose middle is `target` (world): it hops there and back.
+function FieldPetIdle.Work(ownerId: number?, uid: string, target: Vector3)
+	local memory = memoryOf(ownerId, uid)
+	memory.work = { at = os.clock(), target = target }
+	for _, pet in pets do
+		if pet.memory == memory and pet.animating and pet.hold == nil and pet.model.Parent then
+			playWork(pet)
+		end
+	end
 end
 
 -- Studio checks: holds `model` still at rest with its eyes shut (true) or open (false); nil lets it move again

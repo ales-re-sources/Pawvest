@@ -4,7 +4,8 @@
 -- onto the spot it stands on and applies with PivotTo.
 -- A small state machine seeded by the uid: breathe (always), look, hop, sit, shuffle (field pets only: along its square's edges
 -- towards the square's middle and back, a sniff at the far end), nap (lies low under a floating 💤, eyes shut). Higher look tiers
--- wait less and hop more. Reactions (PL3a, React): greet / cheer turn to a target and hop under a rising ❤️.
+-- wait less and hop more. Reactions (PL3a, React): greet / cheer turn to a target and hop under a rising ❤️; work (TD) hops to
+-- the square the pet harvested and back.
 -- Eyes (PL2): a shut eye hides the open-eye parts (LocalTransparencyModifier, this client) and shows a "‿" line of three thin
 -- parts in front of it, light on a dark patch or coat, dark otherwise. Which `Eye = true` parts hide: the names in HIDE_PREFIXES
 -- plus Eye<n> (eye discs, irises, rims, pupils, shines); brows, patches, lids, lashes, the Owl's facial disc and the Phoenix's
@@ -46,6 +47,8 @@ local REACT_BLEND = 0.25 -- seconds a reaction blends from the pose it interrupt
 local GREET_HOPS, CHEER_HOPS = 2, 3
 local CHEER_LIFT = 1.3 -- a cheer's hops are this much higher (still capped at HOP_MAX)
 local HEART_TIME = 1.6 -- seconds the ❤️ takes to rise and fade
+local WORK_SHARE, WORK_MAX = 0.6, 2.2 -- a harvest's hop (TD): the share of the way to the square it covers, at most WORK_MAX studs
+local WORK_GRAB = 0.35 -- seconds the pet dips its nose at the end of that hop
 
 local HIDE_PREFIXES = { "Pupil", "EyeShine", "EyeInner", "EyeGreen", "EyeRim", "EyeRing" }
 local BLINK_TIME = 0.12 -- seconds an eye stays shut in a blink
@@ -150,6 +153,40 @@ local function react(pet, name: string, angle: number, count: number, height: nu
 			return yaw(pet, angle)
 		end
 		return yaw(pet, turnBetween(angle, 0, (t - t3) / (t4 - t3)))
+	end }
+end
+
+-- TD: a field pet's harvest: a turn to `target` (a rest-frame point: the square's middle), a small hop towards it, a nose-down
+-- grab, a hop back and a turn to the front
+local function work(pet, target: Vector3): Action
+	local flat = Vector3.new(target.X - pet.cx, 0, target.Z - pet.cz)
+	local distance = flat.Magnitude
+	local angle = if distance > 0.1 then facing(flat) else 0
+	local reach = if distance > 0.1 then flat.Unit * math.min(distance * WORK_SHARE, WORK_MAX) else Vector3.zero
+	local height = math.min(pet.height * HOP_HEIGHT, HOP_MAX)
+	local turn = TURN_TIME * (0.6 + math.abs(angle) / math.pi)
+	local leap = HOP_CROUCH + HOP_TIME
+	local t1 = turn
+	local t2 = t1 + leap
+	local t3 = t2 + WORK_GRAB
+	local t4 = t3 + leap
+	local t5 = t4 + turn
+	-- the share of `reach` covered `u` seconds into a leap (it moves only while in the air)
+	local function covered(u: number): number
+		return smooth((u - HOP_CROUCH) / HOP_TIME)
+	end
+	return { name = "work", duration = t5, pose = function(t)
+		if t < t1 then
+			return yaw(pet, turnBetween(0, angle, t / t1))
+		elseif t < t2 then
+			return CFrame.new(reach * covered(t - t1)) * yaw(pet, angle) * hopPose(pet, t - t1, height)
+		elseif t < t3 then
+			local nose = SNIFF_PITCH * 2 * math.sin((t - t2) / WORK_GRAB * math.pi)
+			return CFrame.new(reach) * yaw(pet, angle) * pitch(pet, -nose, pet.front)
+		elseif t < t4 then
+			return CFrame.new(reach * (1 - covered(t - t3))) * yaw(pet, angle) * hopPose(pet, t - t3, height)
+		end
+		return yaw(pet, turnBetween(angle, 0, (t - t4) / turn))
 	end }
 end
 
@@ -469,8 +506,9 @@ function PetRoutine:startReaction(now: number, name: string, target: Vector3)
 	local flat = Vector3.new(target.X - self.cx, 0, target.Z - self.cz)
 	local angle = if flat.Magnitude > 0.1 then facing(flat) else 0
 	local height = math.min(self.height * HOP_HEIGHT, HOP_MAX)
-	local action = if name == "cheer"
-		then react(self, name, angle, CHEER_HOPS, math.min(height * CHEER_LIFT, HOP_MAX))
+	local action = if name == "work"
+		then work(self, target)
+		elseif name == "cheer" then react(self, name, angle, CHEER_HOPS, math.min(height * CHEER_LIFT, HOP_MAX))
 		else react(self, name, angle, GREET_HOPS, height)
 	if self.action and self.action.name == "nap" then
 		self.lastNap = now -- woken: the next nap waits its full gap
@@ -484,9 +522,10 @@ function PetRoutine:startReaction(now: number, name: string, target: Vector3)
 end
 
 -- PL3a: a reaction, "greet" (the owner came near) or "cheer" (a tap on the pet), towards `target` (a rest-frame point: the owner,
--- the camera). It interrupts the current action (a nap wakes), except a shuffle, which first walks back.
+-- the camera). It interrupts the current action (a nap wakes), except a shuffle, which first walks back. TD: "work", the pet's
+-- harvest at `target` (no ❤️), interrupts a shuffle too; `now` may lie in the past (a rebuilt model resumes it).
 function PetRoutine:React(now: number, name: string, target: Vector3)
-	if self.action and self.action.name == "shuffle" then
+	if name ~= "work" and self.action and self.action.name == "shuffle" then
 		self.queued = { name = name, target = target }
 		return
 	end

@@ -135,7 +135,8 @@ paid comforts). Policies: talent-first, pets-first.
   2 000). A finished request drops (1 in 3) a rare seed or a free egg, half and half (Pearl; Topaz once Pumpkin is open). No timed run and no
   Sunshine drop until EV2c. **Streak:** Sunshine 10–30 min on days 1–6, day 7 a pet (Epic 95 %, Legendary 5 %); a missed day pauses it.
 - **Crows and guards:** in a crow block a ripe crop may be eaten, up to one per 12 unguarded squares per absence; guarded squares are safe; a
-  guard covers 18 / 30 / 42 squares by level band. **Tending** (growth mode): a tended square grows 50 % × strength faster.
+  guard covers 18 / 30 / 42 squares by level band. **Tending:** a ripe crop in reach is harvested and replanted (chance = strength, again
+  for each further cycle), on the join settle and online 60 s after ripening (`tend_delay`, ROADMAP → TD), up to the barn's room.
 
 ## EV — the proposal (current numbers; `economy.py proposal` prints the old → new tables)
 Every Coin price is a "nice" number (`economy_ev.nice`): below 10 exact, a mantissa of 10–30 in whole steps, 30–95 in steps of 5 (120, 2 900,
@@ -177,8 +178,15 @@ One or two lines per balancing pass: what was decided, why, and the numbers that
 are history (`economy.py proposal` reproduces old → new tables).
 
 **EV1 — engagement-first model.**
-- Tending is growth speed (+50 % × strength on tended squares; a replant is worth nothing on a dense ladder). Guards make their squares safe
-  and crows scale with the field; faster growth feeds crows, so B runs without crows.
+- Guards make their squares safe and crows scale with the field; B runs without crows.
+
+**TD — Tending also online (the user, 2026-11-29; replaces EV1's growth speed, +50 % × strength, which was never built).**
+- Tending stays harvest-and-replant. In the model it is worth little income: online ≤ 0.2 % on every archetype, also when the player never
+  checks the garden during the obby (median income ×1.00–1.03); absences ≤ 0.6 %, the Spender (48 h at the double rate) 4–6 %.
+- With the growth speed gone, the model (seed 1) passes 20 / 22: G4 (Obby main's Dash 2 comes 1.5 days after Stage 13, bar 1) and G9
+  (pets-first top crop day 9.3, bar 10) fail. Over 12 seeds G4, G9 and B fail more often than with the boost, the same with and without
+  online tending: B is a coin flip while a tender earns this little. The checks are seed-sensitive (with the boost, without it and
+  with online tending, each of the 12 seeds fails at least one), so one seed's verdict on a marginal check is weak.
 - Late-game sinks must be dense: a reserved landmark / estate ladder (× 1.15) fills the gap until E6 / E7. Legendary scarcity needs an egg
   ladder (Ruby / Diamond, EG). The Spender needs offline 1.0 / 48 h and ~3 instant grows a day for 1.2–1.5× headroom.
 - G7 passes only if every hatch and the first harvest of each crop kind count as "something new".

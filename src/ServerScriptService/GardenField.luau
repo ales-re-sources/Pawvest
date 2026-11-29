@@ -8,9 +8,11 @@
 -- Field pets (E1b): Garden.FieldPets[uid] = { Square, Job } (Job = "Tending", or "PestControl" for a pet without Tending: the stored
 -- primary job), Garden.FieldPetSlots. E4-thin: a pet does every field job it has (Tending and Pest control), each with the reach of its
 -- own level, and gains XP in both. A Tending pet works the squares
--- in its reach (PetConfig.ReachShape, CropConfig.Reach; the strongest pet counts): during an absence (the join settle) a ripe crop
--- that was not tried yet is harvested by the pet with the chance PetConfig.Strength(level) (Items, mastery; only while the barn
--- has room) and replanted from Seeds with the leftover growth; a failed roll marks the planting Tried (it waits for the owner).
+-- in its reach (PetConfig.ReachShape, CropConfig.Reach; the strongest pet counts): a ripe crop that was not tried yet is harvested
+-- by the pet with the chance PetConfig.Strength(level) (Items, mastery; only while the barn has room) and replanted from Seeds; a
+-- failed roll marks the planting Tried (it waits for the owner). It does so during an absence (the join settle; the new planting
+-- gets the leftover growth) and, TD, while the owner is online once the crop has been ripe in reach for TendOnlineDelaySeconds (the
+-- pass every TendPassSeconds; the settle before a field action and on leave never tends).
 -- The roll is deterministic per owner and planting number (Squares[n].N from Field.Plantings), so a re-join never rerolls.
 -- Placed pets earn aptitude XP on their own clock (WorkSeconds), independent of crop growth speed.
 -- Crows (E4-thin, CropConfig.Crows): after Tending in the join settle, every common crop that was ripe during the absence while a crow
@@ -101,11 +103,13 @@ local buyCartEvent = GardenService.Remote("BuyCart") -- client → server: (slot
 local feedCropEvent = GardenService.Remote("FeedCrop") -- client → server: (uid: string, crop: string, count: number)
 local questEvent = GardenService.Remote("Quest") -- client → server: (crop: string, count: number) (EV3b: hand in toward the open quest)
 local cropPointEvent = GardenService.Remote("CropPoint") -- client → server: (crop: string, line: string) (EV3c: spend a crop's point)
+local petHarvestEvent = GardenService.Remote("PetHarvest") -- server → every client: (ownerId, { { uid, square, crop, count, size } }) (TD)
 
 local reject = GardenService.Reject
 
 local settledOnline = {} -- [Player] = true once the join settle ran (later settles count as online time)
 local notices = {} -- [Player] = { converted?, tended?, crows?, away?, … } for this session (settleFor; the conversion, the absence)
+local ripeSince = {} -- TD: [Player] = { ["square:planting:picks"] = os.clock() when a pass first saw it ripe in a Tending pet's reach }
 
 local GardenField = {}
 
@@ -589,18 +593,26 @@ local function store(player: Player, garden, crop, planting: number, extra: bool
 	return factor, record
 end
 
--- [square] = Tending strength on that square: the strongest Tending pet that reaches it (the same job does not stack).
+-- [square] = { chance, uid } of the strongest Tending pet that reaches it (the same job does not stack; ties: the lower uid, as
+-- the client's reach borders).
 local function tendingStrength(profile, open)
 	local best = {}
 	for uid, entry in profile.Garden.FieldPets do
 		local level = PetConfig.AptitudeLevel(profile.Pets[uid], "Tending") -- every placed pet with Tending tends (E4-thin)
 		if level > 0 then
+			local chance = PetConfig.Strength(level)
 			for _, n in CropConfig.Reach(entry.Square, PetConfig.ReachShape(level), open) do
-				best[n] = math.max(best[n] or 0, PetConfig.Strength(level))
+				if not best[n] or chance > best[n].chance or (chance == best[n].chance and uid < best[n].uid) then
+					best[n] = { chance = chance, uid = uid }
+				end
 			end
 		end
 	end
 	return best
+end
+
+local function tenderChance(pet): number
+	return pet.chance
 end
 
 -- [square] = { chance, uid } of the strongest guard against crows that reaches it (E4-thin).
@@ -700,8 +712,81 @@ local function pickFruit(player: Player, garden, field, crop, entry, amount: num
 	return biggest, record, grown
 end
 
+-- A Tending pet's turn at tree square `entry` (TR): one roll per pick count against `chance`; a success picks the fruit the barn
+-- (capacity `barn`) has room for. Returns the fruit picked (0 = none), the biggest size factor and the plant answer (addPlant).
+local function petPick(player: Player, garden, field, crop, entry, chance: number, barn: number): (number, number, any)
+	local room = barn - CropConfig.SeedTotal(garden.Items)
+	if entry.Fruit <= 0 or entry.Tried == entry.Picks or room <= 0 then
+		return 0, 0, nil
+	end
+	if treeRoll(player, entry.N, entry.Picks, 1) >= chance then
+		entry.Tried = entry.Picks -- the pet did not get to it: it waits for the owner (or the next pick)
+		return 0, 0, nil
+	end
+	local picked = math.min(entry.Fruit, room)
+	local factor, _, grown = pickFruit(player, garden, field, crop, entry, picked)
+	return picked, factor, grown
+end
+
+-- A Tending pet's turn at the ripe crop `entry` on square `key`: the planting's one roll against `chance`; a success stores the
+-- crop (two with the Shears, room permitting) and replants the square from the seeds held, the new planting with `leftover` growth
+-- (no seed: the square stays empty). Returns the crops stored (0 = the roll lost, now or before, or the barn is full), the size
+-- factor and the plant answer (addPlant).
+local function petHarvest(player: Player, garden, field, key: string, crop, entry, chance: number, barn: number, leftover: number): (number, number, any)
+	if entry.Tried or CropConfig.SeedTotal(garden.Items) >= barn then
+		return 0, 0, nil
+	end
+	if tendRoll(player, entry.N) >= chance then
+		entry.Tried = true -- the pet did not get to it: it waits for the owner
+		return 0, 0, nil
+	end
+	local extra = shearsExtra(player, garden, entry.N) and CropConfig.SeedTotal(garden.Items) + 1 < barn
+	local factor = store(player, garden, crop, entry.N, extra)
+	local grown = addPlant(player, garden, crop)
+	local replant = nil
+	if (garden.Seeds[crop.id] or 0) > 0 then
+		garden.Seeds[crop.id] -= 1
+		if garden.Seeds[crop.id] == 0 then
+			garden.Seeds[crop.id] = nil
+		end
+		field.Plantings += 1
+		replant = { Crop = crop.id, Grown = leftover, N = field.Plantings }
+	end
+	field.Squares[key] = replant
+	return if extra then 2 else 1, factor, grown
+end
+
+-- TD: adds what the owner is told about a pet's online harvest to `news` ({ levels = { { crop, level } }, unlocked = { cropId } },
+-- nil while empty): a crop's new ★ and a newly opened crop (`grown` = the plant answer). The harvest itself is not said.
+local function addNews(news, grown)
+	if not (grown and (grown.levelUp or grown.unlocked)) then
+		return news
+	end
+	news = news or { levels = {}, unlocked = {} }
+	if grown.levelUp then
+		table.insert(news.levels, { crop = grown.mastery.crop, level = grown.mastery.level })
+	end
+	if grown.unlocked then
+		table.insert(news.unlocked, grown.unlocked)
+	end
+	return news
+end
+
+-- The planted squares' keys in square order (replants take planting numbers in a fixed order).
+local function squareKeys(field): { string }
+	local keys = {}
+	for key in field.Squares do
+		table.insert(keys, key)
+	end
+	table.sort(keys, function(a, b)
+		return tonumber(a) < tonumber(b)
+	end)
+	return keys
+end
+
 -- Adds the growth since SettledAt to every planted square and moves SettledAt to now: an absence (the join) at the offline
--- rate, anything else at the online rate. In an absence Tending pets harvest and replant the ripe crops in their reach.
+-- rate, anything else at the online rate. In an absence Tending pets harvest and replant the ripe crops in their reach (online
+-- they do it in tendOnline only).
 -- Placed pets gain aptitude XP by WorkSeconds, preserving their training pace. In an absence crows raid afterwards (E4-thin). Returns whether a
 -- square's look, a crop or a pet's aptitude level changed, { [cropId] = harvests by pets } (nil when none), the raid
 -- ({ ate = { [cropId] = n }, chased = { [uid] = n } }, nil when nothing happened) and the pets' biggest harvest ({ crop, factor }
@@ -727,13 +812,14 @@ local function settle(player: Player, profile, field, open, absence: boolean): (
 	local strength = if absence then tendingStrength(profile, open) else {}
 	local changed, tended, biggest = false, nil, nil
 	local hadFruit = {} -- TR: [square key] = true for a tree that had fruit before this settle
-	local keys = {}
-	for key in field.Squares do
-		table.insert(keys, key)
+	local keys = squareKeys(field)
+	local function harvested(id: string, n: number, factor: number)
+		tended = tended or {}
+		tended[id] = (tended[id] or 0) + n
+		if not biggest or factor > biggest.factor then
+			biggest = { crop = id, factor = factor }
+		end
 	end
-	table.sort(keys, function(a, b) -- square order: replants take planting numbers in a fixed order
-		return tonumber(a) < tonumber(b)
-	end)
 	for _, key in keys do
 		local square = field.Squares[key]
 		local crop = CropConfig.ById[square.Crop]
@@ -745,21 +831,11 @@ local function settle(player: Player, profile, field, open, absence: boolean): (
 				hadFruit[key] = true -- for the crows: fruit hung from the start of this absence
 			end
 			CropConfig.GrowTree(crop, square, growthOf, RIPEN_EPSILON)
-			local chance = blockBest(strength, tonumber(key) :: number, function(value)
-				return value
-			end)
-			local room = barn - CropConfig.SeedTotal(garden.Items)
-			if chance and square.Fruit > 0 and square.Tried ~= square.Picks and room > 0 then
-				if treeRoll(player, square.N, square.Picks, 1) >= chance then
-					square.Tried = square.Picks -- the pet did not get to it: it waits for the owner (or the next pick)
-				else
-					local picked = math.min(square.Fruit, room)
-					local factor = pickFruit(player, garden, field, crop, square, picked)
-					tended = tended or {}
-					tended[crop.id] = (tended[crop.id] or 0) + picked
-					if not biggest or factor > biggest.factor then
-						biggest = { crop = crop.id, factor = factor }
-					end
+			local pet = blockBest(strength, tonumber(key) :: number, tenderChance)
+			if pet then
+				local picked, factor = petPick(player, garden, field, crop, square, pet.chance, barn)
+				if picked > 0 then
+					harvested(crop.id, picked, factor)
 				end
 			end
 			changed = changed or square.Fruit ~= fruitBefore or CropConfig.Stage(crop, square.Grown, square.Fruit) ~= before
@@ -769,39 +845,16 @@ local function settle(player: Player, profile, field, open, absence: boolean): (
 		if square.Grown < crop.growSeconds and crop.growSeconds - square.Grown <= RIPEN_EPSILON then
 			square.Grown = crop.growSeconds
 		end
-		local chance = strength[tonumber(key)]
+		local pet = strength[tonumber(key)]
 		local entry = square
-		while
-			chance
-			and entry
-			and entry.Grown >= crop.growSeconds
-			and not entry.Tried
-			and CropConfig.SeedTotal(garden.Items) < barn
-		do
-			if tendRoll(player, entry.N) >= chance then
-				entry.Tried = true -- the pet did not get to it: it waits for the owner
+		while pet and entry and entry.Grown >= crop.growSeconds do
+			local leftover = math.min(entry.Grown - crop.growSeconds, growthOf) -- growth from before this absence does not carry over
+			local stored, factor = petHarvest(player, garden, field, key, crop, entry, pet.chance, barn, leftover)
+			if stored == 0 then
 				break
 			end
-			local extra = shearsExtra(player, garden, entry.N) and CropConfig.SeedTotal(garden.Items) + 1 < barn
-			local factor = store(player, garden, crop, entry.N, extra)
-			addPlant(player, garden, crop)
-			tended = tended or {}
-			tended[crop.id] = (tended[crop.id] or 0) + (if extra then 2 else 1)
-			if not biggest or factor > biggest.factor then
-				biggest = { crop = crop.id, factor = factor }
-			end
-			local leftover = math.min(entry.Grown - crop.growSeconds, growthOf) -- growth from before this absence does not carry over
-			if (garden.Seeds[crop.id] or 0) > 0 then
-				garden.Seeds[crop.id] -= 1
-				if garden.Seeds[crop.id] == 0 then
-					garden.Seeds[crop.id] = nil
-				end
-				field.Plantings += 1
-				entry = { Crop = crop.id, Grown = leftover, N = field.Plantings }
-			else
-				entry = nil
-			end
-			field.Squares[key] = entry
+			harvested(crop.id, stored, factor)
+			entry = field.Squares[key]
 		end
 		changed = changed or entry ~= square or CropConfig.Stage(crop, square.Grown) ~= before
 	end
@@ -879,6 +932,51 @@ local function settle(player: Player, profile, field, open, absence: boolean): (
 	return changed, tended, raid, biggest
 end
 GardenField.Settle = settle
+
+-- TD: one online pass over `player`'s field (settled first): a crop, or a tree's fruit, that has been ripe in a Tending pet's reach
+-- for TendOnlineDelaySeconds is the pet's to try (petHarvest / petPick). "Ripe since" is this server's memory, never stored: a
+-- square that stops being ripe or in reach starts over. Returns whether anything the clients show changed, the news for the
+-- owner (addNews; nil when none) and what the pets took ({ { uid, square, crop, count, size } }, a tree's square = its anchor).
+local function tendOnline(player: Player, profile, field, open): (boolean, any, { any })
+	local changed = settle(player, profile, field, open, false)
+	local strength = tendingStrength(profile, open)
+	local taken = {}
+	if next(strength) == nil then
+		ripeSince[player] = nil
+		return changed, nil, taken
+	end
+	local news = nil
+	local garden = profile.Garden
+	local barn = CropConfig.BarnFor(CropConfig.UpgradeLevel(field.Upgrades, "Barn"))
+	local now = os.clock()
+	local before, waiting = ripeSince[player] or {}, {}
+	for _, key in squareKeys(field) do
+		local entry = field.Squares[key]
+		local crop = CropConfig.ById[entry.Crop]
+		local n = tonumber(key) :: number
+		local pet = if crop.tree then blockBest(strength, n, tenderChance) else strength[n]
+		if pet and isRipe(crop, entry) then
+			local id = string.format("%s:%d:%d", key, entry.N, entry.Picks or 0)
+			local since = before[id] or now
+			waiting[id] = since
+			if now - since >= CropConfig.TendOnlineDelaySeconds then
+				local stored, size, grown
+				if crop.tree then
+					stored, size, grown = petPick(player, garden, field, crop, entry, pet.chance, barn)
+				else
+					stored, size, grown = petHarvest(player, garden, field, key, crop, entry, pet.chance, barn, 0)
+				end
+				if stored > 0 then
+					changed = true
+					table.insert(taken, { uid = pet.uid, square = n, crop = crop.id, count = stored, size = size })
+				end
+				news = addNews(news, grown)
+			end
+		end
+	end
+	ripeSince[player] = waiting
+	return changed, news, taken
+end
 
 -- E5b: an absence at least this long gets the "While you were away" panel (D4); a shorter one keeps the toasts.
 local LEDGER_SECONDS = 30 * 60
@@ -1750,6 +1848,7 @@ GardenService.AddSetupHook(function(player)
 		return
 	end
 	local converted = convert(player, profile)
+	ripeSince[player] = nil -- a reset profile counts planting numbers from the start
 	settleFor(player, profile, field, open)
 	if converted then
 		notices[player] = notices[player] or {}
@@ -1771,6 +1870,36 @@ PlayerProfile.OnLeaving(function(player, profile)
 	end
 	settledOnline[player] = nil
 	notices[player] = nil
+	ripeSince[player] = nil
+end)
+
+-- TD: Tending pets at work while their owner is online.
+task.spawn(function()
+	while true do
+		task.wait(CropConfig.TendPassSeconds)
+		for _, player in Players:GetPlayers() do
+			local profile = PlayerProfile.Get(player)
+			local pets = profile and profile.Garden and profile.Garden.FieldPets
+			if not (settledOnline[player] and pets and next(pets)) then
+				ripeSince[player] = nil
+				continue
+			end
+			local field, open = fieldOf(player, profile)
+			if not field then
+				continue
+			end
+			local changed, news, taken = tendOnline(player, profile, field, open)
+			if #taken > 0 then
+				petHarvestEvent:FireAllClients(player.UserId, taken) -- before the publish: the crop still stands
+			end
+			if changed then
+				GardenService.PublishAll(player)
+			end
+			if news then
+				GardenService.Succeed(player, "Tended", news) -- GardenRemotes.Result
+			end
+		end
+	end
 end)
 
 -- Online growth: every SettleSeconds; a changed look stage is published (the plot message and the owner's panel).

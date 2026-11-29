@@ -310,6 +310,7 @@ def apply_crop_config(P):
         "size": [luau(f, "CropConfig.SizeSigma"), luau(f, "CropConfig.SizeZCap"), luau(f, "CropConfig.SizeBigZ"), luau(f, "CropConfig.SizeGiantZ")],  # E1c2
         "rates": [luau(f, "CropConfig.OnlineRate"), luau(f, "CropConfig.OfflineRate"), luau(f, "CropConfig.OfflineCapSeconds") / 3600],  # hours
         "work_rates": [luau(f, "CropConfig.WorkOnlineRate"), luau(f, "CropConfig.WorkOfflineRate")],
+        "tend_delay": luau(f, "CropConfig.TendOnlineDelaySeconds"),  # TD: online tending (economy_ev's tend_delay)
         # field pets (E1b): slot prices, slots from pens; PetConfig's aptitude numbers
         "pet_slots": luau(f, "CropConfig.PetSlotPrices"),
         "pets_from_pens": luau(f, "CropConfig.PetSlotsFromPens"),

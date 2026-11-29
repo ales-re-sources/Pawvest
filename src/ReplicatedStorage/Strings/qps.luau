@@ -512,7 +512,7 @@ return {
 	["pet.critter.Slugs"] = "[!! šlůgš ~~ !!]",
 	["pet.critter.Raccoons"] = "[!! řáččööňš ~~~ !!]",
 	["petDetail.aptLevel"] = "[!! {name} {level} / {cap} ~~ !!]",
-	["petDetail.aptDesc.Tending"] = "[!! Hářvěšťš řípě čřöpš áňď řěpláňťš ťhěm whílě ýöů ářě áwáý ~~~~~~~~~~~~~~~~~~~~~~ !!]",
+	["petDetail.aptDesc.Tending"] = "[!! Hářvěšťš řípě čřöpš áňď řěpláňťš ťhěm ~~~~~~~~~~~~~~~ !!]",
 	["petDetail.aptDesc.Cuteness"] = "[!! Šö čůťě ťháť ěvěřýöňě páýš ýöů möřě whílě íť íš wíťh ýöů ~~~~~~~~~~~~~~~~~~~~~~ !!]",
 	["petDetail.aptDesc.Scouting"] = "[!! Whílě íť föllöwš ýöů, íť fíllš ťhě šťágěš' řářě-šěěď měťěřš fášťěř ~~~~~~~~~~~~~~~~~~~~~~~~~~ !!]",
 	["petDetail.aptDesc.PestControl"] = "[!! Whílě ýöů ářě áwáý, íť čhášěš čřöwš öff ťhě řípě čřöpš íň íťš řěáčh ~~~~~~~~~~~~~~~~~~~~~~~~~~~ !!]",

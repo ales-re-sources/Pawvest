@@ -169,6 +169,30 @@ local function requestToast(detail)
 end
 
 
+-- TD: a pet's online harvest gave a crop a new ★ or opened a crop ({ levels = { { crop, level } }, unlocked = { cropId } }):
+-- one toast, with the same lines as the owner's own harvest.
+local function tendedToast(detail)
+	local lines = {}
+	for _, up in type(detail.levels) == "table" and detail.levels or {} do
+		local crop = CropConfig.ById[up.crop]
+		if crop then
+			table.insert(lines, Locale.T("field.toast.masteryUp", { crop = Locale.CropName(crop), level = up.level }))
+		end
+	end
+	if #lines > 0 then
+		table.insert(lines, Locale.T("field.toast.pointFree"))
+	end
+	for _, id in type(detail.unlocked) == "table" and detail.unlocked or {} do
+		local crop = CropConfig.ById[id]
+		if crop then
+			table.insert(lines, Locale.T("field.toast.unlocked", { crop = GardenUi.CropTitle(crop) }))
+		end
+	end
+	if #lines > 0 then
+		showToast(table.concat(lines, "\n"), COLOR_OK, 4)
+	end
+end
+
 -- "Cat Lv 4" for a uid in the pet state ("" when unknown)
 local function petNameOf(uid: string?): string
 	local pet = uid and PetClient.State and PetClient.State.pets[uid]
@@ -468,6 +492,12 @@ remotes:WaitForChild("Result").OnClientEvent:Connect(function(action, ok, detail
 	if action == "Request" then -- E5a: a request finished
 		if ok and type(detail) == "table" then
 			requestToast(detail)
+		end
+		return
+	end
+	if action == "Tended" then -- TD: milestones from a pet's online harvest
+		if ok and type(detail) == "table" then
+			tendedToast(detail)
 		end
 		return
 	end

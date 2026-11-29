@@ -241,9 +241,9 @@ CAND = {
     "res_from": 12, "res_first_mult": 1.0, "res_ratio": 1.15, "res_count": 70,
     # crows (CropConfig.Crows as built) and guards (PetConfig.Guard as built)
     "act_s": 1.5,  # seconds of attention to harvest and replant one square
-    # Tending (finding 2026-11-07: harvest-and-replant is worth ~0.1 % of income on a dense ladder): "replant" = as built; "growth" = crops in a
-    # tender's reach grow faster by tend_boost x strength (online and offline)
-    "tend_mode": "growth", "tend_boost": 0.5,
+    # Tending: a pet harvests a ripe crop in its reach (chance = strength) and replants it, on the join settle after an absence and, while
+    # the owner is online, once the crop has been ripe for tend_delay seconds (ROADMAP TD; None = absences only, the game before TD)
+    "tend_delay": 60,
     # crows and guards (finding: crows eat ~3 % of income at 1 crop per absence, one guard covers 1-9 of 36 squares): crows eat at most one
     # crop per crow_per open squares per absence; a guard covers guard_reach[level band] squares
     "crow_per": 12, "guard_reach": {1: 18, 2: 18, 3: 18, 4: 30, 5: 30, 6: 30, 7: 42, 8: 42, 9: 42, 10: 42},
@@ -601,7 +601,8 @@ class Sim:
         self.goal = []  # (day, hours to afford, affordable count)
         self.first = {}  # milestone -> time
         self.crow_loss = 0.0
-        self.tend_extra = 0.0
+        self.tend_extra, self.tend_online_extra = 0.0, 0.0  # net of the pets' harvests: absences / online
+        self.seen = None  # the last garden visit
         self.legendary_t = None
         self.food_xp = 0.0  # FD: care XP bought as food
         self.with_you_xp = 0.0  # FD: care XP from time with you
@@ -699,11 +700,7 @@ class Sim:
         """Growth rates from the upgrades (call after an upgrade: batches keep the growth earned so far)."""
         speed = 1 / (1 - self.M["upg_step"]["Growth"] * self.lvl["Growth"])
         cl = self.M["tool_effect"]["Cloches"][self.lvl["Cloches"] - 1] if self.lvl["Cloches"] else 0.0
-        tend = 1.0
-        if self.c["tend_mode"] == "growth" and self.tending_on and self.pets:
-            n, st, _, _ = self.coverage()
-            tend = 1 + self.c["tend_boost"] * st * n / max(1, self.open_sq)
-        self.g_on, self.g_off = self.base_on * speed * (1 + cl) * tend, self.base_off * speed * tend
+        self.g_on, self.g_off = self.base_on * speed * (1 + cl), self.base_off * speed
 
     def settle(self, t):
         for b in self.batches:
@@ -1358,11 +1355,6 @@ class Sim:
             for p in sorted([p for p in rest if p["where"] == "spare" and "G" in p["tr"]], key=lambda p: -p["tr"]["G"])[:left]:
                 p["where"] = "guard"
         self.mult = 1 + min(self.P["max_bonus"], sum(self.bonus(p) for p in pets if p["where"] == "eq")) / 1000
-        if self.c["tend_mode"] == "growth" and hasattr(self, "batches"):
-            now = self.now
-            self.settle(now)
-            self.rates()
-            self.refresh_ready(now)
 
     def train(self, p, key, hours, cap_lvl=None):
         A = self.M["apt"]
@@ -1779,6 +1771,10 @@ class Sim:
         self.now = t
         if online:
             self.with_you(t)
+        i = self.idx(t)
+        if self.c["tend_delay"] is not None and self.seen is not None and self.idx(self.seen) == i:  # online since the last visit
+            self.tend(self.seen, t, self.c["tend_delay"])
+        self.seen = t
         self.settle(t)
         self.apply_sun(t)
         got = self.collect(t, online)
@@ -1820,30 +1816,46 @@ class Sim:
                 break
         self.hooks.append((self.day(t), ok))
 
+    def tend(self, a, b, delay=None):
+        """Tending between the visits at a and b: a ripe crop in the pets' reach is harvested and replanted (the k-th time in a row
+        with chance strength^k), so the visit at b finds the last replant and the earlier harvests are extra. delay None = an absence
+        (growth at the offline rate); else online, `delay` seconds after each ripening. The pets' harvests of one stretch share the
+        barn's room (sold at b). Generous: tended squares are the ones that ripen first, and seeds never run out; but the player does
+        not choose crops around the pets. Not modelled: trees (a pet's pick gains nothing in an absence, and no tree fills between
+        two online visits), rare crops, the pets' online aptitude XP."""
+        left, s_t, _, _ = self.coverage()
+        room = max(0, self.barn_cap() - sum(self.kept.values()))
+        for bt in sorted(self.batches, key=lambda x: x["ready"]):
+            if bt["crop"]["rare"] or bt["ready"] >= b or left <= 0 or room <= 0:
+                continue
+            cover = min(left, bt["n"])
+            left -= cover
+            if delay is None:
+                m = int(self.growth(bt["ready"], b) // bt["need"])
+            else:
+                m = int((b - bt["ready"]) // (bt["need"] / self.g_on + delay))
+            extra = min(sum(s_t ** j for j in range(1, m + 1)) * cover, room)
+            if extra > 0:
+                room -= extra
+                crop = bt["crop"]
+                self.earn(b, extra * (self.sale_of(crop) * self.sale_mult() - crop["seed"] / self.mult), "field")
+                self.add_points(b, crop["pts"] * extra)
+                self.add_xp(b, crop, extra)
+                if self.c["req_auto"]:
+                    self.track_requests(b, crop, extra)
+                if delay is None:
+                    self.tend_extra += extra * crop["net"]
+                else:
+                    self.tend_online_extra += extra * crop["net"]
+
     def absence(self, a, b):
         """Between sessions: Tending replants ripe crops in its reach, crows eat at most `cap` ripe crops, pets train."""
         if a <= 0:
             return
         self.now = b
         crng = random.Random(self.seed * 9176 + int(a))  # one stream per absence: runs that differ elsewhere see the same crows
-        n_t, s_t, g_share, g_ch = self.coverage()
-        left = n_t if self.c["tend_mode"] == "replant" else 0
-        for bt in sorted(self.batches, key=lambda x: x["ready"]):
-            if bt["crop"]["rare"] or bt["ready"] >= b or left <= 0:
-                continue
-            cover = min(left, bt["n"])
-            left -= cover
-            g = self.growth(bt["ready"], b)
-            m = int(g // bt["need"])
-            extra = sum(s_t ** j for j in range(1, m + 1)) * cover
-            room = max(0, self.barn_cap() - sum(self.kept.values()))
-            extra = min(extra, room)
-            if extra > 0:
-                crop = bt["crop"]
-                self.earn(b, extra * (self.sale_of(crop) * self.sale_mult() - crop["seed"] / self.mult), "field")
-                self.add_points(b, crop["pts"] * extra)
-                self.add_xp(b, crop, extra)
-                self.tend_extra += extra * crop["net"]
+        _, _, g_share, g_ch = self.coverage()
+        self.tend(a, b)
         if self.c["rest_per_day"] > 0 and b - a > DAY:  # rested mastery for the days away past the first
             self.rest = min(self.c["rest_cap"], self.rest + (b - a - DAY) / DAY * self.c["rest_per_day"])
         hours = self.growth(a, b, on=self.M["work_rates"][0], off=self.M["work_rates"][1]) / H
@@ -2283,7 +2295,7 @@ def checks(M, days=60, verbose=True):
     # B Tending pays
     rows, okb = [], True
     for n in ("Casual", "Garden main", "Obby main"):
-        # crows off too: faster ripening leaves ripe crops longer in a long absence and unguarded crows eat them (a finding; B2 covers guards)
+        # crows off too, so the comparison is Tending alone (B2 covers guards)
         a = run(M, arch_by(n), "talent-first", days, guards=False, crows=False)
         b = run(M, arch_by(n), "talent-first", days, tending=False, guards=False, crows=False)
         fa, fb = a.income["field"] + a.income["request"], b.income["field"] + b.income["request"]
@@ -2536,6 +2548,8 @@ def config_match(M):
     want_fd = {k: C[k] for k in ("food_limit", "obby_above", "with_you_xp", "food_growth", "food_rarity")}  # FD: the game has it
     if not C["fd"] or P["fd"] != want_fd:
         out.append(f"FD: config {P['fd']} vs proposal {want_fd} (fd {C['fd']}: the game has it)")
+    if cc["tend_delay"] != C["tend_delay"]:
+        out.append(f"online tending delay (s): config {cc['tend_delay']} vs proposal {C['tend_delay']}")
     want_stall = [C["st_every"], C["stall_staples"], C["st_p"], C["st_pity"], C["st_n"], C.get("st_long")] + list(C["tree_st"])  # FL: + LongSeconds, TR5: + Tree*  # ST: the rotating stall (the game always has it)
     if not C["st"] or list(cc["stall"]) != want_stall or not C["st_newest"]:
         out.append(f"stall (Seconds, Staples, Chance, Pity, Count, LongSeconds, TreeChance, TreePity, TreeCount): config {list(cc['stall'])} vs proposal {want_stall} (st {C['st']}, "

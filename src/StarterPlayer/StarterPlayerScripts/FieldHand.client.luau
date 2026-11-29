@@ -22,7 +22,7 @@
 --     own square under the mouse (and the cursor becomes a pointing hand), else the square the character stands on: squares are
 --     things to tap, on touch screens too (no hover there);
 --   * every field remote is fired through one queue at most every FIRE_GAP seconds (the server drops actions under 0.2 s apart);
---     a harvest result pops "+1 <crop>" over its square for POP_SECONDS.
+--     a harvest result pops "+1 <crop>" over its square (PlotView:Pop).
 -- Display only: the remotes carry a square number (and a crop id / pet uid); GardenField checks plot, distance, square, seeds,
 -- unlocks and Coins and answers on GardenRemotes.Result (FieldClient shows the toasts). Times: workspace:GetServerTimeNow().
 -- The GUI is built here (ScreenGui FieldHandGui; stud bricks, StudStyle). Card width: at most CARD_WIDTH, and on a touch screen
@@ -44,7 +44,6 @@ local player = Players.LocalPlayer
 
 local GardenConfig = require(ReplicatedStorage:WaitForChild("GardenConfig"))
 local CropConfig = require(ReplicatedStorage:WaitForChild("CropConfig"))
-local PlantGrowth = require(ReplicatedStorage:WaitForChild("PlantGrowth"))
 local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
 local StudStyle = require(ReplicatedStorage:WaitForChild("StudStyle"))
 local UiKit = require(ReplicatedStorage:WaitForChild("UiKit"))
@@ -90,7 +89,6 @@ local REACH_SECONDS = 3
 local TICK_SECONDS = 0.25
 local FIRE_GAP = 0.25 -- s between two field remotes (the server's limit is 0.2)
 local PENDING_SECONDS = 3 -- a planted / harvested square waits this long for the State before it counts as free again
-local POP_SECONDS = 1
 local HAND_BUTTON = 52
 local HAND_GAP = 6
 local HAND_RAISE = 6 -- px the active mode's button is raised
@@ -504,7 +502,7 @@ local function closeCard()
 	end
 end
 
--- The strongest Tending (offline harvest chance) and Pest control (crow protection chance) reaching `square`, from the pet
+-- The strongest Tending (harvest chance) and Pest control (crow protection chance) reaching `square`, from the pet
 -- sitting here or one nearby (only the strongest per job applies); 0 when none.
 local function helpOf(square: number): (number, number)
 	local open = openSet()
@@ -1563,49 +1561,8 @@ end)
 
 -- count: the fruit a tree pick took (TR3; 1 for a crop)
 local function pop(square: number, crop, size: number?, count: number?)
-	local cframe = GardenView.SquareCFrame(square)
-	if not cframe then
-		return
-	end
-	PlantGrowth.PlayHarvest(crop.id, workspace, cframe, size)
-	local anchor = create("Part", {
-		Name = "HarvestPop",
-		Anchored = true,
-		CanCollide = false,
-		CanTouch = false,
-		CanQuery = false,
-		Transparency = 1,
-		Size = Vector3.new(0.2, 0.2, 0.2),
-		CFrame = cframe + Vector3.new(0, 2, 0),
-	})
-	local text = Locale.T("field.hand.pop", { count = count or 1, icon = crop.icon })
 	local field = GardenView.OwnField()
-	local tag = size and CropConfig.SizeLabel(size, field and GardenUi.PointsOf(field, crop))
-	if tag then
-		text ..= " " .. Locale.T(if tag == "Giant" then "field.size.giant" else "field.size.big")
-	end
-	local gui = create("BillboardGui", {
-		Size = UDim2.fromOffset(220, 40),
-		StudsOffset = Vector3.new(0, 0, 3), -- toward the camera, as the rings
-		LightInfluence = 0,
-		AutoLocalize = false,
-		Parent = anchor,
-	})
-	local textLabel = label("Text", {
-		Size = UDim2.fromScale(1, 1),
-		TextSize = 28,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		TextStrokeTransparency = 0.2,
-		Text = text,
-		Parent = gui,
-	})
-	anchor.Parent = workspace
-	local info = TweenInfo.new(POP_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(anchor, info, { CFrame = anchor.CFrame + Vector3.new(0, 3, 0) }):Play()
-	TweenService:Create(textLabel, TweenInfo.new(POP_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	task.delay(POP_SECONDS + 0.1, function()
-		anchor:Destroy()
-	end)
+	GardenView.Pop(square, crop, size, count, size and CropConfig.SizeLabel(size, field and GardenUi.PointsOf(field, crop)))
 end
 
 -- Events -------------------------------------------------------------------------------------------------------------------------

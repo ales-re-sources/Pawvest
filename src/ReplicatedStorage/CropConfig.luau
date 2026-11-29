@@ -274,6 +274,10 @@ CropConfig.OfflineCapSeconds = 24 * 3600 -- was 12 h
 CropConfig.WorkOnlineRate = 1.0
 CropConfig.WorkOfflineRate = 0.5
 CropConfig.SettleSeconds = 60 -- online growth is settled at least this often (and before every field action, on join and leave)
+-- TD: while the owner is online, a Tending pet takes a crop that has been ripe in its reach for TendOnlineDelaySeconds (the owner's
+-- time to harvest it); the server looks every TendPassSeconds.
+CropConfig.TendOnlineDelaySeconds = 60
+CropConfig.TendPassSeconds = 2
 
 -- Crop mastery (EV3b, docs/GDD.md §7.9; numbers signed off 2026-11-17, docs/ECONOMY.md → EV3): a crop's level (★) comes from the plants
 -- of it grown (Garden.Crops[id].N): Levels[L] plants for level L; FL: a quick crop takes the first `LevelsBy` band whose UpTo ≥ its base

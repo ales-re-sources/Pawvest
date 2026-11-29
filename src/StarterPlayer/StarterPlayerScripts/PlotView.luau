@@ -25,6 +25,7 @@
 -- to the next fruit, `fruit` apples hang ripe; a pick changes only the fruit, never the tree.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local GardenConfig = require(ReplicatedStorage:WaitForChild("GardenConfig"))
 local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
@@ -63,6 +64,7 @@ local INFO_DISTANCE = 60 -- studs: pad / incubator billboards and pet labels
 local INCUBATOR_NEAR_IN, INCUBATOR_NEAR_OUT, INCUBATOR_FADE = 28, 30, 24
 local SIGN_CLEAR = 8 -- name sign: height of the lower frame bar's centre over the floor centre (a player walks under it)
 local SIGN_TOP = 12.4 -- name sign: height of the upper frame bar's centre (1.5x the old 8.25-stud sign)
+local POP_SECONDS = 1 -- a harvest pop's rise and fade
 
 local COLORS = {
 	floor = Color3.fromRGB(126, 186, 96),
@@ -1333,6 +1335,74 @@ end
 function PlotView:SquareCFrame(square: number, block: boolean?): CFrame
 	local x, z = self:spot(square, block)
 	return self:at(Vector3.new(x, 0.25, z))
+end
+
+-- The harvest pop over square `square`: the crop's burst (`size` = its size factor) and a "+<count> <icon>" text that rises and
+-- fades over POP_SECONDS (`tag` "Big" / "Giant" adds the size word). Parented to Workspace: a redrawn piece does not cut it off.
+function PlotView:Pop(square: number, crop, size: number?, count: number?, tag: string?)
+	local cframe = self:SquareCFrame(square)
+	PlantGrowth.PlayHarvest(crop.id, workspace, cframe, size)
+	local anchor = UiKit.Create("Part", {
+		Name = "HarvestPop",
+		Anchored = true,
+		CanCollide = false,
+		CanTouch = false,
+		CanQuery = false,
+		Transparency = 1,
+		Size = Vector3.new(0.2, 0.2, 0.2),
+		CFrame = cframe + Vector3.new(0, 2, 0),
+	})
+	local text = Locale.T("field.hand.pop", { count = count or 1, icon = crop.icon })
+	if tag then
+		text ..= " " .. Locale.T(if tag == "Giant" then "field.size.giant" else "field.size.big")
+	end
+	local gui = UiKit.Create("BillboardGui", {
+		Size = UDim2.fromOffset(220, 40),
+		StudsOffset = Vector3.new(0, 0, 3), -- toward the camera, as the rings
+		LightInfluence = 0,
+		AutoLocalize = false,
+		Parent = anchor,
+	})
+	local popLabel = UiKit.Label("Text", {
+		Size = UDim2.fromScale(1, 1),
+		TextSize = 28,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextStrokeTransparency = 0.2,
+		Text = text,
+		Parent = gui,
+	})
+	anchor.Parent = workspace
+	local info = TweenInfo.new(POP_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(anchor, info, { CFrame = anchor.CFrame + Vector3.new(0, 3, 0) }):Play()
+	TweenService:Create(popLabel, TweenInfo.new(POP_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	task.delay(POP_SECONDS + 0.1, function()
+		anchor:Destroy()
+	end)
+end
+
+-- TD: what this plot's Tending pets just took online (GardenRemotes.PetHarvest: { { uid, square, crop, count, size } }). On a plot
+-- drawn in full and near the camera each crop pops and each pet hops to one of its squares.
+function PlotView:PetHarvest(harvests)
+	local camera = workspace.CurrentCamera
+	if self.detail ~= "full" or not camera or type(harvests) ~= "table" then
+		return
+	end
+	local hopped = {}
+	for _, entry in harvests do
+		local crop = CropConfig.ById[entry.crop]
+		if not crop or type(entry.square) ~= "number" then
+			continue
+		end
+		local middle = self:SquareCFrame(entry.square).Position
+		if (middle - camera.CFrame.Position).Magnitude >= FieldPetIdle.Distance then
+			continue
+		end
+		self:Pop(entry.square, crop, entry.size, entry.count)
+		if not hopped[entry.uid] then
+			hopped[entry.uid] = true
+			FieldPetIdle.Work(self.state.ownerId, entry.uid, middle)
+		end
+	end
 end
 
 -- White outline around field square `square` (the selected square, U3a; a tree's whole block) until called again; nil clears.
