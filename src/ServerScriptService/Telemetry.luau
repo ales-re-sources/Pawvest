@@ -51,7 +51,7 @@ local Telemetry = {}
 --   run = { id, stage, startClock, cp (position of the current checkpoint, 0 before the first), maxStep, deaths, loadout,
 --     queue (events held back while the run is younger than GHOST_TIME) } or nil, lastStage (key of the last run's stage),
 --   lastActivity (os.clock of the last checkpoint / run start / run end / join), lastReport, clientKill = { part, at },
---   platform, area (score panel key, SetArea), fails = { [key] = { stage, segment, cause, count } },
+--   platform, area (score panel key, SetArea), onGarden (last sample), fails = { [key] = { stage, segment, cause, count } },
 --   reached = { [stage key] = furthest checkpoint position this session (0 = a run started, none reached) } (FB2 progress)
 -- }
 local states = {}
