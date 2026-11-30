@@ -26,6 +26,8 @@ three variants each** (9 thumbnails, §4) plus a logo and an icon, in two passes
   harvesting are the frame, not the hook. The one harvest-led shot (C2) keeps a pet in the frame (user decision).
 - **Real content only:** every piece exists in the game as players see it (stage parts, pets with their real looks, crops at a
   real growth stage and a real size). Composition, light and camera are free.
+- **Reached early:** the scene shows something a new player reaches in the first minutes; a late stage clicks but does not turn into
+  play (ad campaign 1, §5).
 - **Phone first:** the home tile is thumb-sized. **One subject, one face toward the camera, one idea**; at most two pets; strong
   silhouette, saturated stud colours. Every draft passes the **tile test** (§8) before it is finished.
 - **One motivation per thumbnail** (§2): each variant names the player it is for (§5).
@@ -97,6 +99,10 @@ camera, the course behind) · C1 farming and pet players, strong, also the icon'
 genre), strong, watch the "another garden game" read (§3) · C3 collectors, medium (reads with 3–4 pets; eight were specks) · A1 obby and
 farming players, medium · A2 obby players, medium, the most distinctive look (high contrast, face in profile) · B1 pet and defence players,
 parked until D1 (the reach tint is not understood without pests) · B3 cosy and farming players, Detail Page only (no focal point).
+
+**Data from ad campaign 1** (ROADMAP → FM; six images, 141 107 impressions): A2 had the best click rate (1.4 %) but the fewest plays per
+impression (5 per 10 000) and click → play 3.8 %; the garden images had 0.8–1.0 % clicks, click → play 10–13 % and 9–10 plays per
+10 000 impressions. High contrast wins clicks; the click turns into play only when the image matches what the player meets first.
 
 ## 6. Test plan
 - **Home Page tab** takes the single-subject thumbnails; **Experience Detail Page tab** takes the story shots: B3 plus wide views

@@ -48,7 +48,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** the release gates below, MU first; alongside, the M6a friends test.
+**Start here:** FM (first minute and Tutorial, from the first ad campaign); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -64,6 +64,26 @@ telemetry).
 
 **Alongside, any time:** plant growth art (open crops and checks: PLANT_GROWTH; review = five snapshots, no animation capture), HX1 (design
 only), TH, PL (field pet life; client only, started 2026-11-27).
+
+### FM — First minute and Tutorial (from ad campaign 1, 2026-11-28/29)
+**Measured** (Sponsored Ads, $20, 260 new players, ages 16+ only; profiles + Creator Dashboard): 86 % of new players on touch (tablets
+the largest group); half left within ~20 s without hatching the ready starter egg; 11 % still playing at 5 min; day-1 retention 0 %;
+`GardenStart` hatch 138 → plant 8; Tutorial finished by 25 %, a world stage by 11 %. The Tutorial causes the most deaths (233, all falls,
+most at checkpoint 2), then Stage 1 checkpoint 2, Stage 2's laser strip and `LavaFloorStage/Part_3`. Falls per session are about the same
+on tablet, phone and computer: a skill gap of the average new player more than a touch gap (skilled 10–12-year-olds reached Stage 5 on a
+phone without talents). Players who joined with another new player online stayed no longer than those who joined alone.
+**Decided (the user, 2026-11-30):** the garden is the core and the obby leads to the best crops; no split into two games and no separate
+platformer game. The store category (now Obby & Platformer; Simulator possible after 2026-12-05) waits for FM3.
+- **FM1 First minute:** on a phone, a new player sees what the game is and has a first thing to do within ~20 s. Scope when it starts.
+- **FM2 Tutorial:** nearly impossible to fail (wider, lower jumps, closer checkpoints), Stage 1 gentle; later stages and medals stay the
+  skill reward.
+- **FM3 Ad test:** two small campaigns, garden images only vs obby images only; compare the share playing at 5 min, the plant rate and D1;
+  decide the category, the thumbnail lead and the next ad images from it.
+- **Ad lessons:** an ad image must show what a new player reaches in the first minutes. A2 (Stage 14 at night) got the most clicks but
+  the fewest plays per impression (click → play 3.8 % against 10–13 % for the garden images); high contrast wins clicks. Ads Manager
+  credits fewer plays (88) than Analytics → Acquisition counts new users from Sponsored Ads (260).
+- **Under-16 gate** (Manage audience): 100 highly engaged players needed (1 on 2026-11-30); the page does not say how a player qualifies.
+- **Next languages** by share: Portuguese 8 %, Spanish 5.7 %.
 
 ### PL — Field pet life (client only; started 2026-11-27, the user)
 Target: a pet placed on the field looks alive instead of a static model, and later shows what its job is doing. Constraints: field pets

@@ -46,6 +46,9 @@ Studio playtests with API access read / write the **live** DataStores.
   the next one, and check the write there before the profile is saved again. Don't kick the player (it ends the playtest and its dialog
   blocks the MCP).
 - `GetAsync` returns two values: assign to a local before passing to `SetAsync` (else "Unable to cast Instance to Array").
+- Reading every live profile (player analysis): Edit-mode DataStore calls are refused, so read from a playtest `Server` context. With
+  300+ keys one MCP call times out: run the reads in `task.spawn`, store the rows in `_G` and poll in later calls. The playtest loads
+  and saves the developer's own profile as a normal join.
 - Accounts: `Lekzdrh` (9892673032, the developer in Studio), `AhojRupert` (769364524, another admin).
 
 ## Multi-client

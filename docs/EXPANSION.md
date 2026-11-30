@@ -34,6 +34,8 @@ a much bigger game we lose on every shared axis, a "ripoff" reputation sticks, a
 rules out. Rules, **checked for every drop before it ships**:
 - **Lead with what is ours.** The first ten minutes, the store page and the thumbnail show the obby, pets on guard and critters at the fence;
   planting and selling are the frame, not the hook.
+- **Open (ROADMAP → FM3):** whether the store category moves from Obby & Platformer to Simulator. Simulator puts the game next to the
+  leader, so the store page, thumbnail and first minute would follow it; decide from the garden-vs-obby ad test.
 - **Avoid the leader's signature mechanics:** no seed shop restocking every few minutes (a daily market cart and a stall rotating every few
   hours instead), no random weather mutations (variants are earned, §5.3), no buying weather for a server (§13), no gear named like theirs
   (sprinklers, trowels; §6).

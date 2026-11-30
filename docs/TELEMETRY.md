@@ -99,6 +99,12 @@ order n; which lines players pick = `CropPoint` by CF02. Only talent purchases a
 | Talent value | Progression by loadout; `TalentBought` by progress bucket / last stage; `ArrivalWithoutTalent` per stage |
 | Next languages | `Session` by CF01 |
 
+Dashboard notes:
+- Custom events: Analytics → Explore. A chart opens straight from a URL: `analytics/explore?metric=CustomEventsV2&filter_CustomEventName=<event>&filter_AggregationType=Sum&breakdown=<CustomField1|2|3|Platform>&chartType=bar&granularity=Cumulative`,
+  plus `&filter_CustomField1=<value>` to filter. The built-in `Platform` breakdown (Tablet / Phone / Computer) works on every event.
+- The `StageRun` funnel mixes all stages and completes skipped steps: filter it by CF01 before reading a stage.
+- Ads Manager counts only the plays it credits to an ad; Analytics → Acquisition counts every new user from Sponsored Ads (campaign 1: 88 against 260).
+
 ## Implementation outline
 - **API** (`Telemetry.luau`): `RunStarted`, `Checkpoint`, `RunEnded`, `MarkKill`, `SetArea`, `AreaOf`, `StageProgress`, one function per
   talent / garden event. Per-player run state (runId, stage, segment, deaths), the `Fail` aggregation + 60 s flush, `Session` / `Return` on join, `Quit` on leave.
