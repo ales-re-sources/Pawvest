@@ -838,7 +838,9 @@ and display only: they read state the client already has (attributes, leaderstat
 anything.
 
 **Onboarding.** A new player is walked through the first ten minutes by the same signals, never by text boxes or locked controls: 1 hatch
-the starter egg (the Hatchery button pulses) → 2 plant the 4 start Potatoes (Seeds pulses) → 3 harvest (Basket) → 4 sell (Barn button)
+the starter egg (the Hatchery button pulses; the "Ready!" marker and the egg's (E) Hatch prompt, which hatches it straight into the
+reveal, whose "Great!" closes the panel) → 2 plant the 4 start Potatoes (Seeds pulses; an orange marker "Plant seeds" over the own field
+and an (E) Plant prompt at its front row; each press plants the empty square nearest the player, as a tap on it would) → 3 harvest (Basket) → 4 sell (Barn button)
 → 5 buy seeds (an orange marker "Buy seeds" over the seed stall) → 6 put the pet on the field (Pets) → 7 open the Goals panel (its line
 pulses) → 8 finish a stage (the next-stage marker). The server keeps the finished steps (`Onboard`, a bit mask; `OnboardConfig`) from
 the actions themselves; the hint is always the lowest unfinished step, a step done off the path is kept and skipped. Every join already
@@ -872,9 +874,11 @@ starts at the own plot, so there is no "go to the garden" step. Players who had 
   Silver"). None when every open stage has a medal and no star bar shuts anything (Gold chasing has the mastered badge, §3). Its marker
   (labelled with the stage's name) stands above the stage's start gate while the player is in that stage's courtyard (the Tutorial: near
   its landing pad), above the hub entrance (the world's hub gate, the Tutorial's hub portal) while the player is in the hub or the
-  garden (in the garden a ready egg's marker wins), and above the portal back to the hub while the player is in another courtyard or the
+  garden (in the garden a ready egg's marker and the onboarding hatch and plant steps win: new players followed the Tutorial arrow
+  straight after the hatch and never planted), and above the portal back to the hub while the player is in another courtyard or the
   Tutorial. It hides within 25 studs of its target, so the player who lands in front of a gate after a finish without a medal is not
-  pointed at the gate behind them.
+  pointed at the gate behind them. The garden's own markers (ready egg, plant step) hide only within 8 studs: a join lands within 25
+  studs of both.
 - **Stuck fallback** (a young player kept retrying Stage 5 because the marker kept sending him there): after 3 runs of the next stage
   that ended without a medal (given up or too slow; runs under 10 s do not count, walking out through a gate starts and ends a ghost
   run; a run of another stage started without ending this one also counts) or 12 deaths during its runs (Quick Respawn fall resets
@@ -884,7 +888,8 @@ starts at the own plot, so there is no "go to the garden" step. Players who had 
 - **Skills:** a dot on the Skills icon when a talent level became affordable that the player has not seen affordable with the panel open
   (the panel's green Buy brick already marks the row).
 - **Ready egg:** counted in Home's badge (with the ripe crops, §7.6); a marker ("Ready!") above that incubator while the player is in the
-  garden; a toast "Your egg is ready!" once per egg (also on joining with an egg already ready).
+  garden, and an (E) Hatch prompt on the egg (hatches it); a toast "Your egg is ready!" once per egg when it gets ready (or is ready on
+  joining) while the player is away from the garden.
 
 **Later, if playtests ask for it:** an affordable gate unlock (the gate prompt covers it up close), a short ground trail from the Arrival
 to the next gate after a finish, a "Next: <stage>" line in the results popup.

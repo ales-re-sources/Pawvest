@@ -4,14 +4,14 @@
 --                                           Targets: the top-left icons by name ("SkillsButton", "HomeButton"). The icons'
 --                                           ScreenGui is re-created on every respawn, so dots and badges are re-attached by
 --                                           the loop below.
---   Hints.SetMarker(id, adornee, label, height)  world marker: an orange arrow with the text `label()` (re-read when the
+--   Hints.SetMarker(id, adornee, label, height, hideDistance?)  world marker: an orange arrow with the text `label()` (re-read when the
 --                                           language changes), `height` studs above `adornee`; nil adornee removes it. Drawn
 --                                           in a ScreenGui (on top of everything, constant size). In view it bobs above the
 --                                           target pointing down; off screen (also a far target above the top of the screen,
 --                                           as seen from a steep top-down camera) it sits on the screen edge pointing at it (a
 --                                           target behind the camera: the left / right edge of the shorter turn), the label
 --                                           on the side towards the screen centre. Hidden during a run and within
---                                           HIDE_DISTANCE studs of its target.
+--                                           hideDistance (default HIDE_DISTANCE) studs of its target.
 --   Hints.Toast(text)                       one line at the bottom of the screen; waits while a run is active.
 --   Hints.Running                           true while a stage run is active (StageTimerUpdate).
 -- Display only: nothing here talks to the server. The hints themselves live in HintSources.client.luau.
@@ -269,7 +269,7 @@ local function newMarker(): (Frame, Frame, TextLabel)
 	return holder, arrow, label
 end
 
-function Hints.SetMarker(id: string, adornee: BasePart?, label: (() -> string)?, height: number?)
+function Hints.SetMarker(id: string, adornee: BasePart?, label: (() -> string)?, height: number?, hideDistance: number?)
 	local marker = markers[id]
 	if not adornee then
 		if marker then
@@ -288,6 +288,7 @@ function Hints.SetMarker(id: string, adornee: BasePart?, label: (() -> string)?,
 	end
 	marker.adornee = adornee
 	marker.height = height or 6
+	marker.hideDistance = hideDistance or HIDE_DISTANCE
 	marker.text = label
 	marker.label.Text = if label then label() else ""
 end
@@ -318,7 +319,7 @@ local function placeMarkers(dt: number)
 		local show = not Hints.Running and root ~= nil and marker.adornee.Parent ~= nil
 		if show then
 			local offset = marker.adornee.Position - root.Position
-			show = Vector2.new(offset.X, offset.Z).Magnitude > HIDE_DISTANCE
+			show = Vector2.new(offset.X, offset.Z).Magnitude > marker.hideDistance
 		end
 		marker.holder.Visible = show
 		if not show then

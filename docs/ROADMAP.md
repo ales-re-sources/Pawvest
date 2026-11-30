@@ -74,7 +74,24 @@ on tablet, phone and computer: a skill gap of the average new player more than a
 phone without talents). Players who joined with another new player online stayed no longer than those who joined alone.
 **Decided (the user, 2026-11-30):** the garden is the core and the obby leads to the best crops; no split into two games and no separate
 platformer game. The store category (now Obby & Platformer; Simulator possible after 2026-12-05) waits for FM3.
-- **FM1 First minute:** on a phone, a new player sees what the game is and has a first thing to do within ~20 s. Scope when it starts.
+- **FM1 First minute:** on a phone, a new player sees what the game is and has a first thing to do within ~20 s. **Studio-validated**
+  (desktop and the phone emulator, fresh test profiles: egg + "Ready!" on screen at spawn, no notice; hatch = E + "Great!"; 4 Plant
+  presses plant the 4 squares; field taps land under the finger; the Tutorial arrow after planting; no errors). Next: live-validate
+  with the next new players (`GardenStart` hatch → plant rate; was 138 → 8). The spawn view already faces the hatchery with the ready
+  egg in view; no camera change made.
+  Found by playing it as a new player: a "Pens are gone" migration notice greets new players, the ready-egg marker hides within 25 studs
+  (so on spawn), the egg toast says "go to your garden" while standing in it, hatching takes 4 taps, the Tutorial arrow shows during the
+  plant step, and the incubator and field take only direct taps (no (E) prompt as at the stalls). Scope:
+  - a new profile gets no pens notice (a pre-field profile still gets it once);
+  - an (E) **Hatch** prompt on the own incubator while an egg is ready (hatches it and opens the reveal); the panel button and pod taps stay;
+  - an (E) **Plant** prompt at the own field while the onboarding plant step is open (each press plants the nearest empty square;
+    the first version only switched the hand to Seeds, which on the phone looked like nothing happened);
+  - field taps on touch aim where the finger is (TouchTapInWorld counts the top bar in: taps landed the top-bar height lower);
+  - the next-stage (Tutorial) arrow waits until the plant step is done; during it the onboarding marker points at the own field;
+  - "Great!" on the hatch reveal closes the Hatchery panel (unless another egg is ready); the egg-ready toast only away from the garden.
+  Acceptance (Studio, fresh test profile; then the phone emulator): within 3 s the egg and a pointer are on screen, no notice; hatch in
+  ≤ 3 taps; after the hatch only the field pointer / prompt leads on, and planting works through the prompt; the Tutorial arrow appears
+  after planting; a veteran pre-field profile still gets the notice (code review); boot without errors or warnings.
 - **FM2 Tutorial:** nearly impossible to fail (wider, lower jumps, closer checkpoints), Stage 1 gentle; later stages and medals stay the
   skill reward.
 - **FM3 Ad test:** two small campaigns, garden images only vs obby images only; compare the share playing at 5 min, the plant rate and D1;

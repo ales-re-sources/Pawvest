@@ -156,11 +156,16 @@ local eggsSection, eggsLegend = GardenUi.GroupBox(ui.content, "Eggs", 3, COLOR_P
 statusSection.Parent = ui.content
 
 -- the reveal: a page over the panel's content (HatchReveal); callbacks below
-local render, showContent, viewPet -- defined below
+local render, showContent, viewPet, closePanel, anyReady -- defined below
 local hatchReveal = HatchReveal.new(ui.panel, {
 	onDone = function()
-		showContent()
-		render()
+		-- FM1: "Great!" closes the panel unless another egg waits to hatch (back to the nests for it)
+		if anyReady() then
+			showContent()
+			render()
+		else
+			closePanel()
+		end
 	end,
 	onViewPet = function(uid: string)
 		viewPet(uid)
@@ -520,7 +525,15 @@ end
 
 -- Open / close ---------------------------------------------------------------------------------------------------------------
 
-local function closePanel()
+anyReady = function(): boolean
+	local now = workspace:GetServerTimeNow()
+	for _, egg in (incubators and incubators.eggs or {}) do
+		if egg.readyAt <= now then return true end
+	end
+	return false
+end
+
+closePanel = function()
 	PanelFocus.Closed("Hatchery")
 	isOpen = false
 	showContent()
@@ -575,10 +588,16 @@ remotes:WaitForChild("Result").OnClientEvent:Connect(function(action, ok, detail
 	end
 end)
 
-GardenView.OnHatchery(function()
+GardenView.OnHatchery(function(nest: number?)
 	local distance = GardenView.FlatDistanceToPlot()
-	if not isOpen and distance and distance <= 45 then
+	if not (distance and distance <= 45) then
+		return
+	end
+	if not isOpen then
 		openPanel()
+	end
+	if nest then -- the (E) Hatch prompt (FM1): hatch now; the reveal shows in the panel just opened
+		hatchEvent:FireServer(nest) -- the server checks the time itself
 	end
 end)
 

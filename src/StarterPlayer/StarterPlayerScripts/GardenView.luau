@@ -67,8 +67,9 @@ local GardenView = {}
 
 GardenView.Folder = folder
 
--- fn() when any own incubator is clicked/tapped (the three nests share one panel).
-function GardenView.OnHatchery(fn: () -> ())
+-- fn(nest?) when any own incubator is clicked/tapped (the three nests share one panel); fn(nest) when a ready egg's (E) Hatch
+-- prompt is triggered (FM1).
+function GardenView.OnHatchery(fn: (number?) -> ())
 	handlers.hatchery = fn
 end
 
@@ -330,9 +331,9 @@ local function refresh()
 			if not view then
 				view = PlotView.new(slot, folder, {
 					own = slot == own,
-					onHatchery = function()
+					onHatchery = function(nest: number?)
 						if handlers.hatchery then
-							handlers.hatchery()
+							handlers.hatchery(nest)
 						end
 					end,
 					onBarn = function()

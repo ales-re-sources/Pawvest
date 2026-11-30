@@ -1804,7 +1804,7 @@ end)
 
 -- The P2 pens -> field pet slots, once (E1b; ECONOMY → "Field-pet re-run" proposal 4; FA keeps it as the migration of a profile
 -- from before the field). Pen production since the last payout is not paid (FA). Clears the legacy pen fields on every call.
--- Returns { pens, slots, refund, returned } or nil when already converted.
+-- Returns { pens, slots, refund, returned } or nil when already converted or the profile never had pens.
 local function convert(player: Player, profile)
 	local garden = profile.Garden
 	local result = nil
@@ -1830,7 +1830,10 @@ local function convert(player: Player, profile)
 		if refund > 0 then
 			PlayerProfile.AddCoins(player, refund) -- money back for pens, not a reward: no pet multiplier
 		end
-		result = { pens = pens, slots = slots, refund = refund, returned = returned }
+		-- a profile that never had pens (a new player) converts silently: the notice would greet them with "Pens are gone" (FM1)
+		if garden.PenCount ~= nil or type(garden.Pens) == "table" then
+			result = { pens = pens, slots = slots, refund = refund, returned = returned }
+		end
 	end
 	garden.Pens, garden.PenCount, garden.Carry, garden.LastSeen = nil, nil, nil, nil -- the penned pets rest in the inventory
 	return result

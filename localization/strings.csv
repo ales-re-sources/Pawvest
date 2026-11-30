@@ -152,6 +152,7 @@ hud.arrival.continue,Popup button: closes it,Continue,Pokračovat,ok,hae7250da
 hints.ready,Label under the orange bobbing arrow marker above an incubator whose egg can hatch now (the player's own garden); one short word,Ready!,Hotovo!,ok,h92676a43
 hints.eggReady,"Toast at the bottom of the screen, shown once when an egg in the player's incubator becomes ready to hatch (wherever the player is)",Your egg is ready! Hatch it in your garden.,Tvoje vejce je připravené! Vylíhni si ho na své zahradě.,ok,hda8587b9
 hints.sellCrops,"Toast at the bottom of the screen, once at the first harvest of a session on a young field: harvested crops are sold for Coins in the Barn (the 🧺 Barn button on the screen)",Sell your harvest in the 🧺 Barn!,Úrodu prodáš ve 🧺 stodole!,new,h73b83d16
+hints.plant,"Label under the orange bobbing arrow marker over the player's own crop field, while a new player's next onboarding step is planting the start seeds (after hatching the first egg); two or three short words",Plant seeds,Zasaď semínka,new,hc535972a
 hints.buySeeds,"Label under the orange bobbing arrow marker over the seed stall on the garden plaza, while a new player's next onboarding step is buying seeds (E5c); two or three short words",Buy seeds,Kup semínka,new,h7a9eff42
 hints.raiseMedal,"Label under the orange arrow marker above a stage gate when the next world is shut by its star requirement and every open stage already has a medal: the player should replay {stage} (stage name, e.g. ""Stage 2"") for a better medal; {medal} = the medal tier to reach (Bronze / Silver / Gold, nominative as in medal.name.*). Keep it short (shown on screen over the 3D view)",{stage}: {medal},{stage}: {medal},ok,h195788f1
 # Shared (L2),,,,,
@@ -492,6 +493,8 @@ field.card.helpGuard,"Square card, Pets group: the second indicator chip next to
 field.card.buy,Square card button on an overgrown square: buy it,Buy square,Koupit políčko,new,h712d511b
 field.card.moving,"Placement strip above the hand bar, real field remains visible; {pet} = pet name/kind, nominative after colon in Czech",Moving {pet} · Choose a spot,Přesun: {pet} · Vyber místo,new,h0150f5a2
 field.hand.pickSeed,Title of the square card when it picks the seed for the hand bar's Seeds mode (not for one square),Choose a seed,Vyber semínko,new,h96e894c2
+field.prompt.plant.action,"Action text of the (E) prompt at the front of the player's own crop field while a new player should plant the start seeds: switches the hand bar to planting; imperative, short",Plant,Zasadit,new,h56269bbe
+field.prompt.plant.object,"Object text of that prompt: the player's own crop field (nominative, no emoji)",Field,Pole,new,h683511d4
 field.hand.seeds,Hint line above the field's hand bar in Seeds mode: every tap on an empty square plants this seed; {crop} = crop icon + name (nominative; hence the colon in Czech),Tap empty squares to plant {crop},Klepej na prázdná políčka a sázej: {crop},new,hf4316ba7
 field.hand.basket,Hint line above the field's hand bar in Basket mode: every tap on a ripe square harvests it,Tap ripe crops to harvest them,Klepej na zralou úrodu a sklízej ji,new,h2f3d357a
 field.hand.pets,Hint line above the field's hand bar in Pets mode with no pet in hand,Tap a pet on your field to pick it up,Klepni na mazlíčka na poli a vezmi ho do ruky,new,h09d1063d

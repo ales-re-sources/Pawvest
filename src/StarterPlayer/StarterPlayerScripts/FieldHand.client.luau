@@ -38,6 +38,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local TextService = game:GetService("TextService")
 
 local player = Players.LocalPlayer
@@ -87,6 +88,7 @@ local PET_ROW_HEIGHT = 52 -- px: the square card's resident pet row
 local TRASH_SIZE = 44 -- px: the square card's dig-up brick (a tap target)
 local REACH_SECONDS = 3
 local TICK_SECONDS = 0.25
+local PLANT_PROMPT_DISTANCE = 14 -- the onboarding (E) Plant prompt on the field's front row (FM1)
 local FIRE_GAP = 0.25 -- s between two field remotes (the server's limit is 0.2)
 local PENDING_SECONDS = 3 -- a planted / harvested square waits this long for the State before it counts as free again
 local HAND_BUTTON = 52
@@ -1512,7 +1514,9 @@ end
 
 UserInputService.TouchTapInWorld:Connect(function(position: Vector2, processedByUI: boolean)
 	if not processedByUI then
-		onTap(position, true)
+		-- TouchTapInWorld counts from the screen's top (the top bar included), InputObject / GUI coordinates from under the top
+		-- bar: without this a tap aimed the top-bar height below the finger (FM1, phone: only a square's top part took a tap)
+		onTap(position - GuiService:GetGuiInset(), true)
 	end
 end)
 
@@ -1765,6 +1769,51 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
+-- FM1: while the onboarding step is "plant", an (E) Plant prompt on the own field's front row (as at the stalls): each press
+-- plants the seed in hand (Seeds mode) on the empty open square nearest the character, as a tap on it would; taps keep working.
+-- Re-parented each tick (the field piece can be redrawn).
+local function nearestEmptySquare(): number?
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not (root and fieldState) then return nil end
+	local best, bestDistance = nil, math.huge
+	for square in openSet() do
+		local pending = pendingPlant[square]
+		if not (fieldState.squares or {})[tostring(square)] and not treeCover()[square]
+			and not (pending and pending.untilClock > os.clock()) then
+			local cframe = GardenView.SquareCFrame(square)
+			local distance = if cframe then (cframe.Position - root.Position).Magnitude else math.huge
+			if distance < bestDistance then
+				best, bestDistance = square, distance
+			end
+		end
+	end
+	return best
+end
+local plantPrompt = Instance.new("ProximityPrompt")
+plantPrompt.Name = "PlantPrompt"
+plantPrompt.HoldDuration = 0
+plantPrompt.MaxActivationDistance = PLANT_PROMPT_DISTANCE
+plantPrompt.RequiresLineOfSight = false
+plantPrompt.Triggered:Connect(function()
+	if not (fieldState and inRange()) or placing then
+		return
+	end
+	if mode ~= "seeds" then
+		setMode("seeds")
+	end
+	local square = nearestEmptySquare()
+	if square then
+		handTap(square, false, nil)
+	end
+end)
+local function updatePlantPrompt()
+	local field = Onboarding.Is("plant") and fieldState ~= nil and nearestEmptySquare() ~= nil and GardenView.OwnPiece("field")
+	local row = field and field:FindFirstChild("Row1")
+	plantPrompt.ActionText = Locale.T("field.prompt.plant.action")
+	plantPrompt.ObjectText = Locale.T("field.prompt.plant.object")
+	plantPrompt.Parent = if row and row:IsA("BasePart") then row else nil
+end
+
 -- Every TICK_SECONDS: the bar shows in range (leaving it resets to Look); the card closes out of range; the bar and its time
 -- follow the server time
 local elapsed = 0
@@ -1774,6 +1823,7 @@ RunService.Heartbeat:Connect(function(dt)
 		return
 	end
 	elapsed = 0
+	updatePlantPrompt()
 	local shown = fieldState ~= nil and inRange()
 	if shown ~= handBar.Visible then
 		handBar.Visible = shown

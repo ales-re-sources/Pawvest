@@ -62,6 +62,7 @@ local FIELD_FRONT = GardenConfig.FieldFront -- the field lies behind the strip (
 local FIELD_PITCH = GardenConfig.FieldPitch -- studs per square
 local INFO_DISTANCE = 60 -- studs: pad / incubator billboards and pet labels
 local INCUBATOR_NEAR_IN, INCUBATOR_NEAR_OUT, INCUBATOR_FADE = 28, 30, 24
+local HATCH_PROMPT_DISTANCE = 14 -- the (E) Hatch prompt on a ready own egg (FM1)
 local SIGN_CLEAR = 8 -- name sign: height of the lower frame bar's centre over the floor centre (a player walks under it)
 local SIGN_TOP = 12.4 -- name sign: height of the upper frame bar's centre (1.5x the old 8.25-stud sign)
 local POP_SECONDS = 1 -- a harvest pop's rise and fade
@@ -233,7 +234,8 @@ local function squareSpot(square: number): (number, number)
 	return ((col :: number) - 0.5 - CropConfig.GridColumns / 2) * FIELD_PITCH, FIELD_FRONT + ((row :: number) - 0.5) * FIELD_PITCH
 end
 
--- New view of plot slot `slot` under `parent`. options: { own = boolean, onHatchery = fn(), onBarn = fn() } (interactions on the own
+-- New view of plot slot `slot` under `parent`. options: { own = boolean, onHatchery = fn(nest?) (nest: hatch that ready egg),
+-- onBarn = fn() } (interactions on the own
 -- plot only), onLike = fn(slot) (SH: the Like prompt on another player's sign), floor = CFrame for a staged preview.
 function PlotView.new(slot: number, parent: Instance, options)
 	local self = setmetatable({}, PlotView)
@@ -863,6 +865,16 @@ function PlotView:buildIncubator(model: Model, n: number)
 	local label = textLabel(gui, { Font = StudStyle.Font })
 	gui.Parent = shell.PrimaryPart
 	self.labels[n] = { gui = gui, label = label, egg = egg, readyAt = readyAt, startedAt = startedAt }
+	if self.onHatchery then
+		-- FM1: an (E) prompt as at the stalls while the egg is ready; it hatches this nest (onHatchery(n)); Tick enables it at readyAt
+		local hatch = prompt(shell.PrimaryPart, Locale.T("incubator.hatch"), if egg then Locale.EggName(egg) else "",
+			HATCH_PROMPT_DISTANCE, function()
+				self.onHatchery(n)
+			end)
+		hatch.Name = "HatchPrompt"
+		hatch.Enabled = (readyAt or math.huge) <= (self.tickNow or workspace:GetServerTimeNow())
+		self.incubatorLights[n].prompt = hatch
+	end
 end
 
 -- Character proximity is independent of camera zoom. Only the owner's full-detail labels are built.
@@ -1496,6 +1508,9 @@ function PlotView:Tick(now: number)
 	end
 	for _, body in self.incubatorLights do
 		body.setState(GardenConfig.EggPhase(body.startedAt, body.readyAt, now))
+		if body.prompt then
+			body.prompt.Enabled = body.readyAt <= now
+		end
 	end
 	for _, entry in self.labels do
 		if entry.egg then

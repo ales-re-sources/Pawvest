@@ -1,14 +1,17 @@
 -- Hint sources, phase 1 (docs/GDD.md §11, ROADMAP G1); Hints.luau draws them.
 --   Next stage: the latest open stage (highest game order) without a medal. A marker with its name above its start gate sign
 --     while the player is in that stage's courtyard (the Tutorial: near its landing pad), above its hub entrance (world gate /
---     the Tutorial's hub portal) in the hub or the garden (unless a ready egg's marker is shown there), above the portal
+--     the Tutorial's hub portal) in the hub or the garden (not in the garden while a ready egg's or the plant step's marker
+--     is shown there or the onboarding hatch step is open, FM1), above the portal
 --     back to the hub in any other courtyard or the Tutorial. When every open stage has a medal and a world's star bar shuts
 --     the next stage: the same marker on the stage of that world with the lowest medal, labelled with the medal to reach.
 --     Stuck (K1): after STUCK_RUNS failed runs or STUCK_DEATHS deaths (Quick Respawn fall resets included) on the next stage
 --     in this session, the marker moves to the stage of the same world with the lowest medal instead (the stars that can
 --     still open the next world); never to another world, so a player with World 2 open is still sent there.
 --   Skills: a dot on the Skills icon when a talent level became affordable that was not affordable while the panel was open.
---   Ready egg: a "Ready!" marker above the incubator while in the garden, and a toast once per egg.
+--   Ready egg: a "Ready!" marker above the incubator while in the garden, and a toast once per egg when it gets ready away
+--     from the garden.
+--   Onboarding plant step (FM1): a marker over the own field while in the garden (FieldHand adds the (E) Plant prompt).
 --   Garden waiting (U2): the badge on the Garden icon counts ripe crops + ready eggs (GardenSummary).
 -- Display only: reads attributes, leaderstats and the own plot's incubator models.
 
@@ -23,6 +26,7 @@ local Hints = require(script.Parent:WaitForChild("Hints"))
 local GardenView = require(script.Parent:WaitForChild("GardenView"))
 local PlotView = require(script.Parent:WaitForChild("PlotView"))
 local GardenSummary = require(script.Parent:WaitForChild("GardenSummary"))
+local Onboarding = require(script.Parent:WaitForChild("Onboarding"))
 
 local player = Players.LocalPlayer
 
@@ -30,6 +34,8 @@ local GATE_MARKER_HEIGHT = 6 -- studs above a gate sign (where GateMastery's bad
 local PORTAL_MARKER_HEIGHT = 9 -- studs above the Tutorial's hub portal
 local WORLD_MARKER_HEIGHT = 11 -- studs above a hub world gate's portal
 local INCUBATOR_MARKER_GAP = 5 -- studs above the top of an incubator model
+local FIELD_MARKER_HEIGHT = 5 -- studs above the own field's front row plate (plant step)
+local GARDEN_MARKER_HIDE = 8 -- studs: the egg and plant markers stay until the player is at them (spawn is within 25 of both)
 local AREA_MARGIN = 15 -- studs around an area's parts that still count as inside
 local TUTORIAL_RADIUS = 60 -- studs (horizontal) from the Tutorial's start gate
 local STUCK_RUNS = 3 -- runs of a stage ended without a medal (given up or too slow) ...
@@ -267,10 +273,10 @@ local function stageLabel(stage, goal: number?): () -> string
 	end
 end
 
-local function updateNext(area: string?, eggShown: boolean)
+local function updateNext(area: string?, gardenFirst: boolean)
 	local stage, goal = nextStage()
 	local part, height = nil, nil
-	if stage and area and not (area == "garden" and eggShown) then
+	if stage and area and not (area == "garden" and gardenFirst) then
 		local home = if StageConfig.Worlds[stage.world] then "world" .. stage.world else "tutorial"
 		if area == home then
 			part, height = gateSigns[stage.key], GATE_MARKER_HEIGHT
@@ -351,7 +357,10 @@ local function updateEggs(area: string?)
 			local key = number .. ":" .. readyAt
 			if not toastedEggs[key] then
 				toastedEggs[key] = true
-				Hints.Toast(Locale.T("hints.eggReady"))
+				-- FM1: in the garden the marker and the (E) prompt show it; the toast ("hatch it in your garden") is for away
+				if area ~= "garden" then
+					Hints.Toast(Locale.T("hints.eggReady"))
+				end
 			end
 		end
 	end
@@ -363,10 +372,28 @@ local function updateEggs(area: string?)
 	if piece and base and base:IsA("BasePart") and area == "garden" then
 		local cframe, size = piece:GetBoundingBox()
 		local top = cframe.Position.Y + size.Y / 2
-		Hints.SetMarker("egg", base, readyLabel, top - base.Position.Y + INCUBATOR_MARKER_GAP)
+		Hints.SetMarker("egg", base, readyLabel, top - base.Position.Y + INCUBATOR_MARKER_GAP, GARDEN_MARKER_HIDE)
 		return true
 	end
 	Hints.SetMarker("egg", nil)
+	return false
+end
+
+-- Onboarding plant step (FM1) -----------------------------------------------------------------------------------------------
+
+local function plantLabel(): string
+	return Locale.T("hints.plant")
+end
+
+-- While the onboarding step is "plant": a marker over the own field's front row in the garden. True when shown.
+local function updatePlant(area: string?): boolean
+	local field = area == "garden" and Onboarding.Is("plant") and GardenView.OwnPiece("field")
+	local row = field and field:FindFirstChild("Row1")
+	if row and row:IsA("BasePart") then
+		Hints.SetMarker("plant", row, plantLabel, FIELD_MARKER_HEIGHT, GARDEN_MARKER_HIDE)
+		return true
+	end
+	Hints.SetMarker("plant", nil)
 	return false
 end
 
@@ -375,6 +402,10 @@ end
 while true do
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local area = if root then areaOf(root.Position) else nil
-	updateNext(area, updateEggs(area)) -- one marker per area: in the garden a ready egg wins
+	local eggShown = updateEggs(area)
+	-- one marker per area: in the garden a ready egg, then the onboarding plant step, win over the next stage
+	-- (FM1: new players followed the Tutorial arrow straight after the hatch and never planted)
+	local plantShown = updatePlant(area)
+	updateNext(area, eggShown or plantShown or (area == "garden" and Onboarding.Is("hatch")))
 	task.wait(0.5)
 end
