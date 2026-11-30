@@ -875,8 +875,8 @@ starts at the own plot, so there is no "go to the garden" step. Players who had 
   (labelled with the stage's name) stands above the stage's start gate while the player is in that stage's courtyard (the Tutorial: near
   its landing pad), above the hub entrance (the world's hub gate, the Tutorial's hub portal) while the player is in the hub or the
   garden (in the garden a ready egg's marker and the onboarding hatch and plant steps win: new players followed the Tutorial arrow
-  straight after the hatch and never planted), and above the portal back to the hub while the player is in another courtyard or the
-  Tutorial. It hides within 25 studs of its target, so the player who lands in front of a gate after a finish without a medal is not
+  straight after the hatch and never planted; while the "Buy seeds" stall marker is set it wins in every area), and above the portal
+  back to the hub while the player is in another courtyard or the Tutorial. It hides within 25 studs of its target, so the player who lands in front of a gate after a finish without a medal is not
   pointed at the gate behind them. The garden's own markers (ready egg, plant step) hide only within 8 studs: a join lands within 25
   studs of both.
 - **Stuck fallback** (a young player kept retrying Stage 5 because the marker kept sending him there): after 3 runs of the next stage

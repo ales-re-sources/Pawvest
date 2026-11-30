@@ -2,7 +2,7 @@
 --   Next stage: the latest open stage (highest game order) without a medal. A marker with its name above its start gate sign
 --     while the player is in that stage's courtyard (the Tutorial: near its landing pad), above its hub entrance (world gate /
 --     the Tutorial's hub portal) in the hub or the garden (not in the garden while a ready egg's or the plant step's marker
---     is shown there or the onboarding hatch step is open, FM1), above the portal
+--     is shown there or the onboarding hatch step is open; nowhere while Onboarding's seed stall marker is set; FM1), above the portal
 --     back to the hub in any other courtyard or the Tutorial. When every open stage has a medal and a world's star bar shuts
 --     the next stage: the same marker on the stage of that world with the lowest medal, labelled with the medal to reach.
 --     Stuck (K1): after STUCK_RUNS failed runs or STUCK_DEATHS deaths (Quick Respawn fall resets included) on the next stage
@@ -406,6 +406,11 @@ while true do
 	-- one marker per area: in the garden a ready egg, then the onboarding plant step, win over the next stage
 	-- (FM1: new players followed the Tutorial arrow straight after the hatch and never planted)
 	local plantShown = updatePlant(area)
-	updateNext(area, eggShown or plantShown or (area == "garden" and Onboarding.Is("hatch")))
+	-- Onboarding's own marker (the seed stall while buying seeds) shows in every area: there it wins, never two arrows at once
+	if Hints.Marker("onboard.stall") ~= nil then
+		Hints.SetMarker("next", nil)
+	else
+		updateNext(area, eggShown or plantShown or (area == "garden" and Onboarding.Is("hatch")))
+	end
 	task.wait(0.5)
 end
