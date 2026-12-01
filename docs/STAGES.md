@@ -33,7 +33,11 @@ take-off. A crossable gap between two platforms is the flat reach minus about 1-
 | 5 (20.8) | 3 | 12.5 / 9.0 | 21.6 / 18.0 | 29.8 / 27.0 |
 
 A single jump (rise 7.3-9.0) is cleanly separated from Double Jump (14.5-18.0): a "needs Double Jump" ledge of 10+ studs or gap of 14+ is a
-real gate. Triple Jump adds about 6 studs of reach and 7.5 of rise. Run Speed 5 gives +2.7 studs of single-jump reach, Jump Height 3 +1.7 of rise.
+real gate.
+
+**Walking over gaps** (bot walks without jumping, level plates, 3 tries each): a gap of **4 or less is walked at every Run Speed**
+(16 / 18.9 / 20.8), 4.5 usually (2-3 of 3), 5 only with Run Speed 5 (Run Speed 3: 1 of 3), 5.5 once with Run Speed 5, 6+ never. **A gap
+that must need a jump is 5.5 or more (6 with a margin).** The Tutorial's 3-stud gaps are walked by everyone; that is intended (FM2). Triple Jump adds about 6 studs of reach and 7.5 of rise. Run Speed 5 gives +2.7 studs of single-jump reach, Jump Height 3 +1.7 of rise.
 
 **With the real talents** (bot runs, every jump and the dash at the apex). The dash measured 10.00 studs in 0.200 s at constant height (once
 per air time, none on the ground); a dash at the apex adds 10-11 studs to any jump, a later one slightly more (it stops the fall for 0.2 s).
@@ -430,7 +434,8 @@ Course geometry is the real gate (no server check).
 ### 7.6 World 1 stages
 - **Tutorial** (hub stage, course runs -z along x -445.8 at top y 78.1, about 270 studs; FM2 made it nearly impossible to fail): start plate `23`;
   five 16 x 10 plates, `24`; four 12 x 6 plates, `27`; three 8 x 9.7 beams, `25`; five 9 x 8.5 zigzag pillars offset 5 sideways; two climb steps
-  (+2 each) to the finish. Every main-line gap is 3 (the climb steps 2-2.5); everyone has the fall reset (§6.2.1). Coins `Tutorial_1` (beside
+  (+2 each) to the finish. Every main-line gap is 3 (the climb steps 2-2.5), walkable without a jump even at base speed (§1.0: only the
+  climb steps need one); everyone has the fall reset (§6.2.1). Coins `Tutorial_1` (beside
   the gap between the first two beams), `_2` (3 off the fourth zigzag pillar), `_3` (landing pad). A no-talent bot run takes about 17 s (Gold).
 - **Stage 1 Island Hop** (west near gate, z 302): the course leaves west from x -438 inside z 272..335, about 370 studs, a gentle S-curve.
   *Signature: stud pillars over the sea* (no kill parts, the sea is the only hazard): (A) warm-up, six 6 x 6 pillars, gaps 4, plate `102`; (B) pillar
