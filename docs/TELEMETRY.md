@@ -32,7 +32,8 @@ DataStore cost. Studio sessions are not recorded by the dashboard, so the attrib
 - **Run**: from `TimerStart` to finish, cancel (gate exit, Home, Tutorial return, admin reset) or quit. Every run has a `runId` (GUID).
 - **Segment** `<stageKey>#<k>`: `k` = 1-based position, in course order, of the last checkpoint reached in this run; `#0` before the first
   (the start gate counts as the first checkpoint, so `#0` is rare). Course order = numeric sort of the stage's checkpoint folders, or the
-  `checkpointOrder` list in the `StageConfig` entry (Stage5, Stage6, Stage7, Stage9).
+  `checkpointOrder` list in the `StageConfig` entry (Tutorial, Stage5, Stage6, Stage7, Stage9). Since FM2 the Tutorial's `#3` is the new
+  checkpoint `27` (before the beams) and the old `#3` (from `25`) is `#4`.
 - **Cause** of a fail:
   - `fall`: falling off, **whatever the player's talents**. Without Quick Respawn level 2 the player dies on the sea (`DebugBaseplate`); with
     it `QuickRespawnClient` puts them back on the plate once they drop `FallResetDepth` below it, no death happens, and the client reports

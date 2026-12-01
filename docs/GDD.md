@@ -213,7 +213,7 @@ hard gates can be *required* by a stage):
 
 | Talent | Id | Effect | Levels | Cost (Coins + crops) | Coins total | First required at |
 |---|---|---|---|---|---|---|
-| Quick Respawn | `QuickRespawn` | utility, **never required**: level 1 respawns after 1 s instead of 3 s, level 2 instantly and adds a fall reset to the checkpoint; the timer keeps running | 2 | 1 100 + 12 Tomato / 10 000 + 15 Broccoli | 11 100 | – |
+| Quick Respawn | `QuickRespawn` | utility, **never required**: level 1 respawns after 1 s instead of 3 s, level 2 instantly and adds a fall reset to the checkpoint (in the Tutorial everyone has the fall reset); the timer keeps running | 2 | 1 100 + 12 Tomato / 10 000 + 15 Broccoli | 11 100 | – |
 | Triple Jump | `DoubleJump` level 2 | 2 air jumps (reach about 19 studs) | +1 | 8 500 + 10 Cucumber + 1 Frost grape | 8 500 | stage 11 |
 | Dash | `Dash` | in the air, a short horizontal burst (about 10 studs in 0.2 s), once per air time; key + mobile button | 1 | 8 000 + 12 Corn | 8 000 | – |
 | Long Dash | `Dash` level 2 | the burst lasts 0.32 s: about 16 studs (STAGES §1.0, §7.12) | +1 | 19 000 + 12 Pepper + 1 Glow mushroom | 19 000 | stage 13 |

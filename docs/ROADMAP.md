@@ -48,7 +48,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** FM (first minute and Tutorial, from the first ad campaign); then the release gates below, MU first.
+**Start here:** FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -93,7 +93,11 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   ≤ 3 taps; after the hatch only the field pointer / prompt leads on, and planting works through the prompt; the Tutorial arrow appears
   after planting; a veteran pre-field profile still gets the notice (code review); boot without errors or warnings.
 - **FM2 Tutorial:** nearly impossible to fail (wider, lower jumps, closer checkpoints), Stage 1 gentle; later stages and medals stay the
-  skill reward.
+  skill reward. **Studio-validated** (no-talent bot: the whole Tutorial with no fall, checkpoints in order, ~17 s; a step off a plate is back
+  on it in ~1 s without the talent; Stage 1's pillar field and end pillars; coplanar audit clean; no errors). Built: Tutorial gaps 3, wider
+  beams and zigzag pillars, checkpoint `27` before the beams, fall reset for everyone in the Tutorial; Stage 1's pillar field 1.5 studs wider,
+  tops level, gaps ≤ 4.3 (STAGES §7.6). `tBase` kept (same length; the run is walking-speed bound). Next: live-validate with FM3's players
+  (Tutorial deaths per run, finish rate; was 25 %).
 - **FM3 Ad test:** two small campaigns, garden images only vs obby images only; compare the share playing at 5 min, the plant rate and D1;
   decide the category, the thumbnail lead and the next ad images from it.
 - **Ad lessons:** an ad image must show what a new player reaches in the first minutes. A2 (Stage 14 at night) got the most clicks but

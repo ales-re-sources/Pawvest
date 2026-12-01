@@ -374,6 +374,7 @@ the place's `Players.RespawnTime` (3 s, set in Studio); level 2: **instant** res
   above the sea / `DebugBaseplate`; plates more than 300 studs away are ignored, e.g. after Home) below that plate, it moves itself onto the
   plate facing its front (same placement as a respawn). The stage's kit-local obstacles reset as on a respawn. It forgets the plate when a run
   ends or the character moves more than 40 studs in a frame (finish, Home, gates). Off on the dropper idea (falling is the course).
+  **The Tutorial resets everyone** (stage attribute `FallResetForAll = true`, depth 12; FM2): a new player's fall costs about 1 s, not a death.
 - The stage timer keeps running in both cases. **Fair for the boards:** a clean Gold run has no deaths; Gold is never designed around the talent.
 
 ### 6.3 How a requirement is shown (hint + warning, entry open)
@@ -419,20 +420,25 @@ Course geometry is the real gate (no server check).
 - **Key = folder = position** (`Stage1` … `Stage15`, `Tutorial`), never changed again; only `order`, `displayName`, bar and price may change. Stage
   folders live under their world (`Workspace.World1.Stage1` …); coin ids `<folder>_<n>`; boards `leaderboard_<key>`. Coin ids and boards swapped
   with the Stage 3 / 4 swap (Blink is Stage 4, the bounce corridors Stage 3).
-- Checkpoint names must be numbers (the handler and leaderstats read them); each new stage takes the next free block of 100. Blocks: Stage 1
-  `101`-`105`, Stage 2 `1`-`9`, Stage 3 `10`-`14`, Stage 4 `201`-`206`, Stage 5 `20`-`22` (+ `level.2/26`), Stage 6 `401`-, 7 `501`-, 8 `601`-,
+- Checkpoint names must be numbers (the handler and leaderstats read them); each new stage takes the next free block of 100. Blocks: Tutorial
+  `23`-`25` + `27` (between `24` and `25`), Stage 1 `101`-`105`, Stage 2 `1`-`9`, Stage 3 `10`-`14`, Stage 4 `201`-`206`, Stage 5 `20`-`22` (+ `level.2/26`), Stage 6 `401`-, 7 `501`-, 8 `601`-,
   9 `701`-, 10 `801`-, 11 `901`-, 12 `1001`-, 13 `1101`-, 14 `1201`-, 15 `1301`-; `301`-`303` were the key arena's. Numbers are not always in course
   order (extra plates were added later; deleted ones are not reused).
 - Adding a stage: LAYOUT.md "Adding a world stage" plus the `StageConfig` entry (`world`, `requires`, key, prices); about one session per
   stage (greybox from kit templates, playtest, coins, decor, measured `tBase`); special stages about 1.5×.
 
 ### 7.6 World 1 stages
+- **Tutorial** (hub stage, course runs -z along x -445.8 at top y 78.1, about 270 studs; FM2 made it nearly impossible to fail): start plate `23`;
+  five 16 x 10 plates, `24`; four 12 x 6 plates, `27`; three 8 x 9.7 beams, `25`; five 9 x 8.5 zigzag pillars offset 5 sideways; two climb steps
+  (+2 each) to the finish. Every main-line gap is 3 (the climb steps 2-2.5); everyone has the fall reset (§6.2.1). Coins `Tutorial_1` (beside
+  the gap between the first two beams), `_2` (3 off the fourth zigzag pillar), `_3` (landing pad). A no-talent bot run takes about 17 s (Gold).
 - **Stage 1 Island Hop** (west near gate, z 302): the course leaves west from x -438 inside z 272..335, about 370 studs, a gentle S-curve.
   *Signature: stud pillars over the sea* (no kill parts, the sea is the only hazard): (A) warm-up, six 6 x 6 pillars, gaps 4, plate `102`; (B) pillar
-  field, twelve 4 x 4 / 3 x 3 pillars staggered 3-5 studs sideways, gaps 4-6, `103`; (C) three small pillars, two **conveyors** (8 x 18, 6 studs/s, first
+  field, twelve 5.5 x 5.5 / 4.5 x 4.5 pillars staggered sideways, tops level (79.5; `B1` 78.5), a route with gaps of at most 4.3, `103` (FM2: was
+  4 x 4 / 3 x 3 with gaps 4-6 and the most Stage 1 deaths); (C) three small pillars, two **conveyors** (8 x 18, 6 studs/s, first
   against then with the run), a rest pillar, `104`; (D) pillar, 8 x 8 bank, then one run-seeded `Mover_Slide` (10 x 8, amplitude 6, period 6 s) across
-  a 22-stud gap, `105`; (E) six pillars rising 8 studs, a 16 x 16 finish island. Reach limits hold for Bronze without talents: every main-line gap at
-  most 6.1 edge to edge, rises at most +1.5, landings at least 3 x 3 (the 3 x 3 pillars with a sideways stagger are the tightest). Coins
+  a 22-stud gap, `105`; (E) six 4 x 4 pillars rising 8 studs, a 16 x 16 finish island. Reach limits hold for Bronze without talents: every main-line gap at
+  most 6.1 edge to edge, rises at most +1.5, landings at least 4 x 4 (bot-checked without talents after FM2). Coins
   `Stage1_1..7` (the talent coin sits on a 3 x 3 tower 11.5 above the finish island, Double Jump only). **Conveyors** (`KitConveyors.server.luau`): parts
   tagged `KitConveyor` with attribute `Speed` (studs/s along the part's front, negative = backwards); the server sets the anchored part's
   `AssemblyLinearVelocity` once; each is a stud belt (§2.5) on its own pillar `ConveyorBase1/2` (top y 79.5).

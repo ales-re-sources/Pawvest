@@ -121,7 +121,7 @@ src/
     BounceBricks.client.luau          bounce bricks (tag BounceBrick, attribute LaunchSpeed set by each brick's script): on touch sets the local velocity along the brick's LookVector to exactly LaunchSpeed
     ChallengeCoinsClient.client.luau  hides the local player's collected challenge coins (local Transparency / CanTouch), spins the others, plays the pickup sound
     PortalBarriers.client.luau        invisible local wall in each locked hub portal (removed when Unlocked_<folder> turns true)
-    QuickRespawnClient.client.luau    Quick Respawn level 2: fall reset (below the checkpoint plate by the stage's `FallResetDepth`, default 30, never below the sea + 5; 0 = off) + short fade; forgets the plate when the run ends or on a teleport (> 40 studs in a frame)
+    QuickRespawnClient.client.luau    Quick Respawn level 2 (or a stage folder with `FallResetForAll`, the Tutorial): fall reset (below the checkpoint plate by the stage's `FallResetDepth`, default 30, never below the sea + 5; 0 = off) + short fade; forgets the plate when the run ends or on a teleport (> 40 studs in a frame)
     GatePrompts.client.luau           local ProximityPrompt ("Unlock · price", hold E) on every shut stage door and shut world gate (buys the world's first stage) → UnlockRemotes.Buy; toast on Result
     HudPopup.luau                     ModuleScript: small dark HUD popups built in code: new(name, opts) → Line, Button, Show(render, seconds), Hide
     StageExploreWarning.client.luau   banner "Exploring Stage N without a timer" (ExploreWarning remote from CheckpointTouchHandler), 9 s; hidden when a timed run starts
@@ -204,7 +204,8 @@ src/
 **Studio-only details of the stage parts:**
 - `FallResetDepth` attributes (QuickRespawnClient's default is 30): `World1.Stage3` = 70 (Level 12's bounce bricks lie 46-61 studs below the
   plates), `World2.Stage6` = 55 (the pillar descent after `408` ends 42 below the plate), `World3.Stage11` = 75 (the descent ends 65 below `905`),
-  `World3.Stage13` = 40 (catch floors `Catch1` / `Catch2` 32 below the plates, a truss leads back up).
+  `World3.Stage13` = 40 (catch floors `Catch1` / `Catch2` 32 below the plates, a truss leads back up), `Tutorial` = 12 together with
+  `FallResetForAll = true` (the fall reset for every player, talent or not; FM2).
 - Checkpoint `Core` / `Beam` are authored in the "not reached" look; `CheckpointClient` reads that look once per pad and tweens to and from it,
   so restyle them in Studio in that state. `CheckpointTouchHandler`'s `Sound` / `Orig` children exist only in Studio (`CheckpointClient` clones
   `Sound` on the client).

@@ -5,7 +5,8 @@
 -- The current checkpoint comes from CheckpointReached / CheckpointsReset (the server decides the respawn point; this only
 -- mirrors it). The depth is the stage folder's attribute FallResetDepth (studs, default 30; 0 turns the reset off, e.g. on
 -- the dropper stage where falling is the course), but the reset always happens SEA_MARGIN studs above the sea
--- (workspace.DebugBaseplate, the kill floor), so a plate close to the sea still resets before the fall kills. Plates farther than MAX_DISTANCE away (e.g. a player who went Home and
+-- (workspace.DebugBaseplate, the kill floor), so a plate close to the sea still resets before the fall kills. A stage folder
+-- with the attribute FallResetForAll = true (the Tutorial, FM2) resets every player, with or without the talent. Plates farther than MAX_DISTANCE away (e.g. a player who went Home and
 -- fell off the hub island) are ignored. Kit-local obstacles (S3) reset themselves when they listen to Respawned below.
 
 local Players = game:GetService("Players")
@@ -58,9 +59,9 @@ local function flash()
 	TweenService:Create(fade, TweenInfo.new(FADE_TIME), { BackgroundTransparency = 1 }):Play()
 end
 
-local function stageDepth(part: BasePart): number
-	-- the stage folder (Workspace.World1.Stage4 …), or for a plate outside every stage the top-level folder it lies in
-	local stage = StageConfig.AreaOf(part)
+-- `stage`: StageConfig.AreaOf(plate), the stage folder (Workspace.World1.Stage4 …), or for a plate outside every stage the
+-- top-level folder it lies in
+local function stageDepth(stage: Instance): number
 	local depth = stage:GetAttribute("FallResetDepth")
 	return if type(depth) == "number" then depth else DEFAULT_DEPTH
 end
@@ -118,15 +119,16 @@ game:GetService("RunService").Heartbeat:Connect(function()
 		end
 		lastCharacter, lastRoot = character, root.Position
 	end
-	if not TalentConfig.HasFallReset(level()) then
-		return
-	end
 	local target = plate
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not (target and target.Parent and humanoid and root) or humanoid.Health <= 0 then
 		return
 	end
-	local depth = stageDepth(target)
+	local stage = StageConfig.AreaOf(target)
+	if not (TalentConfig.HasFallReset(level()) or stage:GetAttribute("FallResetForAll") == true) then
+		return
+	end
+	local depth = stageDepth(stage)
 	if depth <= 0 or root.AssemblyLinearVelocity.Y >= 0 then
 		return -- off for this stage, or not falling
 	end

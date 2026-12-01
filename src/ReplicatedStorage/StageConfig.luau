@@ -54,6 +54,7 @@ StageConfig.Stages = {
 		requires = {},
 		tBase = 30, -- seconds; provisional until measured in M6
 		tiers = StageConfig.DefaultTiers,
+		checkpointOrder = { "23", "24", "27", "25" }, -- 27 (before the beams) was added in FM2
 		unlock = nil, -- nil = always open; otherwise { stage = <key>, medal = <tier> }
 		unlockPrice = nil,
 		rewardFactor = 0.5,
