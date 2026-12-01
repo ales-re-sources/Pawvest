@@ -219,7 +219,8 @@ Scouting XP = seconds of a running stage timer.*
 Not built:
 - **Species unlocks:** first finish / first Gold of a stage and challenge-coin milestones unlock catalogue species (§5.2).
 - **Rare crops as ingredients** for fertilisers and variants (§5.3), landmarks (§12), tonics, unique products (a night-watch tonic, a critter
-  repellent) and trophies. Rare items come only from the obby.
+  repellent) and trophies. Rare items come only from adventures: the obby and, once built, completion-gated puzzle stages (§8.3;
+  ROADMAP → FM4), so the skill path is not the only road to them.
 - Pets never touch times, movement or medals; only what a finish pays.
 
 ### 8.2 Farm stages
