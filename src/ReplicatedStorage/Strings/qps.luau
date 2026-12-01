@@ -145,6 +145,7 @@ return {
 	["pet.kind.Owl"] = "[!! Öwl ~~ !!]",
 	["pet.kind.Panda"] = "[!! Páňďá ~~ !!]",
 	["pet.kind.Dragon"] = "[!! Ďřágöň ~~ !!]",
+	["pet.kind.Golem"] = "[!! Möšš Gölěm ~~~~ !!]",
 	["pet.kind.Phoenix"] = "[!! Phöěňíx ~~~ !!]",
 	["pet.rarity.Common"] = "[!! Čömmöň ~~ !!]",
 	["pet.rarity.Uncommon"] = "[!! Ůňčömmöň ~~~ !!]",

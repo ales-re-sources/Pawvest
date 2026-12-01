@@ -340,6 +340,8 @@ Tagged **[1.0]** (needed before going public) or **[later]**.
 ## Done
 One line per milestone, newest first; the as-built design is in the doc named after "As built".
 
+**PK1 — Moss Golem, a second Epic** (2026-12-01): kind `Golem` (Epic: Dragon drops halve), model built by `tools/pet_golem_model.luau`, Pest control against moles. Studio-validated (looks Lv 1 / 10 / 18 in garden light, accessories, shut eyes, playtest boot). Open: Czech name review, the user's look in play. As built: GDD §7.5, PET_GROWTH.
+
 **CP — Crop page redesign** (2026-11-24): star track, icon-tile cards, stat tiles (new `Garden.Earned`, counted from now on). As built: GDD §7.9.
 
 **FX / FXP — 8-player garden, double field** (2026-11-22): ring of 8 plots (radius 112), island 390 studs, 78 squares (37–78 a flat 40 M); `GardenConfig.StripFront`, `SignZ`. As built: GDD §7.6 / §7.9, ECONOMY → FXP.
@@ -412,7 +414,7 @@ One line per milestone, newest first; the as-built design is in the doc named af
 
 ## Ideas (unscheduled)
 - **Kind-pool eggs** (the user, 2026-11-20): an egg that hatches only a set of ~5 kinds, dearer eggs with rarer kinds. Needs many more
-  than today's 8 kinds (2 / 2 / 2 / 1 / 1 by rarity) and fits with the pet catalog / field guide (EXPANSION §11, D7).
+  than today's 9 kinds (2 / 2 / 2 / 2 / 1 by rarity) and fits with the pet catalog / field guide (EXPANSION §11, D7).
 - **More UI sounds:** click, tab, field hover and toast notify are in (`UiSounds`, AmbientSorcery `ui-simple-*`). Same creator also has
   `-menu-open` / `-menu-close`, `-inventory-open` / `-close`, `-positive-confirmation`, `-negative-error`, `-reward-collect`, `-equip` /
   `-unequip` (search `ui-simple`, Audio, Creator Store): candidates for panel open / close, buy result, error toasts, pet equip.

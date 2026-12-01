@@ -145,6 +145,7 @@ return {
 	["pet.kind.Owl"] = "Owl",
 	["pet.kind.Panda"] = "Panda",
 	["pet.kind.Dragon"] = "Dragon",
+	["pet.kind.Golem"] = "Moss Golem",
 	["pet.kind.Phoenix"] = "Phoenix",
 	["pet.rarity.Common"] = "Common",
 	["pet.rarity.Uncommon"] = "Uncommon",

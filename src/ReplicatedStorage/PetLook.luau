@@ -463,14 +463,14 @@ end
 
 -- skip: kinds that must not wear the piece (they have it already, or a part is in the way). Kit order = tie-break of equal ranks.
 -- Crown skips Bunny / Fox (tall / close ears leave no room between them) and Phoenix (crest); Horns skip Dragon (has horns),
--- Owl (tufts) and Phoenix (crest); Wings skip Dragon / Phoenix / Owl (have wings); Scarf skips Dog (has a collar); FlameTail skips
--- Owl / Panda (no tail).
+-- Owl (tufts) and Phoenix (crest); Wings skip Dragon / Phoenix / Owl (have wings) and Golem (the one wingless Epic stays wingless);
+-- Scarf skips Dog (has a collar); FlameTail skips Owl / Panda / Golem (no tail).
 local ACCESSORIES: { [string]: { skip: { [string]: boolean }, build: (Dress) -> () } } = {
 	Crown = { skip = { Bunny = true, Fox = true, Phoenix = true }, build = buildCrown },
 	Scarf = { skip = { Dog = true }, build = buildScarf },
-	Wings = { skip = { Dragon = true, Phoenix = true, Owl = true }, build = buildWings },
+	Wings = { skip = { Dragon = true, Phoenix = true, Owl = true, Golem = true }, build = buildWings },
 	Horns = { skip = { Dragon = true, Owl = true, Phoenix = true }, build = buildHorns },
-	FlameTail = { skip = { Owl = true, Panda = true }, build = buildFlameTail },
+	FlameTail = { skip = { Owl = true, Panda = true, Golem = true }, build = buildFlameTail },
 }
 local ACCESSORY_ORDER = { "Crown", "Scarf", "Wings", "Horns", "FlameTail" }
 local ACCESSORY_FORBIDDEN = { { "Crown", "Horns" } } -- both sit on top of the head

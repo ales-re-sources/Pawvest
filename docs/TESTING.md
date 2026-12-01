@@ -10,6 +10,8 @@ Testing. **Read this before any playtest, bot run or DataStore write.**
   the instance id changes). A capture with a camera position leaves the Edit camera `Scriptable`: set
   `workspace.CurrentCamera.CameraType = Enum.CameraType.Fixed` afterwards. `BillboardGui`s with `AlwaysOnTop` don't show in captures (check
   them by properties).
+- Look reviews (colours) go in the real scene, e.g. the garden plaza: a preview floor high above the map (y 800) rendered every pet with
+  a purple cast that the game never shows.
 - Never leave a playtest running (`start_stop_play` false at the end; `Edit` calls fail in Play mode). Check `get_studio_state` for a
   playtest you did not start before stopping anything (ask the user). A character may not be loaded right after start (wait for
   `HumanoidRootPart`).

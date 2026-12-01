@@ -46,6 +46,7 @@ PetConfig.Kinds = {
 	Owl = "Rare",
 	Panda = "Rare",
 	Dragon = "Epic",
+	Golem = "Epic", -- shown as "Moss Golem"
 	Phoenix = "Legendary",
 }
 
@@ -323,11 +324,12 @@ PetConfig.TendingChance = { Common = 0.2, Uncommon = 0.22, Rare = 0.4, Epic = 0.
 -- aptitudes at birth by rarity: { count, chance of one more }
 PetConfig.AptitudeCount = { Common = { 1, 0 }, Uncommon = { 1, 0.1 }, Rare = { 2, 0 }, Epic = { 2, 0.5 }, Legendary = { 3, 0 } }
 PetConfig.AptitudeCaps = { Common = 6, Uncommon = 7, Rare = 8, Epic = 9, Legendary = 10 } -- base levels (12 / 14 / 16 / 18 / 20 as levels)
--- the kind leans the draw of the other aptitudes (weight LeanWeight against 1); Owl's Pest control is always against raccoons
+-- the kind leans the draw of the other aptitudes (weight LeanWeight against 1); Owl's Pest control is always against raccoons,
+-- the Golem's (earth creature) against moles
 PetConfig.KindLean = { Cat = "PestControl", Dog = "PestControl", Bunny = "Fertilising", Fox = "Scouting", Owl = "PestControl",
-	Panda = "Weeding", Dragon = "Fertilising", Phoenix = "Scouting" }
+	Panda = "Weeding", Dragon = "Fertilising", Golem = "PestControl", Phoenix = "Scouting" }
 PetConfig.LeanWeight = 3
-PetConfig.KindSpec = { Owl = "Raccoons" }
+PetConfig.KindSpec = { Owl = "Raccoons", Golem = "Moles" }
 -- effect of an aptitude at base level 1..10 in share of the maximum (Tending: the chance a ripe crop is harvested and replanted at once);
 -- Strength() interpolates it for the 20 levels
 PetConfig.AptitudeStrength = { 0.20, 0.35, 0.48, 0.59, 0.68, 0.76, 0.83, 0.89, 0.95, 1.00 }

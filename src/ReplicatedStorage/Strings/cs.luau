@@ -145,6 +145,7 @@ return {
 	["pet.kind.Owl"] = "Sova",
 	["pet.kind.Panda"] = "Panda",
 	["pet.kind.Dragon"] = "Drak",
+	["pet.kind.Golem"] = "Mechový golem",
 	["pet.kind.Phoenix"] = "Fénix",
 	["pet.rarity.Common"] = "Běžný",
 	["pet.rarity.Uncommon"] = "Neobvyklý",

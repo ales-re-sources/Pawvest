@@ -173,6 +173,7 @@ pet.kind.Fox,"Pet kind (Pets panel, pen and food stand rows, labels over pets)",
 pet.kind.Owl,"Pet kind (Pets panel, pen and food stand rows, labels over pets)",Owl,Sova,ok,h4f10da25
 pet.kind.Panda,"Pet kind (Pets panel, pen and food stand rows, labels over pets)",Panda,Panda,ok,hcb0dc805
 pet.kind.Dragon,"Pet kind (Pets panel, pen and food stand rows, labels over pets)",Dragon,Drak,ok,h727ad337
+pet.kind.Golem,"Pet kind (Pets panel, pen and food stand rows, labels over pets); a small stone creature with moss and crystals",Moss Golem,Mechový golem,new,h4d0cbac0
 pet.kind.Phoenix,"Pet kind (Pets panel, pen and food stand rows, labels over pets)",Phoenix,Fénix,ok,hfbc26b8d
 pet.rarity.Common,"Rarity of a pet, after its name (""Rare · +7%""); Czech masculine (mazlíček)",Common,Běžný,ok,h67b2e7c8
 pet.rarity.Uncommon,"Rarity of a pet, after its name (""Rare · +7%""); Czech masculine (mazlíček)",Uncommon,Neobvyklý,ok,hd24293ad

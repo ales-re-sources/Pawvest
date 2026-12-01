@@ -248,7 +248,7 @@ They never affect movement, jumping or stage times.
 | Common | +2 % | 100 | 1 | 6 | Cat, Dog |
 | Uncommon | +4 % | 200 | 1 (10 %: 2) | 7 | Bunny, Fox |
 | Rare | +7 % | 500 | 2 | 8 | Owl, Panda |
-| Epic | +10 % | 1 500 | 2 (50 %: 3) | 9 | Dragon |
+| Epic | +10 % | 1 500 | 2 (50 %: 3) | 9 | Dragon, Moss Golem |
 | Legendary | +15 % | 5 000 | 3 | 10 | Phoenix |
 
 Every pet is an individual (own traits with their levels), identified by a unique id per player. Inventory holds up to **50** pets. A pet
@@ -268,7 +268,7 @@ The pet (kind and rarity) is **rolled at purchase**; its rarity sets the hatch t
 matches a rarity colour, so a shell never reads as a promised rarity. The stored ids `Basic` / `Golden` stay (Pearl / Topaz). The two dear
 eggs **open with a crop** (`PetConfig.Eggs[id].opensWith`, `PetConfig.EggOpen`): until that crop is open the card shows 🔒 + the crop's
 icon and "Opens with …", and the server refuses the purchase. Later eggs take the next gems (Emerald / Sapphire / Amethyst only in a
-non-rarity shade, or Opal, Onyx); kind-pool eggs wait until there are more than 8 kinds.
+non-rarity shade, or Opal, Onyx); kind-pool eggs wait for many more kinds (ROADMAP → Ideas).
 
 Every egg hatches in an **incubator** of the player's garden plot (§7.6) in real time, also while the player is offline. There is no egg
 stand on the central island. The odds are always shown before buying: the "?" panel lists each rarity's chance and, under it, the kinds
@@ -374,6 +374,10 @@ stored) and how models are authored: [PET_GROWTH.md](PET_GROWTH.md). The design 
 - **Individuality:** every pet id gets its own colour variation and about half a material texture that spreads with the level (at most
   45 % of the parts at Lv 20); from Lv 10 one accessory, at Lv 20 two, chosen from the pet id and kind (no wings on winged pets, no horns
   on horned pets, no crown together with horns).
+- **Moss Golem** (Epic, kind id `Golem`): a small upright stone creature (big head, boulder shoulders, knuckle-walking fists, stubby
+  legs) with moss, a sprout on its head and a crystal cluster on its back; the crystals, chest gem and sprout bud are the accents, so
+  they go from ice-pale to amethyst with the level. The one wingless Epic stays wingless (no Wings, no FlameTail: Crown, Scarf or
+  crystal-coloured Horns). Its Pest control is always against moles (`KindSpec`), and it leans to Pest control.
 
 ### 7.6 Pet garden
 *Plots, incubators and feeding; every plot also has the crop field and field pets (§7.9).*
