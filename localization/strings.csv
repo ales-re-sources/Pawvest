@@ -343,6 +343,17 @@ food.reject.far,Refused: the player walked away from the food stand,Too far from
 # Server-written signs and boards (L3),,,,,
 board.top10,"Title of a stage's Top-10 board (SurfaceGui, server-written, tagged Loc); {stage} = stage name (feminine in Czech), {rows} = 10",{stage} - top {rows}!,{stage} – top {rows}!,new,h813379d2
 board.hubStars,Title of the hub's most-stars board; {rows} = 10,Most stars - top {rows}!,Nejvíc hvězd – top {rows}!,new,h1e3851bd
+gatepanel.best,"World gate stage panel, facts line: the player's own best time on the stage; {time} = m:ss.t",Best {time},Nejlepší {time},new,h0dda31f6
+gatepanel.record,"World gate stage panel, facts line after the best time: the stage's fastest time on the Top 10; {time} = m:ss.t",Record {time},Rekord {time},new,h4eea583e
+gatepanel.recordBy,"World gate stage panel, facts line of a locked stage: the record and who holds it; {time} = m:ss.t, {name} = player name",Record {time} by {name},Rekord {time} – {name},new,h98b305b7
+gatepanel.noTimes,"World gate stage panel, facts line of a locked stage whose Top 10 is still empty",No times yet,Zatím žádné časy,new,h0820d983
+gatepanel.notFinished,"World gate stage panel, facts line: the player has not finished the stage yet",Not finished yet,Zatím nedokončeno,new,hc698a8b6
+gatepanel.goal.first,"World gate stage panel, goal line of an unfinished stage; {medal} = medal tier (medal.name.*), {time} = its limit",Goal: {medal} under {time},Cíl: {medal} pod {time},new,hfcc9c25c
+gatepanel.goal.medal,"World gate stage panel, goal line below Gold: the next medal and how much faster the player must be; {medal} = medal tier, {time} = its limit, {gap} = seconds with one decimal",{medal} under {time}: {gap} s to go,{medal} pod {time}: chybí {gap} s,new,h1a1eb547
+gatepanel.goal.top10,"World gate stage panel, goal line with Gold but outside the Top 10; {rows} = 10, {time} = the slowest time on the board, {gap} = seconds with one decimal",Top {rows} under {time}: {gap} s to go,Top {rows} pod {time}: chybí {gap} s,new,hc7f26d4a
+gatepanel.goal.top10free,"World gate stage panel, goal line with Gold while the Top 10 still has a free place; {rows} = 10",A Top {rows} place is free!,V top {rows} je volné místo!,new,h5f13b004
+gatepanel.goal.next,"World gate stage panel, goal line inside the Top 10: the gap to the next place up; {rank} = that place (number), {gap} = seconds with one decimal",#{rank} is {gap} s faster,#{rank} je o {gap} s rychlejší,new,h198be3f3
+gatepanel.goal.record,"World gate stage panel, goal line when the player holds the stage's record (#1 on the Top 10)",You hold the record!,Rekord je tvůj!,new,h8d46fe1c
 garden.sign.plotFree,Sign of a garden plot nobody owns right now (an owned plot shows the owner's name),Free plot,Volný pozemek,new,h456835a7
 garden.sign.incubator.locked,Status above an incubator not bought yet; the number is on its physical plate,🔒 Locked,🔒 Zamčeno,new,h5dfd31c3
 garden.sign.incubator.empty,Status above a bought incubator without an egg; the number is on its physical plate,Empty,Prázdný,new,hc1e47bd8

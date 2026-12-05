@@ -552,6 +552,37 @@ function StageConfig.MaxStars(): number
 	return #StageConfig.Stages * #StageConfig.Medals
 end
 
+-- Player attribute that replicates the player's best time on `stage` (seconds, tenths; nil before the first finish).
+function StageConfig.BestAttribute(stage): string
+	return "Best_" .. stage.folder
+end
+
+-- ReplicatedStorage attribute that carries a stage's Top-10 (PlayerTimerHandler, whenever this server reads or writes the
+-- board): JSON { t = { seconds, … }, u = { userId or 0, … }, n = name of #1 or "" }, fastest first.
+function StageConfig.BoardAttribute(stage): string
+	return "Board_" .. stage.folder
+end
+
+-- Thumbnail (image asset) of each world stage for the world gate stage panel (GDD §3; ROADMAP → SP). SP0 shots are auto-pilot
+-- (tools/stage_thumbs.luau); SPT<n> replaces one with its curated shot. Sources: docs/art/stages/.
+StageConfig.Thumbs = {
+	Stage1 = "rbxassetid://81493155449448",
+	Stage2 = "rbxassetid://115952317165490",
+	Stage3 = "rbxassetid://74262318719137",
+	Stage4 = "rbxassetid://127092810850010",
+	Stage5 = "rbxassetid://99870805121143",
+	Stage6 = "rbxassetid://107716717210304",
+	Stage7 = "rbxassetid://78024340309636",
+	Stage8 = "rbxassetid://119639833095942",
+	Stage9 = "rbxassetid://71757940891520",
+	Stage10 = "rbxassetid://123129390060938",
+	Stage11 = "rbxassetid://114977198539806",
+	Stage12 = "rbxassetid://87147425129156",
+	Stage13 = "rbxassetid://70524769163840",
+	Stage14 = "rbxassetid://83662274634119",
+	Stage15 = "rbxassetid://120994154964314",
+}
+
 -- Player attribute that replicates whether the player may enter `stage` (bar met or bought).
 function StageConfig.UnlockedAttribute(stage): string
 	return "Unlocked_" .. stage.folder

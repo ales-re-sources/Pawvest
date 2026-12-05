@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 
 local StageConfig = require(ReplicatedStorage.StageConfig)
 local TimeFormat = require(ReplicatedStorage.TimeFormat)
@@ -51,6 +52,27 @@ local function leaderboardKey(stageKey: string): string
 	return "leaderboard_" .. stageKey
 end
 
+-- Mirrors a stage's Top-10 to ReplicatedStorage (StageConfig.BoardAttribute) for the world gate stage panel: times, UserIds and
+-- the #1's name, fastest first. Fed by every read and write of this server, so it needs no DataStore request of its own.
+local function publishBoard(stageName, leaderboard)
+	local stage = StageConfig.ByKey[stageName]
+	if not stage then
+		return
+	end
+	local times, users = {}, {}
+	for i, entry in leaderboard do
+		times[i] = entry.Elapsed
+		users[i] = entry.UserId or 0
+	end
+	local first = leaderboard[1]
+	ReplicatedStorage:SetAttribute(StageConfig.BoardAttribute(stage), HttpService:JSONEncode({
+		t = times,
+		u = users,
+		n = if first then first.PlayerName else "",
+	}))
+end
+leaderboardChanged.Event:Connect(publishBoard)
+
 -- Loads a stage's global Top-10 ({} when there is none or the read fails)
 local function loadGlobalLeaderboard(stageName)
 	local success, data = pcall(function()
@@ -58,7 +80,11 @@ local function loadGlobalLeaderboard(stageName)
 	end)
 	if success and type(data) == "table" then
 		cachedBoards[stageName] = data
+		publishBoard(stageName, data)
 		return data
+	end
+	if success and data == nil then
+		publishBoard(stageName, {}) -- no board yet: the panel says so instead of waiting
 	end
 	return {}
 end

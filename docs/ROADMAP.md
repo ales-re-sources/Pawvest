@@ -41,6 +41,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 | TH | Store thumbnails ([THUMBNAILS.md](THUMBNAILS.md) §8–9): logo, release candidates A1–A3, C1–C3; stud sign decision, grid tile test, kid test open | partial | – | – |
 | M6a | Soft launch + World 1 balancing (balanced by feel 2026-10-30; live test open) | – | – | – |
 | MU | Mobile UX check | – | – | – |
+| SP | World gate stage panel (GDD §3): sliding panel, 5 stage rows with thumbnails and a goal line; SPT1–SPT15 curated thumbnails | SP0 | SP0 (desktop, iPhone landscape emulator) | – |
 | S9, S10, M6b, S11, M7, trading | Wall Jump + Glide, World 4, final balancing, bonus stages, monetization, trading (after 1.0) | – | – | – |
 
 ## Next
@@ -64,7 +65,7 @@ EV2d, EV2f and the HX1 build when they fit. **Accepted risk until EV2c:** the Tu
 telemetry).
 
 **Alongside, any time:** plant growth art (open crops and checks: PLANT_GROWTH; review = five snapshots, no animation capture), HX1 (design
-only), TH, PL (field pet life; client only, started 2026-11-27).
+only), TH, PL (field pet life; client only, started 2026-11-27), SP (world gate stage panel; SPT thumbnail curation one stage at a time).
 
 ### FM — First minute and Tutorial (from ad campaign 1, 2026-11-28/29)
 **Measured** (Sponsored Ads, $20, 260 new players, ages 16+ only; profiles + Creator Dashboard): 86 % of new players on touch (tablets
@@ -124,6 +125,33 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   credits fewer plays (88) than Analytics → Acquisition counts new users from Sponsored Ads (260).
 - **Under-16 gate** (Manage audience): 100 highly engaged players needed (1 on 2026-11-30); the page does not say how a player qualifies.
 - **Next languages** by share: Portuguese 8 %, Spanish 5.7 %.
+
+### SP — World gate stage panel (the user, 2026-12-05; design: GDD §3 "World gate stage panel")
+Shows what a world holds and what each stage still offers the player, so it is not only promotion. Player-facing: **publish only after
+the FM3 campaigns end** (2026-12-10).
+- **SP0 First version (Implemented; Studio-validated on desktop and the iPhone landscape emulator 2026-12-05):** on a phone the
+  summary line is left out (the gate face shows it) and a UIScale fits the panel to the screen height (750×323: scale 0.98, all five
+  rows visible; never below 0.6). Checked in play: slides in at each
+  World 1–3 gate and out past 18 studs, switches world between gates; every goal-line rule shown (live data: record, below Gold, not
+  finished, locked; client-only attribute fakes for #10 gap, free place, next place up, never written); Czech wraps; no errors or
+  warnings. The new-best path (`StageResults` sets `Best_` with the profile) is code-reviewed, not played (a finish writes the live
+  profile). `Best_<stage>` player attributes (mirrored from `BestTimes`), every stage's Top-10 times replicated from the
+  server's cached boards (no new DataStore reads), the client panel, and auto-pilot thumbnails (one computed camera per stage, the live
+  Lighting) uploaded and named in `StageConfig.thumb`. Acceptance: the panel slides in within the gate radius and out past it, on desktop
+  and the phone emulator; each goal-line rule shown at least once (fixture or a live profile with those states, snapshot first); a new
+  best time shows the next time the panel opens; Czech fits (wraps, no clipping); boot without errors.
+- **SPT1–SPT15 Thumbnail curation**, one stage each, gone through with the user like the store thumbnails (THUMBNAILS.md): pick what
+  sells the stage (its signature obstacle, depth, a clear route), the camera, and whether to stage a rig mid-jump; review at the panel's
+  real size on desktop and phone; then re-shoot, upload and swap the id in `StageConfig.Thumbs`. State per stage: auto (SP0) → curated.
+  **Pipeline:** `tools/stage_thumbs.luau` (MCP `execute_luau`, Edit) returns each stage's camera (auto, or its `CURATED` entry); hide
+  the dev GUI (`StarterGui.ShowDevelopmentGui = false`, back after); MCP `screen_capture` with that camera (it saves a ~1589×1080 JPG
+  under the session's tool-results); `tools/thumb_art.ps1 -Mode compose -Frame <jpg> -Out docs/art/stages/stage<n>.jpg -Size 640x360`;
+  serve `docs/art/stages` on localhost (`python -m http.server`) and MCP `upload_image` the URLs. SP0 hand-set Stage 10, 11 and 14
+  (the auto camera saw a blank wall or stood too close).
+
+| Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Thumb | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto |
 
 ### PL — Field pet life (client only; started 2026-11-27, the user)
 Target: a pet placed on the field looks alive instead of a static model, and later shows what its job is doing. Constraints: field pets

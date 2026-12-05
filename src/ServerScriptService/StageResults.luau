@@ -1,7 +1,8 @@
 -- StageResults: what a finished run earns — personal best, medal, one-time Coin payouts and the daily diminishing
 -- repeat reward (docs/GDD.md §4–5), plus a free egg for the first Gold (§7.2) and pet XP (§7.4). Coins are paid
 -- through CoinRewards.
--- Server-only. Medals are mirrored to player attributes (StageConfig.MedalAttribute) for client displays.
+-- Server-only. Medals and best times are mirrored to player attributes (StageConfig.MedalAttribute / BestAttribute) for client
+-- displays.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,9 +24,11 @@ local StageResults = {}
 
 local finishedAt = {} -- [player] = { [stageKey] = os.clock() of the last finish } (FinishedWithin)
 
+-- medals and best times (the world gate stage panel reads Best_)
 local function publishMedals(player: Player, profile)
 	for _, stage in StageConfig.Stages do
 		player:SetAttribute(StageConfig.MedalAttribute(stage), profile.Medals[stage.key] or 0)
+		player:SetAttribute(StageConfig.BestAttribute(stage), profile.BestTimes[stage.key])
 	end
 end
 
@@ -61,6 +64,7 @@ function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: nu
 	local newBest = firstFinish or elapsed < previousBest
 	if newBest then
 		profile.BestTimes[stageKey] = elapsed
+		player:SetAttribute(StageConfig.BestAttribute(stage), elapsed)
 	end
 
 	-- the first finish pays once, medal or not (a stored best time = finished before)

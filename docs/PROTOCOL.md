@@ -151,6 +151,7 @@ Player attributes (server-set unless noted):
 | Attribute | Content |
 |---|---|
 | `Medal_<stage folder>` (0–3), `Unlocked_<stage folder>` (bool) | mirror `PlayerProfile.Medals` and `StageUnlocks` (bar met or `UnlockedStages[key]` bought; the bar is derived from medals, never stored) |
+| `Best_<stage folder>` | the best time (seconds, tenths; absent before the first finish): mirror of `PlayerProfile.BestTimes` (`StageResults` on join / reset / new best); the world gate stage panel reads it |
 | `Talent_<talentId>` | the talent's level (`TalentService`, also on profile reset) |
 | `StageRatings` | JSON `{ [stageKey] = 1 \| -1 }` mirror of the profile's ratings (`FeedbackService` on join / reset / change): `RatingSigns` lights the chosen thumb |
 | `Onboard` | the profile's `Onboard` mask (`OnboardService`): the `Onboarding` client module derives the current path step (`OnboardConfig.Current`) from it |
@@ -163,6 +164,8 @@ Player attributes (server-set unless noted):
 | `ArenaKeys`, `ArenaOpened` | `ArenaConfig.Encode` lists of the Key Vault keys held / gates opened (`ArenaServer`; reset when a new run starts or the player leaves); `ArenaClient` shows each player their own state |
 | `HallWeekBest` | JSON `{ [cropId] = factor }`: the player's biggest of each crop this week |
 | `LikedToday`, `LikedDay` | `IdSet` of owner UserIds the player liked that UTC day, and that day |
+
+`ReplicatedStorage` attributes `Board_<stage folder>` = JSON `{ t = { seconds, … }, u = { userId or 0, … }, n = #1's name or "" }`, a stage's Top-10 fastest first (`PlayerTimerHandler` on every read and write of the board; the courtyard boards read it every minute, so it needs no request of its own): the world gate stage panel's record, #10 and next place up.
 
 `ReplicatedStorage.HarvestHall` attribute `Board` = JSON `{ week, endsAt, crops = { [cropId] = { { u, n, f, t }, … } }, best = { [cropId] = { u, n, f, t } } }` (the week's board and the all-time #1s, this server's queued entries on top).
 

@@ -100,6 +100,21 @@ after the coins line when every coin of its stages is found, and the gold check 
 stages; a world with stages not built yet or marked `soon` shows nothing).
 Open: showing the personal best time on the mastered door (needs a replicated best-time attribute).
 
+**World gate stage panel (SP).** Walking up to a hub world gate (World 1–3) slides a panel in from the screen's right edge; walking
+away slides it out. No buttons, no input sink, nothing to close: it is a look into the world and a reason to play a stage again. It
+reads the numbers again each time it opens. Header: the world's name, its stars `x/15` and coins found. Then one row per stage, the
+same parts and sizes in every state: a 16:9 **thumbnail** (locked stages too, in full colour, a lock tag on it; the own Top-10 rank as
+a tag when there is one), the stage's number and name with the medal stars, a facts line and **one goal line**, the first that applies:
+1. locked: how it opens (the bar or the price, the gate face's texts); the facts line shows the record and its holder;
+2. never finished: the Bronze time;
+3. below Gold: the next medal's time and the gap to it;
+4. Gold, not in the Top 10: the #10 time and the gap;
+5. in the Top 10: the gap to the next place up;
+6. #1: "You hold the record".
+The facts line of an unlocked stage is the own best and the record (or "Not finished yet"). Thumbnails are image assets named in
+`StageConfig` (`thumb`), shot in the stage from a curated camera (ROADMAP → SP). Phones get a narrower column with smaller thumbnails and no summary line, and the panel scales down to fit the screen's height.
+A world marked `soon` gets the panel later (thumbnails with "Coming soon").
+
 **Bush Hunt (FM4; design and rules: BUSH_HUNT.md).** A second, low-stress adventure on its own island, reached through the hub's
 `HuntPortal` (face: "Bush Hunt" / "Easy"); the obby's route sign on the hub says "Obby" / "Hard" (the Tutorial portal keeps its name).
 One paw switch per run hides in one of 18 bushes around five landmarks; (E) Search / Press / Open prompts; pressing the switch swings the
