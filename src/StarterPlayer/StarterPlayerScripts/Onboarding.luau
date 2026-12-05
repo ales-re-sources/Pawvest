@@ -1,8 +1,8 @@
 -- Onboarding (E5c, D5): which onboarding step the local player is on (OnboardConfig; the server keeps the steps in the player
 -- attribute Onboard). It teaches by pointing only: the GUI that owns a step's control pulses it while that step is current —
--- IncubatorClient the Hatchery button (hatch), FieldHand Seeds (plant), Basket (harvest) and Pets (placePet), BarnClient the Barn
--- button (sell), GoalsClient the Goals line (quests); this module puts a marker over the seed stall (buySeeds); the stage step uses
--- the next-stage marker (HintSources). Nothing is locked or hidden off the path.
+-- IncubatorClient the Hatchery button (hatch), FieldHand Seeds (plant), Basket (harvest) and the square card's Place pet
+-- button (placePet), BarnClient the Barn button (sell), GoalsClient the Goals line (quests). FieldHand guides the player into
+-- the square card. This module puts a marker over the seed stall (buySeeds); the stage step uses the next-stage marker (HintSources).
 --   Onboarding.Is(id) -> boolean     true while `id` is the current step
 --   Onboarding.Changed               fires when the current step changes
 --   Onboarding.Seen(id)              tells the server a client-only step happened (OnboardConfig: "quests")

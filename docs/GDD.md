@@ -579,9 +579,9 @@ There is no Garden panel; each piece sits where it is used.
   the safe area). The **Crop** group box: an empty square shows only **Plant**; a growing crop its icon and name, a bar "42% · 3 h 40
   min" (share, never 100 % before ripe; away-time left), a red trash brick that digs it up (two-tap confirm, seed lost) and "Grows
   faster while you play"; a ripe crop only **Harvest**. The **Pets** group box: the resident pet is one row (portrait, name, job icons, ›
-  opening its page in the Pets panel) with a grey X brick that takes it off the field; with no resident only **Place pet**. Under it two
+  opening its page in the Pets panel), with **Move** to pick it up and a grey X to take it off the field. A square without a pet offers **Place pet**. Under it two
   permanent indicators on every open square, "🌱 Tending 68%" and "🛡 Pest control 84%" (the strongest of each reaching the soil from
-  any pet, dimmed at 0 %). No Move button: the destination square's picker moves a pet. The selected square again, a tap off-field or
+  any pet, dimmed at 0 %). The selected square again, a tap off-field or
   walking away closes the card; on touch it clears the controls. The client sends only square / crop / pet ids; the server validates
   everything.
 - **Pet picker** ("Choose a pet for this spot"; 600 px wide, one bordered inset per row holding portrait, description and action; the
@@ -592,16 +592,17 @@ There is no Garden panel; each piece sits where it is used.
   included. Order: placeable first, then rarest, then Tending, Pest control. Capacity blocks first: a pet that cannot be placed has a
   dimmed row and a grey "🔒 Place pet" whose tap pulses the slot box and the "+1 slot" brick (no message). Field pets reuse their slot;
   the server validates, then unequips and assigns together. No square numbers in any picker, location or placement toast.
-- **Hand bar.** While the tap range applies, four bricks: 🌱 Seeds, 🧺 Basket, 🐾 Pets, ✋ Look (default); a row at the bottom right with
-  a mouse, a 2 × 2 block above the jump button on touch. Keys 1–4 act as a click on the brick in that order (ignored while typing or
-  with a panel open). The active one is raised and framed; a line above says what a tap does. White
-  corner brackets mark the own square under the mouse (the cursor turns into a pointing hand), else the square the character stands on
+- **Hand bar.** 🌱 Seeds and 🧺 Basket stay visible for repeated planting and harvesting. They share one row at the bottom right, above
+  Jump on touch. Keys 1 and 2 use those tools, 3 switches to Pets and 4 empties the hand for inspection (the default).
+  The active tool has a raised frame. A hint above the row explains what a tap does. White corner brackets mark
+  the own square under the mouse (the cursor turns into a pointing hand), else the square the character stands on
   (always so on touch), never the selected one (brackets, not an outline, so they never look like a reach border). *Seeds:* a seed is
   selected at once (the last picked while any is left, else the first held; when it runs out, the next at once), outlined in the
-  card, which picks another; every tap on an empty open square plants it. *Basket:* every tap on a ripe square harvests that one (never all:
-  harvest-all is a planned paid Wheelbarrow, D2). *Pets:* a tap on a placed pet takes it in hand (its reach tinted; on touch a first tap
+  seed picker, which also offers **Put away**. Each tap on empty open soil plants the selected seed. *Basket:* each tap harvests one
+  ripe square. Tap the basket again to put it away. Harvest-all is reserved for the planned Wheelbarrow (D2).
+  *Pets:* a tap on a placed pet takes it in hand (its reach tinted; on touch a first tap
   on a free square shows the reach, a second drops); an occupied destination keeps the held pet; a free square with nothing in hand opens
-  the picker; the pet's own square or 🐾 again cancels. Any other tap selects as in Look. Every field action is queued and sent at most
+  the picker; the pet's own square or **Cancel** puts it back. Any other tap selects as in Look. Every field action is queued and sent at most
   every 0.25 s (the server drops actions under 0.2 s apart), so quick taps are never lost. Every harvest pops "+1 🌽" (plus Big! /
   Giant!) over its square. Next-step hint: Seeds pulses while nothing is planted and seeds are held, Basket while something is ripe,
   each until used once in the session.
@@ -874,7 +875,7 @@ anything.
 the starter egg (the Hatchery button pulses; the "Ready!" marker and the egg's (E) Hatch prompt, which hatches it straight into the
 reveal, whose "Great!" closes the panel) → 2 plant the 4 start Potatoes (Seeds pulses; an orange marker "Plant seeds" over the own field
 and the field's (E) Plant prompt, §7.9 hand bar) → 3 harvest (Basket, or the same prompt's Harvest) → 4 sell (Barn button)
-→ 5 buy seeds (an orange marker "Buy seeds" over the seed stall) → 6 put the pet on the field (Pets) → 7 open the Goals panel (its line
+→ 5 buy seeds (an orange marker "Buy seeds" over the seed stall) → 6 put the pet on the field (**Place pet** on a square) → 7 open the Goals panel (its line
 pulses) → 8 finish a stage (the next-stage marker). The server keeps the finished steps (`Onboard`, a bit mask; `OnboardConfig`) from
 the actions themselves; the hint is always the lowest unfinished step, a step done off the path is kept and skipped. Every join already
 starts at the own plot, so there is no "go to the garden" step. Players who had harvested before onboarding existed start as done. The

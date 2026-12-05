@@ -8,14 +8,13 @@
 --     Crop / Pets group boxes, non-clickable strongest-job coverage and a resident section with Move / Take off field;
 --     the pet picker shows capacity, origin/consequence and a Place pet button for resting, field and equipped pets;
 --   * a placed pet's reach is tinted for REACH_SECONDS (GardenView.ShowReach), as is the reach of a row hovered in the pet picker;
---   * hand bar (U3b, shown while the tap range applies; a 2 x 2 block above the jump button on a touch screen without a keyboard,
---     else a row at the bottom right): Seeds (a seed is selected at once, the last picked while any is left, else the first, and
---     the next as soon as it runs out; the card picks another; every tap on an empty square plants it; the button shows the seed
---     and the count left), Basket (every tap on a ripe square harvests it: one Harvest per tap, never all), Pets
---     (a tap on a placed pet takes it in hand, its reach follows the mouse / the last tapped square, a tap on a free open square
---     puts it there: one click with a mouse, two taps on the same square on touch; a tap on the pet's square or on Pets cancels;
---     a free square with nothing in hand opens the pet picker), Look (default: select + card). The other taps select as in Look.
---     Keys 1-4 do what a click on the bar's brick does, in the bar's order (not while typing or with a panel open).
+--   * hand bar (U3b, shown in tap range): a Seeds / Basket row above the jump button on touch or at the bottom right on desktop.
+--     Seeds selects the last seed picked while any is left, then the first available. Tap empty squares to plant it. The hand
+--     seed picker changes the seed or puts it away. Basket picks one crop or fruit per tap and switches off when pressed again.
+--     Move takes a resident in hand. Its reach follows the mouse or the first touch on a free square; click or tap again there
+--     to drop. The placement strip's Cancel and tapping the resident's own square both cancel.
+--     Keys 1–4 select Seeds, Basket, Pets, Look (not while typing or with a panel open). The Pets shortcut lets a tap on a
+--     resident take it in hand, or a tap on a free square open the pet picker. Look (default) selects and opens the square card.
 --     Leaving the range resets to Look. A hint line above the bar says what a tap does (in Look: "Tap a square" until the first
 --     tap on a square this session). Seeds pulses while nothing is planted and seeds are held, Basket while something is ripe, each
 --     until its mode was used once this session;
@@ -30,9 +29,10 @@
 -- clear of the thumbstick and the jump button (TOUCH_SIDE on each side); it sits above FieldClient's Field button.
 -- FieldHandGui attributes: Select = square selects it as a tap would (test hook, cleared after use); HoldPet = uid takes that
 -- pet in hand in Pets mode (the pet page's "Place on field", cleared after use); HandShown (set here) = whether the bar shows.
--- Buttons: Card.Body.CropGroup.Content.Buttons.<Plant|Harvest>, .PetsGroup.Content.Resident.Buttons.<PlacePet|MovePet|TakeBack>;
+-- Buttons: Card.Body.CropGroup.Content.Buttons.<Plant|Harvest>, .PetsGroup.Content.Buttons.<PlacePet|MovePet>,
+-- .PetsGroup.Content.Resident.TakeBack, hand seed picker .Body.Buttons.PutAway;
 -- locked square .Body.Buttons.Buy; Card.Close (fixed beside Card.TitleLabel);
--- pet picker .Body.List.Pet_<uid>.PlacePet; HandBar.<Seeds|Basket|Pets|Look>; Placement.<Hint|Cancel>.
+-- pet picker .Body.List.Pet_<uid>.PlacePet; HandBar.<Seeds|Basket>; Placement.<Hint|Cancel>.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -149,8 +149,8 @@ end
 
 local fieldState = nil -- GardenRemotes.State.field (FieldClient's comment lists its fields)
 local receivedAt = 0
-local selected: number? = nil
-local page = "card" -- what the card shows: "card", "seeds" (seed picker) or "pets" (pet picker)
+local selected: number? = nil -- the actual soil square, including any of the four a tree covers
+local page = "card" -- "card", "seeds" (one square), "handSeeds" (whole field), or "pets"
 local cardOpen = false
 local mode = "look" -- hand mode (U3b): "look", "seeds", "basket" or "pets"
 local handSeed: string? = nil -- the crop id Seeds mode plants
@@ -188,6 +188,11 @@ local function treeCover(): { [number]: number }
 		local entry = squares[tostring(n)]
 		return entry and CropConfig.ById[entry.crop]
 	end)
+end
+
+local function cropAt(square: number): (any, number)
+	local anchor = treeCover()[square] or square
+	return (fieldState.squares or {})[tostring(anchor)], anchor
 end
 
 -- TR4: the anchor of a free 2 x 2 block holding `square` for a sapling: the block whose middle is nearest world point `at` (or the
@@ -393,13 +398,14 @@ cardTitle:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCard)
 local portraits = PetPortrait.Cache()
 
 local handBar: Frame -- forward (the hand bar, built below)
+local placePetPulse: ((boolean) -> ())? = nil
 
 local function cardWidth(): number
 	local camera = workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize.X else 800
 	local side = if UserInputService.TouchEnabled then TOUCH_SIDE else 12
 	if UserInputService.TouchEnabled and handBar and handBar.Visible then
-		side = math.max(side, viewport - handBar.AbsolutePosition.X + GAP) -- clear of the 2 x 2 bar above the jump button
+		side = math.max(side, viewport - handBar.AbsolutePosition.X + GAP) -- clear of the row above the jump button
 	end
 	if UserInputService.TouchEnabled then
 		local hud = player.PlayerGui:FindFirstChild("ScreenGui")
@@ -416,6 +422,10 @@ local function cardWidth(): number
 end
 
 local function clearBody()
+	if placePetPulse then
+		placePetPulse(false)
+		placePetPulse = nil
+	end
 	PetPortrait.Release(body)
 	for _, child in body:GetChildren() do
 		if not (child:IsA("UIListLayout") or child:IsA("UIPadding")) then
@@ -436,7 +446,7 @@ end
 local function bar(order: number, parent: Instance, height: number)
 	local track, fill, text = GardenUi.ProgressBar(order, parent, height)
 	barFill, barText = fill, text
-	return track
+	return track, fill, text
 end
 
 local function buttonRow(order: number, specs, parent: Instance?)
@@ -483,6 +493,7 @@ local render -- forward
 local hold -- forward: (uid, square?) takes a pet in hand (Pets mode)
 local renderBar -- forward
 local submitPlacement -- forward
+local setMode -- forward: the hand seed picker can switch back to Look
 
 -- Card pages ---------------------------------------------------------------------------------------------------------------------
 
@@ -598,7 +609,7 @@ local function renderCard()
 	if not open[square] then
 		return renderLocked(square)
 	end
-	local entry = fieldState.squares and fieldState.squares[tostring(square)]
+	local entry, cropSquare = cropAt(square)
 	local crop = entry and CropConfig.ById[entry.crop]
 	local pet = (fieldState.pets or {})[tostring(square)]
 	header(Locale.T("field.card.title"), closeCard)
@@ -617,7 +628,7 @@ local function renderCard()
 		}).Parent = cropGroup
 		-- dig up: a red trash brick, orange "OK?" on the first tap, gone on the second (ConfirmTap, as an egg's discard)
 		local function uproot(row: Instance)
-			local key = "Uproot" .. square .. entry.crop
+			local key = "Uproot" .. cropSquare .. entry.crop
 			local armed = ConfirmTap.IsArmed(key)
 			local trash = brick("Uproot", {
 				LayoutOrder = 2, Size = UDim2.fromOffset(TRASH_SIZE, TRASH_SIZE), TextSize = 15,
@@ -630,11 +641,11 @@ local function renderCard()
 			end
 			trash.Activated:Connect(function()
 				if ConfirmTap.Tap(key, function()
-					if cardOpen and selected == square and page == "card" then
+					if cardOpen and selected and page == "card" and (treeCover()[selected] or selected) == cropSquare then
 						render()
 					end
 				end) then
-					fire(uprootEvent, square)
+					fire(uprootEvent, cropSquare)
 				end
 				render()
 			end)
@@ -649,7 +660,7 @@ local function renderCard()
 				}),
 			})
 		end
-		local _, ripe = progress(entry, crop, workspace:GetServerTimeNow())
+		local share, ripe, left = progress(entry, crop, workspace:GetServerTimeNow())
 		cardRipe = ripe
 		if crop.tree and not entry.young then
 			-- TR3: a grown tree, bare or bearing (the same parts, so a pick does not move the card): its fruit line beside the
@@ -668,17 +679,20 @@ local function renderCard()
 				text = Locale.T("field.card.pickAll"), action = function()
 				local _, now = fruitText(entry, crop, workspace:GetServerTimeNow())
 				if now > 0 then
-					fire(harvestEvent, square)
+					fire(harvestEvent, cropSquare)
 				end
 			end } }, cropGroup)
 			pickButton = buttons:FindFirstChild("Harvest") :: GuiButton?
 		elseif ripe then
 			buttonRow(2, { { name = "Harvest", color = COLOR_GO, text = Locale.T("field.card.harvest"), action = function()
-				fire(harvestEvent, square)
+				fire(harvestEvent, cropSquare)
 			end } }, cropGroup)
 		else
 			local row = lineRow("Growing", 2)
-			bar(1, row, 36).Size = UDim2.new(1, -(TRASH_SIZE + GAP), 0, 36)
+			local track, fill, text = bar(1, row, 36)
+			track.Size = UDim2.new(1, -(TRASH_SIZE + GAP), 0, 36)
+			UiKit.SetShare(fill, share)
+			text.Text = GardenUi.ProgressText(share, left)
 			uproot(row)
 			-- a young tree says what comes after its first growth (TR3)
 			local hint = if crop.tree and entry.young
@@ -687,8 +701,7 @@ local function renderCard()
 			paragraph("GrowthHint", 3, { TextSize = 14, Text = hint }).Parent = cropGroup
 		end
 	end
-	-- Pets group: the pet sitting here as one row (tap → its page) with a grey X brick (take it off the field), or Place pet;
-	-- under it the two help indicators of this soil (always shown).
+	-- The resident, Move and Take off field act on this soil square. The coverage indicators also use this square.
 	local petsGroup = groupBox("PetsGroup", 3, "field.card.petsGroup")
 	if pet then
 		local row = create("Frame", {
@@ -730,13 +743,18 @@ local function renderCard()
 		takeBack.Activated:Connect(function()
 			fire(liftPetEvent, pet.uid)
 		end)
+		buttonRow(2, { { name = "MovePet", color = COLOR_PET, text = Locale.T("field.card.movePet"), action = function()
+			hold(pet.uid, square)
+		end } }, petsGroup)
 	else
-		buttonRow(1, { { name = "PlacePet", color = COLOR_PET, text = Locale.T("field.card.placePet"), action = function()
+		local buttons = buttonRow(1, { { name = "PlacePet", color = COLOR_PET, text = Locale.T("field.card.placePet"), action = function()
 			page = "pets"
 			render()
 		end } }, petsGroup)
+		placePetPulse = UiKit.Pulse(buttons:FindFirstChild("PlacePet") :: GuiObject, 1.05, 0.45)
+		placePetPulse(Onboarding.Is("placePet"))
 	end
-	helpIndicators(square, 2, petsGroup)
+	helpIndicators(square, 3, petsGroup)
 end
 
 -- the scrolling list of a picker (rows of ROW_HEIGHT)
@@ -827,6 +845,11 @@ end
 -- seed stall. With `square` nil it picks the seed of the hand's Seeds mode and marks the selected one.
 local function renderSeeds(square: number?)
 	header(if square then Locale.T("field.picker.title") else Locale.T("field.hand.pickSeed"), if square then back else closeCard)
+	if not square then
+		buttonRow(1, { { name = "PutAway", color = COLOR_OFF, text = Locale.T("field.hand.putAway"), action = function()
+			setMode("look")
+		end } })
+	end
 	local list = pickerList(2)
 	local rows = 0
 	for _, crop in CropConfig.Crops do
@@ -839,8 +862,7 @@ local function renderSeeds(square: number?)
 				if square then
 					local target = if crop.tree then treeSpot(square) or square else square -- TR4: the sapling's block
 					fire(plantEvent, target, crop.id)
-					selected, page = target, "card"
-					GardenView.ShowSelect(target)
+					page = "card"
 					render()
 				else
 					handSeed = crop.id
@@ -1010,13 +1032,6 @@ function render()
 		renderPets()
 	else
 		renderCard()
-		local entry = fieldState.squares and fieldState.squares[tostring(selected)]
-		local crop = entry and CropConfig.ById[entry.crop]
-		if crop and barFill and barText then
-			local share, ripe, left = progress(entry, crop, workspace:GetServerTimeNow())
-			UiKit.SetShare(barFill, share)
-			barText.Text = GardenUi.ProgressText(share, left)
-		end
 	end
 	fitCard()
 end
@@ -1074,7 +1089,11 @@ local function squareUnder(point: Vector2): (number?, Model?, Vector3?)
 		rayParams.FilterDescendantsInstances = { root }
 		local hit = workspace:Raycast(ray.Origin, ray.Direction * RAY_LENGTH, rayParams)
 		if hit then
-			-- a part of a square's piece (soil, crop, pet, tufts) names its square; anything else maps by position
+			-- A tree's shared soil part sits under all four squares. Its hit position identifies the tapped square.
+			if string.match(hit.Instance.Name, "^Soil%d+$") then
+				return GardenView.SquareAt(hit.Position), nil, hit.Position
+			end
+			-- A crop, pet or tuft belongs to the square model naming it. Other hits map by position.
 			local node: Instance? = hit.Instance
 			local pet: Model? = nil
 			while node and node ~= root do
@@ -1107,11 +1126,16 @@ end
 
 -- Hand bar (U3b) -----------------------------------------------------------------------------------------------------------------
 
-local MODES = { "seeds", "basket", "pets", "look" }
-local MODE_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four } -- in MODES order
-local MODE_NAMES = { seeds = "Seeds", basket = "Basket", pets = "Pets", look = "Look" }
-local MODE_ICONS = { seeds = "🌱", basket = "🧺", pets = "🐾", look = "✋" }
-local MODE_COLORS = { seeds = COLOR_GO, basket = Color3.fromRGB(205, 140, 60), pets = COLOR_PET, look = COLOR_OFF }
+local KEY_MODES = {
+	[Enum.KeyCode.One] = "seeds",
+	[Enum.KeyCode.Two] = "basket",
+	[Enum.KeyCode.Three] = "pets",
+	[Enum.KeyCode.Four] = "look",
+}
+local HAND_BUTTONS = {
+	{ mode = "seeds", name = "Seeds", icon = "🌱", color = COLOR_GO },
+	{ mode = "basket", name = "Basket", icon = "🧺", color = Color3.fromRGB(205, 140, 60) },
+}
 
 handBar = create("Frame", {
 	Name = "HandBar",
@@ -1177,16 +1201,26 @@ local handButtons: { [string]: TextButton } = {}
 local pulses: { [string]: (boolean) -> () } = {} -- UiKit.Pulse setters of the hand buttons
 local seedCount: TextLabel
 
-local function touchLayout(): boolean
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-end
-
--- the jump button's top right corner on a touch screen (its real place if drawn, else Roblox's layout for this screen size)
-local function jumpCorner(viewport: Vector2): Vector2
+-- Follow the active jump button, including on touch devices with a keyboard. Use Roblox's default layout until it appears.
+local function jumpCorner(viewport: Vector2): Vector2?
+	if not UserInputService.TouchEnabled then
+		return nil
+	end
 	local touchGui = player.PlayerGui:FindFirstChild("TouchGui")
-	local jump = touchGui and touchGui:FindFirstChild("JumpButton", true)
-	if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
-		return Vector2.new(jump.AbsolutePosition.X + jump.AbsoluteSize.X, jump.AbsolutePosition.Y)
+	if touchGui and touchGui:IsA("ScreenGui") and touchGui.Enabled then
+		local jump = touchGui:FindFirstChild("JumpButton", true)
+		if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
+			local ancestor: Instance? = jump
+			while ancestor and ancestor:IsA("GuiObject") and ancestor.Visible do
+				ancestor = ancestor.Parent
+			end
+			if ancestor == touchGui then
+				return Vector2.new(jump.AbsolutePosition.X + jump.AbsoluteSize.X, jump.AbsolutePosition.Y)
+			end
+		end
+	end
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch and UserInputService.KeyboardEnabled then
+		return nil
 	end
 	if math.min(viewport.X, viewport.Y) <= 500 then
 		return Vector2.new(viewport.X - 25, viewport.Y - 90)
@@ -1198,22 +1232,18 @@ local function layoutBar()
 	local camera = workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize else Vector2.new(800, 600)
 	local step = HAND_BUTTON + HAND_GAP
-	local touch = touchLayout()
+	local corner = jumpCorner(viewport)
 	placementStrip.Size = UDim2.fromOffset(math.min(400, viewport.X - 24), 0)
-	if touch then
-		local corner = jumpCorner(viewport)
-		handBar.Size = UDim2.fromOffset(2 * HAND_BUTTON + HAND_GAP, 2 * HAND_BUTTON + HAND_GAP + HAND_RAISE)
+	handBar.Size = UDim2.fromOffset(2 * HAND_BUTTON + HAND_GAP, HAND_BUTTON + HAND_RAISE)
+	if corner then
 		handBar.Position = UDim2.fromOffset(corner.X, corner.Y - 10)
 	else
-		handBar.Size = UDim2.fromOffset(4 * HAND_BUTTON + 3 * HAND_GAP, HAND_BUTTON + HAND_RAISE)
 		handBar.Position = UDim2.new(1, -12, 1, -12)
 	end
-	for index, name in MODES do
-		local button = handButtons[name]
-		local col, row = if touch then (index - 1) % 2 else index - 1, if touch then (index - 1) // 2 else 0
-		button.Position = UDim2.fromOffset(col * step, HAND_RAISE + row * step - (if name == mode then HAND_RAISE else 0))
+	for index, spec in HAND_BUTTONS do
+		handButtons[spec.mode].Position = UDim2.fromOffset((index - 1) * step, if spec.mode == mode then 0 else HAND_RAISE)
 	end
-	if touch then
+	if corner then
 		-- Above the bottom HUD, beside the hand bar: the top-right stage HUD must not cover Cancel.
 		placementStrip.AnchorPoint = Vector2.new(0.5, 1)
 		placementStrip.Position = UDim2.new(0.5, 0, 1, -CARD_BOTTOM)
@@ -1228,16 +1258,16 @@ local function layoutBar()
 	end
 end
 
-for index, name in MODES do
+for index, spec in HAND_BUTTONS do
 	local button = create("TextButton", {
-		Name = MODE_NAMES[name],
+		Name = spec.name,
 		LayoutOrder = index,
 		Size = UDim2.fromOffset(HAND_BUTTON, HAND_BUTTON),
-		BackgroundColor3 = MODE_COLORS[name],
+		BackgroundColor3 = spec.color,
 		TextColor3 = Color3.new(1, 1, 1),
 		TextSize = 26,
 		Font = Enum.Font.GothamBold,
-		Text = MODE_ICONS[name],
+		Text = spec.icon,
 		Parent = handBar,
 	})
 	StudStyle.Brick(button, { studs = 1, socket = true })
@@ -1256,8 +1286,8 @@ for index, name in MODES do
 		create("UICorner", { CornerRadius = UDim.new(0, 9) }),
 		create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 3 }),
 	})
-	pulses[name] = UiKit.Pulse(button, 1.15, 0.45)
-	handButtons[name] = button
+	pulses[spec.mode] = UiKit.Pulse(button, 1.15, 0.45)
+	handButtons[spec.mode] = button
 end
 seedCount = label("Count", {
 	AnchorPoint = Vector2.new(1, 1),
@@ -1271,10 +1301,6 @@ seedCount = label("Count", {
 	Parent = handButtons.seeds,
 })
 
-local function setPulse(name: string, on: boolean)
-	pulses[name](on)
-end
-
 -- the next step (G1 style): Seeds while nothing is planted and seeds are held, Basket while something is ripe
 local function updatePulse()
 	local planted, ripe, seeds = false, false, false
@@ -1287,15 +1313,19 @@ local function updatePulse()
 			seeds = seeds or count > 0
 		end
 	end
-	-- E5c: the onboarding steps planting, harvesting and placing the first pet pulse their button until done
-	setPulse("seeds", mode ~= "seeds" and seeds and ((not used.seeds and not planted) or Onboarding.Is("plant")))
-	setPulse("basket", mode ~= "basket" and ripe and (not used.basket or Onboarding.Is("harvest")))
-	setPulse("pets", mode ~= "pets" and held == nil and handBar.Visible and Onboarding.Is("placePet"))
+	-- E5c: onboarding pulses Seeds, Basket or the square card's Place pet as each step becomes current.
+	local firstPet = Onboarding.Is("placePet")
+	pulses.seeds(if firstPet then handBar.Visible and not cardOpen and mode == "seeds"
+		else mode ~= "seeds" and seeds and ((not used.seeds and not planted) or Onboarding.Is("plant")))
+	pulses.basket(if firstPet then handBar.Visible and not cardOpen and mode == "basket"
+		else mode ~= "basket" and ripe and (not used.basket or Onboarding.Is("harvest")))
+	if placePetPulse then
+		placePetPulse(cardOpen and firstPet)
+	end
 end
-Onboarding.Changed:Connect(updatePulse)
 
 function renderBar()
-	for _, name in MODES do
+	for name in handButtons do
 		(handButtons[name]:FindFirstChild("Active") :: Frame).Visible = name == mode
 	end
 	layoutBar()
@@ -1303,7 +1333,7 @@ function renderBar()
 		preselectSeed() -- on entering the mode, and as soon as the selected one runs out
 	end
 	local crop = handSeed and CropConfig.ById[handSeed]
-	handButtons.seeds.Text = if crop then crop.icon else MODE_ICONS.seeds
+	handButtons.seeds.Text = if crop then crop.icon else HAND_BUTTONS[1].icon
 	seedCount.Text = if crop then Locale.Number(seedsLeft(crop.id)) else ""
 	local text = ""
 	if held then
@@ -1313,6 +1343,9 @@ function renderBar()
 		if owned and PetClient.State and table.find(PetClient.State.equipped, held) and not placing then
 			text ..= "\n" .. Locale.T("field.petPicker.equipped")
 		end
+	elseif Onboarding.Is("placePet") then
+		text = Locale.T(if mode == "seeds" then "field.hand.seedsPlacePet"
+			elseif mode == "basket" then "field.hand.basketPlacePet" else "field.hand.lookPlacePet")
 	elseif mode == "seeds" and crop then
 		text = Locale.T("field.hand.seeds", { crop = GardenUi.SeedTitle(crop) })
 	elseif mode == "basket" then
@@ -1330,6 +1363,7 @@ function renderBar()
 	cancelPlacement.Text = Locale.T("field.hand.cancel")
 	updatePulse()
 end
+Onboarding.Changed:Connect(renderBar)
 
 local function showHeldReach(square: number?)
 	if held and square then
@@ -1360,7 +1394,7 @@ cancelPlacement.Activated:Connect(function()
 	cancelHold(true)
 end)
 
-local function setMode(name: string)
+function setMode(name: string)
 	if placing then
 		return
 	end
@@ -1409,9 +1443,12 @@ local function drop(square: number)
 	submitPlacement(square, held)
 end
 
--- what a hand bar brick does, on a click / tap or on its number key
+-- Seeds and Basket are also on the bar. All four actions have number keys.
 local handActions: { [string]: () -> () } = {
 	seeds = function()
+		if placing then
+			return
+		end
 		setMode("seeds")
 		openSeedPicker()
 	end,
@@ -1429,8 +1466,8 @@ local handActions: { [string]: () -> () } = {
 		setMode("look")
 	end,
 }
-for name, action in handActions do
-	handButtons[name].Activated:Connect(action)
+for name, button in handButtons do
+	button.Activated:Connect(handActions[name])
 end
 
 -- Taps -------------------------------------------------------------------------------------------------------------------------
@@ -1438,8 +1475,7 @@ end
 -- a tap in a hand mode on an open square; true when the mode handled it (else the tap selects as in Look)
 local function handTap(square: number, touch: boolean, at: Vector3?): boolean
 	local key = tostring(square)
-	local treeAt = treeCover()[square] -- TR4: a square a tree takes acts as the tree (pets keep their own square)
-	local entry = fieldState.squares and fieldState.squares[tostring(treeAt or square)]
+	local entry, cropSquare = cropAt(square)
 	local petAt = (fieldState.pets or {})[key]
 	if mode == "seeds" and not entry then
 		if pendingPlant[square] and pendingPlant[square].untilClock > os.clock() then
@@ -1457,11 +1493,10 @@ local function handTap(square: number, touch: boolean, at: Vector3?): boolean
 		renderBar()
 		return true
 	elseif mode == "basket" and entry and ripeEntry(entry) then
-		local target = treeAt or square
-		if (pendingHarvest[target] or 0) < os.clock() then
+		if (pendingHarvest[cropSquare] or 0) < os.clock() then
 			closeCard()
-			pendingHarvest[target] = os.clock() + PENDING_SECONDS
-			fire(harvestEvent, target)
+			pendingHarvest[cropSquare] = os.clock() + PENDING_SECONDS
+			fire(harvestEvent, cropSquare)
 		end
 		return true
 	elseif mode == "pets" then
@@ -1505,7 +1540,9 @@ local function onTap(point: Vector2, touch: boolean)
 	if square and openSet()[square] and handTap(square, touch, at) then
 		return
 	end
-	square = square and (treeCover()[square] or square) -- TR4: any square of a tree selects the tree
+	if held then
+		return -- off-field or locked: keep the strip available and the last valid preview intact
+	end
 	if not square or (square == selected and page == "card") then
 		closeCard()
 		return
@@ -1528,10 +1565,10 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if input.KeyCode == Enum.KeyCode.Escape and held and not UserInputService:GetFocusedTextBox() and not PanelFocus.Current() then
 		cancelHold(true)
 	end
-	local brickName = MODES[table.find(MODE_KEYS, input.KeyCode) or 0]
-	if brickName and handBar.Visible and not gameProcessed and not UserInputService:GetFocusedTextBox() and not PanelFocus.Current() then
+	local keyMode = KEY_MODES[input.KeyCode]
+	if keyMode and handBar.Visible and not gameProcessed and not UserInputService:GetFocusedTextBox() and not PanelFocus.Current() then
 		UiSounds.Play("Tab") -- as the brick's own click
-		handActions[brickName]()
+		handActions[keyMode]()
 	end
 	if input.UserInputType == Enum.UserInputType.Touch then
 		mouseAt = nil -- a touch screen: no hover, the brackets follow the character
@@ -1700,6 +1737,7 @@ local function watchCamera()
 	end
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(resize)
 watchCamera()
 
 -- the corner brackets on the own square under the mouse, else under the character (not the selected one or the held pet's
@@ -1903,10 +1941,10 @@ RunService.Heartbeat:Connect(function(dt)
 		closeCard()
 		return
 	end
-	if not selected then
+	if not (selected and fieldState) then
 		return
 	end
-	local entry = fieldState and fieldState.squares and fieldState.squares[tostring(selected)]
+	local entry = cropAt(selected)
 	local crop = entry and CropConfig.ById[entry.crop]
 	if crop and crop.tree and fruitLabel then
 		local text, count = fruitText(entry, crop, workspace:GetServerTimeNow())
