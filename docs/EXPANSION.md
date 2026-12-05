@@ -152,7 +152,7 @@ squares of its tier earn; the Apple tree is the cheapest tree and sits in the fi
   restocks a day) and **one per restock**, 9 000 each. The Apple is the first, deliberately expensive and even inefficient tree: its
   fruit stays at Cucumber's rate (in the model every further Apple tree kept costs ~20 % of the late income); the tree kinds that come
   later carry the long-term value.
-- **Rare tree (World 1):** every 3rd rare seed from a World 1 stage meter is a sapling instead, while the player has fewer than 3 (held +
+- **Rare tree (World 1):** every 2nd rare seed from a World 1 stage meter is a sapling instead, while the player has fewer than 3 (held +
   planted). A late treat by choice: in the model the first one comes on day 13–60. First growth 8 h, then a fruit every 45 min, 8 held
   (full after 6 h away: a night's timer); 4 squares at Blueberry's tier.
 - **Lifecycle:** sapling → first growth → one fruit at a time up to the cap; ripe fruit waits and never rots; at the cap the tree stops

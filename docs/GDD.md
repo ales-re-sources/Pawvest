@@ -719,7 +719,7 @@ There is no Garden panel; each piece sits where it is used.
   a napping pet; a shuffling one walks back first.
 - **Obby seeds (world stages only).** The first Gold on a World 2 or 3 stage gives 1 rare seed of that world; the day's first medal
   finish gives 1 (once per UTC day); a rare-seed meter per stage (Bronze 1 / Silver 2 / Gold 3 points, doubled for the day's first finish
-  there; 300 points = a seed). The **seed pouch**: the day's first medal finish on each stage gives 1 / 2 / 3 seeds of the common crop
+  there; 150 points = a seed in World 1, 300 in Worlds 2 and 3). The **seed pouch**: the day's first medal finish on each stage gives 1 / 2 / 3 seeds of the common crop
   planted last, up to the barn. **Scouting** (equipped pets): 15 min of aptitude XP per medal finish; the scouts' bonus (up to +50 %)
   multiplies the meter points and at +50 % adds 1 pouch seed. The results popup lists every seed and the meter.
 - **Crows.** From the Garlic unlock. The UTC day has four 6-hour blocks, a quarter of them crow blocks on a fixed schedule, shown as a

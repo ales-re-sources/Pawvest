@@ -51,7 +51,7 @@ CropConfig.Trees = {
 	{ id = "Apple", name = "Apple", treeName = "Apple tree", icon = "🍎", letter = "t", growSeconds = 300, sale = 720, seed = 9000, kg = 0.2, xp = 360, -- loc: ignore
 		unlockWith = "Cucumber", stallOrder = 101, tree = { First = 7200, Cap = 8 } },
 	{ id = "GoldenApple", name = "Golden apple", treeName = "Golden apple tree", icon = "🍏", letter = "u", growSeconds = 2700, sale = 16777, seed = 0, kg = 0.25, xp = 8388, -- loc: ignore
-		rare = true, world = 1, tree = { First = 28800, Cap = 8, Max = 3, MeterEvery = 3 } },
+		rare = true, world = 1, tree = { First = 28800, Cap = 8, Max = 3, MeterEvery = 2 } },
 }
 for _, tree in CropConfig.Trees do
 	table.insert(CropConfig.Crops, tree)
@@ -120,14 +120,15 @@ CropConfig.LateSquarePrice = 40000000
 -- * the first Gold on a stage of world FirstGoldWorld or later: FirstGold seeds of that world's rare crop (World 1's would put the field
 --   above the obby on days 1-3);
 -- * the day's first medal finish (UTC day, any stage of a world): Daily seeds of that stage's world;
--- * every stage's meter: a medal finish adds Points[medal] (x FirstMult for the day's first medal finish on that stage); MeterSize points
---   give one seed of the stage's world and the meter keeps the rest (Garden.Meters[stageKey]).
+-- * every stage's meter: a medal finish adds Points[medal] (x FirstMult for the day's first medal finish on that stage); MeterSize[world]
+--   points give one seed of the stage's world and the meter keeps the rest (Garden.Meters[stageKey]). World 1 fills fastest: the later
+--   worlds' rare seeds are rarer.
 -- Rare seeds join Garden.Seeds even past the seed stock's limit (an earned seed is never lost).
 CropConfig.ObbySeeds = {
 	FirstGoldWorld = 2,
 	FirstGold = 1,
 	Daily = 1,
-	MeterSize = 300,
+	MeterSize = { 150, 300, 300 }, -- by obby world
 	Points = { 1, 2, 3 }, -- Bronze, Silver, Gold
 	FirstMult = 2,
 	-- E2b seed pouch: the day's first medal finish on a stage gives these seeds (Bronze, Silver, Gold) of the common crop the player

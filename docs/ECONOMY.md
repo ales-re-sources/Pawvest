@@ -107,7 +107,7 @@ paid comforts). Policies: talent-first, pets-first.
 - **Fruit trees (TR; CAND `trees`, `tree_unlock`, `obby_trees`, `tree_squares`):** a tree takes `tree_squares` (4: a 2 × 2 block, TR4)
   squares for good; fruit = the ladder crop's net per square-hour × 4 × the fruit time, no seed. **Stall tree (Apple):** saplings 9 000 each (TR5:
   no cap, the player's choice; the model buys 1), sold from the Cucumber unlock in the ST rotation, first growth 2 h, a fruit every 5 min, 8 held, 720 a fruit (Cucumber's 2 159 / sq-h).
-  **Rare tree (Golden apple):** every 3rd World 1 meter seed is a sapling while fewer than 3 are held + planted; first growth 8 h, a fruit
+  **Rare tree (Golden apple):** every 2nd World 1 meter seed is a sapling while fewer than 3 are held + planted; first growth 8 h, a fruit
   every 45 min, 8 held, 16 777 a fruit (Blueberry's 5 592 / sq-h). Saplings are planted while 4+ (bought) / 8+ (obby) crop squares stay
   besides the trees' blocks; the model never digs a tree up; the player picks once half the cap hangs.
 - **Squares:** 78 (FX). Price 290 × 1.33^(j−5) up to square 20, × 1.93 for squares 21–28, × 1.33 up to 40 M at square 36 (FXP), flat 40 M for
@@ -170,7 +170,7 @@ Coin sinks, crop upgrades the time sink. Ids are stored: never rename.
 **Garden tools at F2.** Sorter (size factor), Cloches (online growth only), Shears (second crop chance): three levels each, Coins only.
 **Field-pet re-run.** Field pet slots 2 400 / 14 000 / 220 000 / 11 M (slot 1 free); a profile from before the field converts once on join
 (`PetSlotsFromPens`; extra pen Coins refunded in `GardenField`).
-**Obby seeds run.** Rare seeds come only from the obby (`CropConfig.ObbySeeds`): a 300-point meter (Bronze / Silver / Gold 1 / 2 / 3), a daily
+**Obby seeds run.** Rare seeds come only from the obby (`CropConfig.ObbySeeds`): a meter of 150 / 300 / 300 points in World 1 / 2 / 3 (Bronze / Silver / Gold 1 / 2 / 3), a daily
 seed, a first-Gold bonus and the seed pouch; Scouting adds up to +50 %.
 
 ## Decisions

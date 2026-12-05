@@ -263,7 +263,7 @@ def scout_cfg(o):
 
 
 def obby_cfg(o):
-    return [o["FirstGoldWorld"], o["FirstGold"], o["Daily"], o["MeterSize"], list(o["Points"]), o["FirstMult"], list(o.get("Pouch", []))]
+    return [o["FirstGoldWorld"], o["FirstGold"], o["Daily"], list(o["MeterSize"]), list(o["Points"]), o["FirstMult"], list(o.get("Pouch", []))]
 
 
 # EV2a (2026-11-07): the configs carry the EV numbers (economy_ev.py); E0's field simulation (parity / lead / A / B / C / O and the
@@ -1119,10 +1119,11 @@ class Player:
         bonus = self.scout_bonus()
         m = O["meter"]
         if m["size"]:
+            size = m["size"][min(s["world"], len(m["size"])) - 1]
             pts = m["pts"][medal - 1] * (m["first_mult"] if first_today else 1) * (1 + bonus)
             self.meter[s["key"]] = self.meter.get(s["key"], 0.0) + pts
-            while self.meter[s["key"]] >= m["size"]:
-                self.meter[s["key"]] -= m["size"]
+            while self.meter[s["key"]] >= size:
+                self.meter[s["key"]] -= size
                 self.give_rare(s["world"], 1, day_row)
         if first_today and O["pouch"]["seeds"]:
             n = O["pouch"]["seeds"][medal - 1] + int(bonus * O["scout"]["extra_per_bonus"] + 1e-9)

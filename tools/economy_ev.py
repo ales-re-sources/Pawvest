@@ -177,7 +177,7 @@ CAND = {
     # fruit trees from the obby (TR): (id, world, saplings, first growth s, fruit every s, fruits held, ladder index of value, every): every
     # `every`-th rare seed from that world's stage meters is a sapling instead while fewer than `saplings` are held + planted; never sold,
     # no mastery
-    "obby_trees": [("GoldenApple", 1, 3, 8 * 3600, 2700, 8, 12, 3)],
+    "obby_trees": [("GoldenApple", 1, 3, 8 * 3600, 2700, 8, 12, 2)],
     "tree_mult": 1.0,  # fruit value per square-hour against the ladder crop of its index
     "tree_squares": 4,  # TR4: a tree takes a 2 x 2 block of squares and earns that many squares' worth
     # talents: id -> list of levels (anchor square j, factor, {ladder index: count}, {rare world: count}); a world reward level is ("reward",)
@@ -1967,10 +1967,11 @@ class Sim:
         first = s["key"] not in self.first_today
         self.first_today.add(s["key"])
         self.runs_today[s["key"]] = self.runs_today.get(s["key"], 0) + 1
-        fg_world, per_fg, daily, size, pts, fmult, pouch = self.M["obby_seeds"]
+        fg_world, per_fg, daily, sizes, pts, fmult, pouch = self.M["obby_seeds"]
         w = min(max(s["world"], 0), 3)
         drop = False
         if w >= 1:
+            size = sizes[w - 1]
             self.meter[s["key"]] = self.meter.get(s["key"], 0.0) + pts[medal - 1] * (fmult if first else 1) * (1 + bonus)
             while self.meter[s["key"]] >= size:
                 self.meter[s["key"]] -= size

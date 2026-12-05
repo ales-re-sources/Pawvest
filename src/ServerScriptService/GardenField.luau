@@ -387,7 +387,8 @@ local function fieldOf(player: Player, profile)
 	if type(garden.Meters) == "table" then
 		for key, points in garden.Meters do
 			if StageConfig.ByKey[key] and finite(points) and points > 0 then
-				meters[key] = math.min(points, CropConfig.ObbySeeds.MeterSize)
+				-- the largest size, not the world's: points over a smaller size pay their seeds on the next medal finish
+				meters[key] = math.min(points, math.max(table.unpack(CropConfig.ObbySeeds.MeterSize)))
 			end
 		end
 	end
@@ -1968,8 +1969,9 @@ function GardenField.ObbyFinish(player: Player, stage, medal: number, previousMe
 		table.insert(seeds, { crop = crop.id, count = rules.Daily, why = "daily" })
 	end
 	local points = (garden.Meters[stage.key] or 0) + rules.Points[medal] * (if firstOnStage then rules.FirstMult else 1) * (1 + bonus)
-	local full = math.floor(points / rules.MeterSize)
-	points -= full * rules.MeterSize
+	local size = rules.MeterSize[stage.world]
+	local full = math.floor(points / size)
+	points -= full * size
 	garden.Meters[stage.key] = if points > 0 then points else nil
 	if full > 0 then
 		-- TR: every MeterEvery-th seed from this world's meters is its rare tree's sapling while the player has fewer than tree.Max
@@ -2009,7 +2011,7 @@ function GardenField.ObbyFinish(player: Player, stage, medal: number, previousMe
 	return {
 		seeds = seeds,
 		pouch = pouch,
-		meter = { crop = crop.id, points = points, size = rules.MeterSize },
+		meter = { crop = crop.id, points = points, size = size },
 		scout = if bonus > 0 then bonus else nil,
 	}
 end
