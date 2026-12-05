@@ -12,6 +12,8 @@
 --                                           target behind the camera: the left / right edge of the shorter turn), the label
 --                                           on the side towards the screen centre. Hidden during a run and within
 --                                           hideDistance (default HIDE_DISTANCE) studs of its target.
+--   Hints.SetMarker(id, adornee, label, height, hideDistance, true)  edge only: hidden while the adornee itself is on screen
+--                                           (the Bush Hunt guide pet: it shows itself; the arrow only says where it went).
 --   Hints.Toast(text)                       one line at the bottom of the screen; waits while a run is active.
 --   Hints.Running                           true while a stage run is active (StageTimerUpdate).
 -- Display only: nothing here talks to the server. The hints themselves live in HintSources.client.luau.
@@ -269,7 +271,14 @@ local function newMarker(): (Frame, Frame, TextLabel)
 	return holder, arrow, label
 end
 
-function Hints.SetMarker(id: string, adornee: BasePart?, label: (() -> string)?, height: number?, hideDistance: number?)
+function Hints.SetMarker(
+	id: string,
+	adornee: BasePart?,
+	label: (() -> string)?,
+	height: number?,
+	hideDistance: number?,
+	edgeOnly: boolean?
+)
 	local marker = markers[id]
 	if not adornee then
 		if marker then
@@ -289,6 +298,7 @@ function Hints.SetMarker(id: string, adornee: BasePart?, label: (() -> string)?,
 	marker.adornee = adornee
 	marker.height = height or 6
 	marker.hideDistance = hideDistance or HIDE_DISTANCE
+	marker.edgeOnly = edgeOnly == true
 	marker.text = label
 	marker.label.Text = if label then label() else ""
 end
@@ -320,6 +330,10 @@ local function placeMarkers(dt: number)
 		if show then
 			local offset = marker.adornee.Position - root.Position
 			show = Vector2.new(offset.X, offset.Z).Magnitude > marker.hideDistance
+		end
+		if show and marker.edgeOnly then
+			local p = camera:WorldToViewportPoint(marker.adornee.Position)
+			show = not (p.Z > 0 and p.X >= 0 and p.X <= view.X and p.Y >= 0 and p.Y <= view.Y)
 		end
 		marker.holder.Visible = show
 		if not show then

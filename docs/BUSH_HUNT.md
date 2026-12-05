@@ -66,13 +66,14 @@ times or restarts the player.
   trot ahead and look back, stop and look back, nose a bush. Only the owner sees the guide (other clients do not know the switch).
 - **Readable with the sound off:** movement and stops, not glows (a glow on a pet behind the camera goes unnoticed); sound and
   sparkles only reinforce.
-- **Seen on a small screen (to build):** as built, a level-1 guide whose owner walks away stops where it is and looks towards the
-  scent, which is behind the camera: the signal the hunt teaches is the one a phone player is least likely to see. The guide should
-  never signal off-screen:
-  - *Walking away:* if the guide is out of view, it runs past its owner into view, stops a few studs ahead, faces back towards
-    the scent and sniffs up (it "plants its feet"), so the player sees it and turns round. In view, it behaves as now.
-  - *Edge marker:* while the guide is out of view and has something to show (the away stop, a level-2 wait, a level-3 rustle), a
-    small 🐾 arrow sits at the screen edge on its side. The 🐾 above the pet does not help there, because it is off-screen too.
+- **Seen on a small screen:** the guide never signals off-screen (the walking-away stop happens behind the camera, where a phone
+  player is least likely to see it):
+  - *Walking away:* once the guide has been out of view 0.3 s, it dashes into view and holds a spot ~11 studs in front of its owner
+    (along the camera's look), backing up as they walk, facing back towards the scent, nose up, hopping now and then. In view, or
+    once the owner stops, it behaves as before.
+  - *Edge marker:* while the guide shows a place (levels 2 / 3, the dash to the chest) and is off screen, the orange Hints arrow with
+    the pet's name (or its kind's) sits at the screen edge on its side (`Hints.SetMarker`, edge only). The 🐾 above the pet does not
+    help there. Not a 🐾 on the arrow: Roblox draws that emoji small and dark brown, lost against the hedges.
   - Never turn the camera for the player.
   - Check: on the phone, walking away from the right landmark, the player sees the guide's signal without turning the camera.
 - **Hint levels** (a run starts at 1; never a step back within a run):
@@ -84,7 +85,8 @@ times or restarts the player.
   15 s / 35 s at level 20 (the wrong-search counts stay 3 / 5). The base times are built for a newcomer's level-1 pet, so a level only
   speeds the hunt up, never gates it. No new trait: Scouting stays the obby's (GDD §7.9), keeping the start simple.
 - **Seen from afar:** at level 1 the guide stays within 45 studs of its owner; at levels 2 and 3 it goes to the place however far, and
-  while it waits more than 14 studs from its owner a 🐾 floats above it, drawn through hedges (the pet itself is hidden by them).
+  while it waits more than 14 studs from its owner a 🐾 on a white round badge floats above it, drawn through hedges (the pet itself
+  is hidden by them).
 - **No pet:** the same levels and level-1 times without the pet: at level 2 the right landmark's bushes rustle now and then, at level 3 the right bush
   shakes and sparkles. Nobody gets stuck.
 - The client of the owner learns the switch's bush (the guide needs it). An exploiter could read it, which skips a short search for a

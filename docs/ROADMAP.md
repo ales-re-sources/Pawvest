@@ -50,7 +50,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
 **Start here:** FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, validated on desktop and the phone; left: the
-guide seen on a small screen (BUSH_HUNT §5) and a second client; published after the campaigns; next: the Water Garden prototype, §10); then the release gates below, MU first.
+off-screen guide fix on the phone (BUSH_HUNT §5, desktop-validated) and a second client; published after the campaigns; next: the Water Garden prototype, §10); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -110,7 +110,7 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   cannot be split by campaign; compare by join date), both on weekdays: 2026-12-07/08 and 2026-12-09/10, three images each. Publish
   FM1 / FM2 before the first; **publish nothing player-facing from then until the second ends** (both must see the same game). Campaign 1
   ran on a weekend: day-1 return and session length compare to it only loosely.
-- **FM4 Bush Hunt (Implemented, Studio-validated on desktop and the phone 2026-12-05; open: the guide off-screen on a phone (BUSH_HUNT §5) and a second client; design: [BUSH_HUNT.md](BUSH_HUNT.md)):** a second, low-stress adventure next to the
+- **FM4 Bush Hunt (Implemented, Studio-validated on desktop and the phone 2026-12-05; open: the off-screen guide fix (BUSH_HUNT §5; desktop-validated) on the phone, and a second client; design: [BUSH_HUNT.md](BUSH_HUNT.md)):** a second, low-stress adventure next to the
   obby, completion-gated (EXPANSION §8.3), so the obby can stay the skill path; no more obby easing past FM2 meanwhile. One garden
   (~150 × 110 studs, five landmarks, ~18 bushes, 1–2 min), one paw switch per run rolled by the server; (E) Search / Press / Open
   prompts; the highest-level equipped pet guides (trots ahead, stops, looks back) with hint levels that grow if the player wanders,

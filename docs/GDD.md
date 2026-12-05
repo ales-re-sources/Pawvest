@@ -122,7 +122,8 @@ walled garden's gate open for that player only; the chest pays the first clear l
 40 Coins for the first clear of each UTC day, nothing more that day (`HuntConfig`). The highest-level equipped pet guides by hint level
 (scent: trots ahead / stops and looks back; level 2: waits at the landmark; level 3: noses the bush), earlier with a higher pet level
 (40 / 70 s at level 1 to 15 / 35 s at level 20; 3 / 5 wrong searches at any level); while it waits away from its owner a 🐾 above it shows
-through hedges. Without a pet the right landmark's bushes rustle (level 2), then the right bush with sparkles (level 3). Nothing kills,
+through hedges. The guide never signals off screen: walking away with it out of view, it dashes in front of its owner and faces back;
+off screen while it shows a place, an edge arrow with its name points at it. Without a pet the right landmark's bushes rustle (level 2), then the right bush with sparkles (level 3). Nothing kills,
 times or restarts; leaving ends the run.
 
 ## 4. Time tiers

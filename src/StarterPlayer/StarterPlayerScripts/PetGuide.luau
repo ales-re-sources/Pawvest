@@ -5,11 +5,17 @@
 -- The hint has to read with the sound off, so it is all movement and stops:
 --   level 1 (scent), by the owner's smoothed flat velocity against the direction owner → right landmark:
 --     walking towards it  → trots ~AHEAD studs ahead and every LOOK_EVERY_TOWARD s stops and looks back at the owner;
---     walking away from it → stops where it is, nose up towards the landmark, and glances back every LOOK_EVERY_AWAY s;
+--     walking away from it → stops where it is, nose up towards the landmark, and glances back every LOOK_EVERY_AWAY s; once it
+--                            has been out of the camera's view OUT_OF_VIEW_DELAY s (behind the owner: a phone shows little),
+--                            it dashes FRONT_AHEAD studs in front of the owner as the camera sees it and keeps that spot,
+--                            backing up as the owner walks, facing back towards the landmark with a hop every FRONT_HOP_EVERY s,
+--                            so the "turn round" is seen on any screen;
 --     standing still      → stands beside the owner, nose up / down (sniffing), body towards the landmark.
 --   level 2: waits at the landmark facing the owner, two quick hops every HOP_EVERY_FAR s while the owner is far.
 --   level 3: stands at the right bush nosing it (nose down, small nudges); AtBush() is true while it is there.
 --   found: sits by the bush facing the owner, little hops; open: dashes through the gate to the chest; done: waits by the chest.
+-- While it shows a place (levels 2 / 3, the dash to the chest) and is off screen, an orange edge arrow with the pet's name points
+-- at it (Hints.SetMarker, edge only); the camera is never turned for the player.
 -- The pet walks on the ground (the caller's raycast helper); at level 1 it stays within LEASH of the owner (levels 2 / 3 and the
 -- dash to the chest go to their place however far), and snaps next to an owner more than SNAP_DISTANCE away (teleport). Pets have no collisions, so it crosses hedges / doors.
 -- It starts from where the pet floats (no jump in) and PetFollow glides it back to the formation when the guide ends.
@@ -19,6 +25,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
+local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
+local Hints = require(script.Parent:WaitForChild("Hints"))
 
 local PetGuide = {}
 
@@ -57,6 +65,12 @@ local LOOK_TIME = 0.7 -- s of a look back (the turn takes up to 0.5 s)
 local LOOK_EVERY_TOWARD, LOOK_EVERY_AWAY = 1.5, 2
 local SNIFF_UP = math.rad(10) -- nose up while it points at the landmark
 local SNIFF_CYCLE = { math.rad(4), math.rad(8), 1.7 } -- standing still: pitch = a + b·sin(t·c)
+local FRONT_AHEAD = 11 -- studs in front of the owner (along the camera's flat look) an out-of-view guide holds while they walk away
+local FRONT_TURN = 3 -- studs ahead of the owner from which it faces back (it backs up instead of turning to its way)
+local CUT_IN_SPEED = 34 -- studs/s: the dash from behind the owner into view (twice the walk, so it gets ahead)
+local FRONT_HOP_EVERY = 1.6 -- s between its hops while it stands in front
+local OUT_OF_VIEW_DELAY = 0.3 -- s out of view before it runs into view (a quick camera sweep does not set it off)
+local VIEW_MARGIN = 0.06 -- share of the screen at each edge that still counts as out of view
 
 -- levels 2 / 3, found, chest
 local LANDMARK_DISTANCE = 5 -- studs from the landmark's Center, on the owner's side
@@ -102,6 +116,9 @@ local S = {
 	gateDone = false,
 	nudgeBlend = 0,
 	atBush = false,
+	front = false, -- level 1 walking away: it went out of view, so it holds a spot in front of the owner
+	outSince = nil :: number?, -- when it left the camera's view (nil = in view)
+	edge = nil :: BasePart?, -- the part the edge arrow points at (nil = no arrow)
 }
 
 local function flat(v: Vector3): Vector3
@@ -165,6 +182,32 @@ local function init(pet, root: BasePart, now: number)
 	S.gateDone = false
 	S.nudgeBlend = 0
 	S.atBush = false
+	S.front = false
+	S.outSince = nil
+end
+
+-- Whether a point is in the camera's view (inside the screen less VIEW_MARGIN at each edge, in front of the camera).
+local function inView(camera: Camera, point: Vector3): boolean
+	local p = camera:WorldToViewportPoint(point)
+	local view = camera.ViewportSize
+	local mx, my = view.X * VIEW_MARGIN, view.Y * VIEW_MARGIN
+	return p.Z > 0 and p.X >= mx and p.X <= view.X - mx and p.Y >= my and p.Y <= view.Y - my
+end
+
+-- The edge arrow towards the guide (Hints draws it only while the pet is off screen), labelled with the pet's name (user data,
+-- never localized) or its kind's name. Not the 🐾: Roblox draws it dark brown, lost against the hedges.
+local function showEdge(pet, on: boolean)
+	local anchor = if on and pet and pet.model then pet.model.PrimaryPart else nil
+	if anchor == S.edge then
+		return
+	end
+	S.edge = anchor
+	local function label(): string
+		local names = PetConfig.DecodeNames(Players.LocalPlayer:GetAttribute(PetConfig.NamesAttribute))
+		local name = pet and pet.uid and names[pet.uid]
+		return if type(name) == "string" and name ~= "" then name else Locale.PetKindName(pet and pet.kind or "")
+	end
+	Hints.SetMarker("guide", anchor, label, (pet and pet.routine and pet.routine.height or 2) + 1.5, 0, true)
 end
 
 -- The paw mark: while the guide shows a place away from its owner (level 2 / 3, the gate and the chest) a 🐾 floats above it, seen
@@ -188,10 +231,19 @@ local function showMark(pet, on: boolean)
 		gui.AlwaysOnTop = true
 		gui.LightInfluence = 0
 		gui.ResetOnSpawn = false
+		-- on a white round badge: Roblox draws the 🐾 dark brown, lost against the hedges without it
 		local text = Instance.new("TextLabel")
 		text.Size = UDim2.fromScale(1, 1)
-		text.BackgroundTransparency = 1
+		text.BackgroundColor3 = Color3.new(1, 1, 1)
+		text.BackgroundTransparency = 0.1
 		text.TextScaled = true
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.5, 0)
+		corner.Parent = text
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop, pad.PaddingBottom = UDim.new(0.15, 0), UDim.new(0.15, 0)
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0.15, 0), UDim.new(0.15, 0)
+		pad.Parent = text
 		text.AutoLocalize = false
 		Locale.SetText(text, "🐾")
 		text.Parent = gui
@@ -209,6 +261,7 @@ function PetGuide.Set(newInfo: Info?)
 	info = newInfo
 	if not newInfo then
 		showMark(nil, false)
+		showEdge(nil, false)
 		S.pet = nil -- the next guide starts from where its pet floats
 		S.atBush = false
 	end
@@ -235,6 +288,7 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 	local data = info
 	if not data then
 		showMark(nil, false)
+		showEdge(nil, false)
 		return nil
 	end
 	dt = math.min(dt, 0.1)
@@ -274,6 +328,18 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 		S.groundY += (ground - S.groundY) * (1 - math.exp(-GROUND_EASE * dt))
 	end
 
+	-- in the camera's view? (out of it for OUT_OF_VIEW_DELAY s counts; hedges between are not tested)
+	local camera = workspace.CurrentCamera
+	local outOfView = false
+	if camera then
+		if inView(camera, Vector3.new(S.pos.X, S.groundY + routine.height / 2, S.pos.Z)) then
+			S.outSince = nil
+		else
+			S.outSince = S.outSince or now
+			outOfView = now - S.outSince >= OUT_OF_VIEW_DELAY
+		end
+	end
+
 	-- what it wants this frame: a goal (flat), a direction to face when it stands, a speed, a pitch
 	local goal = S.pos
 	local face: Vector3? = nil
@@ -281,6 +347,7 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 	local pitchTarget = 0
 	local arrived = false
 	local waitHop = false -- hops every HOP_EVERY_FAR while it waits and the owner is far
+	local faceBack = false -- faces `face` even while it moves (backing up in front of the owner)
 
 	if phase == "open" or phase == "done" then
 		local chest = flat(data.chest)
@@ -363,6 +430,15 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 		end
 		S.mode = mode
 
+		-- walking away and out of view (behind the owner): from then on, while they walk away, it holds a spot in front of them as
+		-- the camera sees it (the camera's look is re-read every frame, so turning the camera moves the spot into view again)
+		if mode ~= "away" then
+			S.front = false
+		elseif outOfView then
+			S.front = true
+		end
+		local frontLook = if S.front and camera then unit(flat(camera.CFrame.LookVector), -dir) else nil
+
 		-- walking towards it: the pet is "ahead" once it holds its spot in front of the owner
 		local rel = S.pos - o
 		local along = rel:Dot(dir)
@@ -376,7 +452,18 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 		end
 		local looking = mode ~= "still" and now < S.lookUntil
 
-		if looking then
+		if frontLook then
+			-- dashes into view, then backs up in front of the owner facing back towards the landmark, nose up, hopping
+			goal = o + frontLook * FRONT_AHEAD
+			maxSpeed = CUT_IN_SPEED
+			face = dir
+			pitchTarget = SNIFF_UP
+			faceBack = rel:Dot(frontLook) > FRONT_TURN
+			if faceBack and now >= S.nextHop and not S.hopStart then
+				startHop(now, 1)
+				S.nextHop = now + FRONT_HOP_EVERY
+			end
+		elseif looking then
 			face = o - S.pos -- stops (goal = here) and turns to the owner
 		elseif mode == "toward" then
 			face = dir
@@ -424,7 +511,7 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 
 	-- turn: to its way while it walks, else to what it looks at (360°/s at most, eased)
 	local targetHeading: number? = nil
-	if moving then
+	if moving and not faceBack then
 		targetHeading = headingOf(to)
 	elseif face and flat(face).Magnitude > 0.3 then
 		targetHeading = headingOf(face)
@@ -458,6 +545,8 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 	local nudge = S.nudgeBlend * NUDGE * math.sin(now * NUDGE_RATE)
 
 	showMark(pet, (data.level >= 2 or phase ~= "search") and (S.pos - o).Magnitude > MARK_DISTANCE)
+	-- the edge arrow while it shows a place (levels 2 / 3, the dash to the chest); Hints hides it while the pet is on screen
+	showEdge(pet, (phase == "search" and data.level >= 2) or phase == "open")
 
 	local y = S.groundY - routine.bottom + bounce + hopY
 	return CFrame.new(S.pos.X, y, S.pos.Z)
