@@ -673,7 +673,7 @@ local function onOpen()
 end
 
 -- ---- reset ----
--- The scene back as authored and the view of the run forgotten (a new run, no run, the player leaving the island)
+-- The scene back as authored and the view of the run forgotten (a new run starts)
 local function resetView()
 	generation += 1 -- running animations stop
 	removeSearchPrompts()
@@ -700,6 +700,19 @@ local function resetView()
 	maxLevel = 0
 	lastRustle = 0
 	inactiveSeconds = 0
+	if guideOn then
+		guideOn = false
+		PetGuide.Set(nil)
+	end
+end
+
+-- The run ended (no run): prompts and the guide go, but an open gate and chest stay as they are, so a player still in the walled
+-- garden is never shut in. The next run's first state resets the scene (resetView).
+local function endView()
+	removeSearchPrompts()
+	destroyPrompt(view.switchPrompt)
+	destroyPrompt(view.chestPrompt)
+	view.switchPrompt, view.chestPrompt = nil, nil
 	if guideOn then
 		guideOn = false
 		PetGuide.Set(nil)
@@ -802,7 +815,7 @@ end)
 runEvent.OnClientEvent:Connect(function(state)
 	if type(state) ~= "table" or type(state.started) ~= "number" or type(state.bush) ~= "string" then
 		run = nil
-		resetView()
+		endView()
 		return
 	end
 	local fresh = not run or run.started ~= state.started

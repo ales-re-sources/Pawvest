@@ -43,6 +43,7 @@ local LEASH = 45 -- studs from the owner its goals are held within (not on the d
 local SNAP_DISTANCE = 60 -- studs: farther from the owner than this (teleport) it jumps next to them
 local SIDE_DISTANCE = 4 -- studs beside the owner (standing still, a snap)
 local GROUND_EASE = 12 -- 1/s: smoothing of the ground height (steps, landing from the float)
+local CLIMB_LIFT = 6 -- studs above its ground the ray starts on the way to the chest (dais steps are 2.5 high)
 local ROOT_HEIGHT = 3 -- studs from the ground to the owner's HumanoidRootPart
 local ACTIVE_WINDOW = 0.5 -- s: Active() while Place was called this recently
 local TROT_BOUNCE = 0.15 -- studs: the bounce of each trot step
@@ -265,8 +266,10 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 		S.speed = 0
 	end
 
-	-- the ground under it (a ray from just above its current ground, so hedge tops are not ground)
-	local ground = groundBelow(Vector3.new(S.pos.X, S.groundY + 1.5, S.pos.Z))
+	-- the ground under it: a ray from just above its current ground, so hedge tops are not ground; past the gate (no hedges) from
+	-- higher up, so it climbs the dais steps to the chest instead of staying on the floor under them
+	local lift = if phase == "done" or (phase == "open" and S.gateDone) then CLIMB_LIFT else 1.5
+	local ground = groundBelow(Vector3.new(S.pos.X, S.groundY + lift, S.pos.Z))
 	if ground then
 		S.groundY += (ground - S.groundY) * (1 - math.exp(-GROUND_EASE * dt))
 	end

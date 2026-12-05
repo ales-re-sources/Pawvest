@@ -15,6 +15,7 @@
 --                         outer edge (attribute `Hinge` = +1 / -1: the side of the door's local X axis the hinge is on)
 --     Chest        Model  PrimaryPart `Base`; `Lid` (the client opens it locally)
 --     ExitPortal   Part   touching it teleports back to the hub, in front of the hub portal (StageConfig.HubExitCFrame)
+--     LeavePortal  Part   the same, behind the Arrival: gives up a run that is still going
 --     Sign         Model  entrance sign: `Board.Gui` (SurfaceGui) with TextLabels `Title` and `Difficulty`
 --   Workspace.StartLocation.<hunt.hubPortal>      (Model "HuntPortal") the hub portal: `Portal` (Part, touch trigger and face;
 --                                                 its LookVector points out of the portal like the Tutorial's; `Portal.Gui` on its Back face

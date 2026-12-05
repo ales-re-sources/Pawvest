@@ -12,7 +12,7 @@
 -- A run starts at the hub portal (HuntPortal.Portal, via StageScripts.Portal): the character lands on BushHunt.Arrival and the
 -- server rolls the switch's bush (never the previous run's). It ends with a reason for telemetry (Telemetry.HuntRun):
 --   "found" the chest was opened (the run stays as phase "done" while the player is on the island, so the gate stays open)
---   "exit"  the ExitPortal took the player back to the hub    "home" the character is outside HuntConfig.InArea (Home button,
+--   "exit"  the ExitPortal (behind the chest) or the LeavePortal (behind the arrival) took the player back to the hub    "home" the character is outside HuntConfig.InArea (Home button,
 --   respawn, a fall) for a 1 s sample    "quit" the player left the game
 -- Rewards: profile Hunts[huntId] = { Clears, LastDay (UTC day) }: the first clear pays HuntConfig firstClear (Coins + seeds), the first
 -- clear of each later UTC day pays dailyCoins, any other opening pays nothing. Every request is checked on the server (phase, the
@@ -411,19 +411,24 @@ local function setUpPortals(hunt)
 		end,
 	})
 
-	local exitPortal = waitPath(workspace, { hunt.folder, "ExitPortal" })
-	if not (exitPortal and exitPortal:IsA("BasePart")) then
-		return
+	-- ExitPortal behind the chest, LeavePortal behind the arrival (gives up a run that is still going)
+	for _, name in { "ExitPortal", "LeavePortal" } do
+		task.spawn(function()
+			local exitPortal = waitPath(workspace, { hunt.folder, name })
+			if not (exitPortal and exitPortal:IsA("BasePart")) then
+				return
+			end
+			StageScripts.Portal(exitPortal, {
+				destination = function()
+					return StageConfig.HubExitCFrame(hubPortal)
+				end,
+				onTeleport = function(player)
+					finish(player, "exit")
+					TimerHandler.UpdateScorePanel(player, StageConfig.HubName)
+				end,
+			})
+		end)
 	end
-	StageScripts.Portal(exitPortal, {
-		destination = function()
-			return StageConfig.HubExitCFrame(hubPortal)
-		end,
-		onTeleport = function(player)
-			finish(player, "exit")
-			TimerHandler.UpdateScorePanel(player, StageConfig.HubName)
-		end,
-	})
 end
 
 for _, hunt in HuntConfig.Hunts do

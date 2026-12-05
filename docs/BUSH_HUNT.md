@@ -41,14 +41,18 @@ times or restarts the player.
   frog pond, a beehive, an old well. Each has its own silhouette and colour (readable on a phone from across the garden); blocky Stud
   style like the rest of the island.
 - **As built:** 128 × 208 studs (garden 116 × 136 inside the hedges, the walled garden on a terrace behind), centre (-885, -915);
-  the chest on a stepped dais under a light beam, seen over the gate from the entrance.
+  the chest on a stepped dais under a light beam, seen over the gate from the entrance. Invisible walls above the walled garden's
+  walls and gate reach 72 studs over the ground (no way in from the apple tree with triple jump + dash); the `Area` box is 200 tall
+  so a high jump never counts as leaving. Hedges, walls and paths are offset by hundredths of a stud where they meet (no z-fighting:
+  `tools/kit_coplanar_audit.luau` with `STATIC_ROOT = "BushHunt"` says clean, bottoms on the ground aside).
 - **Entrance:** arrival pad, a sign with the name and **Easy**, the view across the garden to the walled garden's gate and the chest
-  behind it. **Exit:** a portal back to the hub inside the walled garden; the hub return lands in front of the Bush Hunt portal.
+  behind it. **Exit:** a portal back to the hub inside the walled garden, and a leave portal behind the arrival pad (gives up the run); the hub
+  return lands in front of the Bush Hunt portal.
 - Its own small island away from the hub (like the Tutorial), reached by a new hub portal next to the Tutorial portal. Scene parts are
   Studio-only; scripts start as files on disk (AGENTS → How code gets here).
 
 ## 4. Rules
-- **A run** starts at the arrival pad and ends at the chest (found), through the exit portal or Home (left), or on leave (quit).
+- **A run** starts at the arrival pad and ends at the chest (found), through the exit portal behind the chest or the leave portal behind the arrival pad, or Home (left), or on leave (quit). A run that ends while the player is still on the island leaves the gate and chest as they were (no one is shut in); the next run resets them.
 - **The switch's bush** is rolled by the server for each player and run, among all bushes (never the same bush twice in a row).
 - **Search:** every bush has an (E) **Search** prompt (a tap button on touch), as at the stalls and the field. No tapping bushes in the
   world (the input that needed the FM1 tap fix). A wrong bush shakes and drops a few leaves; the right one shows the switch, which
