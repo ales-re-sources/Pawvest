@@ -566,7 +566,7 @@ end
 -- Thumbnail (image asset) of each world stage for the world gate stage panel (GDD §3; ROADMAP → SP). SP0 shots are auto-pilot
 -- (tools/stage_thumbs.luau); SPT<n> replaces one with its curated shot. Sources: docs/art/stages/.
 StageConfig.Thumbs = {
-	Stage1 = "rbxassetid://81493155449448",
+	Stage1 = "rbxassetid://100862564463386",
 	Stage2 = "rbxassetid://115952317165490",
 	Stage3 = "rbxassetid://74262318719137",
 	Stage4 = "rbxassetid://127092810850010",

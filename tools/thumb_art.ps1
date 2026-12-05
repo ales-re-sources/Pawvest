@@ -3,6 +3,7 @@
 #   compose  puts a logo PNG onto a frame:   -Frame <jpg/png> [-Logo <png>] -Out <png> [-Width 0.42] [-Corner TL|TR|BL|BR]
 #            [-Margin 0.035]. The frame is first cropped to its middle -Aspect band (default 16:9; Studio captures are
 #            taller) and scaled to -Size "WxH" if given (the store wants 1920x1080; the icon 512x512). No -Logo: crop only.
+#            -Crop "x,y,w,h" first cuts that rectangle out of the frame (a zoom: shoot from further back, crop the middle).
 #   tiles    writes one image with the frame at 320, 200 and 150 px wide (store tile sizes): -Frame <png> -Out <png>
 #   grab     captures Roblox Studio's window at full resolution (PrintWindow: Studio needn't be in front, but must not be
 #            minimized) and saves the 3D viewport's middle -Aspect band: -Out <png> -Rect "x,y,w,h" (the viewport inside the
@@ -11,7 +12,7 @@
 # Outputs ending in .jpg are saved as JPEG (quality 92), others as PNG.
 param(
 	[Parameter(Mandatory)][ValidateSet("render", "compose", "tiles", "grab")][string]$Mode,
-	[string]$Frame, [string]$Logo, [string]$Out, [string]$Rect, [string]$Aspect = "16:9", [string]$Size,
+	[string]$Frame, [string]$Logo, [string]$Out, [string]$Rect, [string]$Crop, [string]$Aspect = "16:9", [string]$Size,
 	[double]$Width = 0.42, [ValidateSet("TL", "TR", "BL", "BR")][string]$Corner = "TL", [double]$Margin = 0.035,
 	[int]$Scale = 2
 )
@@ -109,7 +110,13 @@ if ($Mode -eq "render") {
 	}
 }
 elseif ($Mode -eq "compose") {
-	$src = [Drawing.Image]::FromFile((Full $Frame)); $band = Get-Band $src; $src.Dispose()
+	$src = [Drawing.Image]::FromFile((Full $Frame))
+	if ($Crop) {
+		$c = $Crop.Split(",") | ForEach-Object { [int]$_ }
+		$part = ([Drawing.Bitmap]$src).Clone((New-Object Drawing.Rectangle $c[0], $c[1], $c[2], $c[3]), $src.PixelFormat)
+		$src.Dispose(); $src = $part
+	}
+	$band = Get-Band $src; $src.Dispose()
 	$note = "no logo"
 	if ($Logo) {
 		$logoImg = [Drawing.Image]::FromFile((Full $Logo))

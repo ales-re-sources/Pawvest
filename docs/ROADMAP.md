@@ -156,18 +156,23 @@ pre-FM3 publish (the user, 2026-12-05: `ReleaseConfig` `StagePanel` on).
   (client-only attribute fake) neither highlights nor moves; far and malformed requests do nothing (the server's shut-world refusal
   is code-reviewed). Phone: a tap travels, the panel stays left of the jump button, every world fits the screen without warnings
   (the fit scale only shrinks until the next open: growing back looped on World 3's wrapped lock lines).
-- **SPT1–SPT15 Thumbnail curation**, one stage each, gone through with the user like the store thumbnails (THUMBNAILS.md): pick what
-  sells the stage (its signature obstacle, depth, a clear route), the camera, and whether to stage a rig mid-jump; review at the panel's
-  real size on desktop and phone; then re-shoot, upload and swap the id in `StageConfig.Thumbs`. State per stage: auto (SP0) → curated.
-  **Pipeline:** `tools/stage_thumbs.luau` (MCP `execute_luau`, Edit) returns each stage's camera (auto, or its `CURATED` entry); hide
-  the dev GUI (`StarterGui.ShowDevelopmentGui = false`, back after); MCP `screen_capture` with that camera (it saves a ~1589×1080 JPG
-  under the session's tool-results); `tools/thumb_art.ps1 -Mode compose -Frame <jpg> -Out docs/art/stages/stage<n>.jpg -Size 640x360`;
-  serve `docs/art/stages` on localhost (`python -m http.server`) and MCP `upload_image` the URLs. SP0 hand-set Stage 10, 11 and 14
-  (the auto camera saw a blank wall or stood too close).
+- **SPT1–SPT15 Thumbnail curation**, one stage each, gone through with the user: three options per stage, the chosen one built and
+  reviewed at the panel's real size on desktop and phone, then uploaded and swapped in `StageConfig.Thumbs`. State per stage: auto
+  (SP0) → curated. **Rules (the user, 2026-12-05):** the dominant subject is the stage's new obstacle or its defining element (lava,
+  the sea…); no other stage in the frame; no player characters (five rows of avatars is too much; this is not an ad); little empty
+  sea; Stage 9 (maze) and Stage 14 (Laser Lab) share one camera setup so the panel shows their difference.
+  **Pipeline:** `tools/stage_thumbs.luau` (MCP `execute_luau`, Edit) returns each stage's camera and crop (auto, or its `CURATED`
+  entry); `("hide", "<key>")` shows only that stage (other stages hidden unsaved, sea extended past its edge, dev GUI off) and
+  `("show")` undoes it: run it right after the shot, before any save or playtest. MCP `screen_capture` with the camera (a ~1589×1080
+  JPG under the session's tool-results; while the user playtests it captures the game view instead);
+  `tools/thumb_art.ps1 -Mode compose -Frame <jpg> [-Crop x,y,w,h] -Out docs/art/stages/stage<n>.jpg -Size 640x360` (shooting from
+  further back and cropping is a zoom: a close wide-angle camera cuts the nearest part off); serve `docs/art/stages` on localhost
+  (`python -m http.server`) and MCP `upload_image` the URLs. SP0 hand-set Stage 10, 11 and 14 (the auto camera saw a blank wall or
+  stood too close). Done: Stage 1 (the conveyors, the course climbing to the Finish behind).
 
 | Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Thumb | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto |
+| Thumb | curated | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto |
 
 ### PL — Field pet life (client only; started 2026-11-27, the user)
 Target: a pet placed on the field looks alive instead of a static model, and later shows what its job is doing. Constraints: field pets

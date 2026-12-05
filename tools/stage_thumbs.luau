@@ -1,15 +1,106 @@
 -- Stage thumbnail cameras for the world gate stage panel (ROADMAP → SP). Run through MCP `execute_luau` in Edit:
---   loadstring(<this file>)()           → JSON list { key, cam = {x,y,z}, look = {x,y,z} } for every world stage
--- then `screen_capture` with each camera (hide the dev GUI first: `game.StarterGui.ShowDevelopmentGui = false`, and set it back after).
--- A stage without an entry in CURATED gets the auto-pilot camera (SP0): from above and beside its start gate, looking along the course
--- at the mean of the course parts 30–170 studs in, on the side away from the nearest other stage. SPT<n> replaces it with a curated
--- camera here, so every shot can be taken again.
+--   loadstring(<this file>)()               → JSON list { key, cam = {x,y,z}, look = {x,y,z}, crop? = {x,y,w,h} } for every
+--                                             world stage
+--   loadstring(<this file>)("hide", "Stage1") → shows only that stage: every other part and decal in Workspace gets
+--                                             LocalTransparencyModifier 1 (never saved with the place; a playtest resets it),
+--                                             every other SurfaceGui / ParticleEmitter is switched off (marked ThumbOff), the
+--                                             sea is ringed by eight ThumbSea tiles (its hard edge vanishes into the haze) and
+--                                             the dev GUI is hidden
+--   loadstring(<this file>)("show")          → undoes all of it; run it right after the shot, before any save or playtest
+-- then `screen_capture` with the stage's camera. A curated `crop` is the rectangle of the ~1589×1080 capture that becomes the
+-- thumbnail (`thumb_art.ps1 compose -Crop`): shooting from further back and cropping is a zoom, so the nearest part of the course
+-- is not cut off. A stage without an entry in CURATED gets the auto-pilot camera (SP0): from above and beside its start gate,
+-- looking along the course at the mean of the course parts 30–170 studs in, on the side away from the nearest other stage.
+-- SPT<n> replaces it with a curated camera here, so every shot can be taken again.
 local HttpService = game:GetService("HttpService")
 local StageConfig = require(game.ReplicatedStorage.StageConfig)
 
--- [stageKey] = { cam = Vector3, look = Vector3 }. SP0 set three by hand where the auto camera saw a blank wall or stood too close
--- (Stage10 tower, Stage11 climb, Stage14 lab: its open face looks towards Stage13); SPT1–SPT15 put each curated camera here.
+local mode, hideKey = ...
+
+if mode == "show" then
+	local on, shown = 0, 0
+	for i, d in workspace:GetDescendants() do
+		if d:GetAttribute("ThumbOff") then
+			d.Enabled = true
+			d:SetAttribute("ThumbOff", nil)
+			on += 1
+		end
+		if (d:IsA("BasePart") or d:IsA("Decal")) and d.LocalTransparencyModifier ~= 0 then
+			d.LocalTransparencyModifier = 0
+			shown += 1
+		end
+		if i % 3000 == 0 then
+			task.wait()
+		end
+	end
+	local sea = workspace:FindFirstChild("ThumbSea")
+	if sea then
+		sea:Destroy()
+	end
+	game.StarterGui.ShowDevelopmentGui = true
+	return string.format("shown: %d parts, %d GUIs / emitters back on", shown, on)
+end
+
+if mode == "hide" then
+	local stage = StageConfig.ByKey[hideKey]
+	local folder = assert(stage and workspace:FindFirstChild("World" .. tostring(stage.world)), "unknown stage " .. tostring(hideKey))
+		:FindFirstChild(stage.folder)
+	local base = workspace.DebugBaseplate
+	local sea = workspace:FindFirstChild("ThumbSea")
+	if not sea then
+		sea = Instance.new("Model")
+		sea.Name = "ThumbSea"
+		local S = 2047 -- a part is at most 2048 studs
+		for i = -1, 1 do
+			for j = -1, 1 do
+				if i ~= 0 or j ~= 0 then
+					local p = Instance.new("Part")
+					p.Name = "Tile"
+					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+					p.Material, p.Color = base.Material, base.Color
+					p.Size = Vector3.new(S, 1, S)
+					p.Position = Vector3.new(base.Position.X + i * S, base.Position.Y + base.Size.Y / 2 - 0.5, base.Position.Z + j * S)
+					base:FindFirstChildWhichIsA("Texture"):Clone().Parent = p
+					p.Parent = sea
+				end
+			end
+		end
+		sea.Parent = workspace
+	end
+	local keep = { folder, base, sea }
+	local hidden, off = 0, 0
+	for i, d in workspace:GetDescendants() do
+		local inside = false
+		for _, k in keep do
+			if d == k or d:IsDescendantOf(k) then
+				inside = true
+				break
+			end
+		end
+		if not inside then
+			if (d:IsA("BasePart") or d:IsA("Decal")) and not d:IsA("Terrain") then
+				d.LocalTransparencyModifier = 1
+				hidden += 1
+			elseif (d:IsA("SurfaceGui") or d:IsA("ParticleEmitter")) and d.Enabled then
+				d:SetAttribute("ThumbOff", true)
+				d.Enabled = false
+				off += 1
+			end
+		end
+		if i % 3000 == 0 then
+			task.wait()
+		end
+	end
+	game.StarterGui.ShowDevelopmentGui = false
+	return string.format("only %s: %d parts hidden, %d GUIs / emitters off; run (\"show\") after the shot", hideKey, hidden, off)
+end
+
+-- [stageKey] = { cam = Vector3, look = Vector3, crop = { x, y, w, h }? }. SP0 set three by hand where the auto camera saw a
+-- blank wall or stood too close (Stage10 tower, Stage11 climb, Stage14 lab: its open face looks towards Stage13); SPT1–SPT15
+-- put each curated camera here. Curated shots are taken with ("hide", key).
 local CURATED = {
+	-- SPT1: the conveyors (Stage 1's new obstacle) in front, the rest of the course climbing to the Finish behind
+	Stage1 = { cam = Vector3.new(-576, 108, 264), look = Vector3.new(-672, 84, 292), crop = { 40, 198, 1227, 690 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
@@ -100,6 +191,7 @@ for _, s in stages do
 		key = s.key,
 		cam = { math.round(cam.X * 10) / 10, math.round(cam.Y * 10) / 10, math.round(cam.Z * 10) / 10 },
 		look = { math.round(look.X * 10) / 10, math.round(look.Y * 10) / 10, math.round(look.Z * 10) / 10 },
+		crop = CURATED[s.key] and CURATED[s.key].crop or nil,
 	})
 end
 return HttpService:JSONEncode(result)
