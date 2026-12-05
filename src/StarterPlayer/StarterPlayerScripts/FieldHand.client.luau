@@ -1139,7 +1139,6 @@ local HAND_BUTTONS = {
 
 handBar = create("Frame", {
 	Name = "HandBar",
-	Active = true,
 	AnchorPoint = Vector2.new(1, 1),
 	BackgroundTransparency = 1,
 	Visible = false,

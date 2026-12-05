@@ -388,6 +388,8 @@ Tagged **[1.0]** (needed before going public) or **[later]**.
 ## Done
 One line per milestone, newest first; the as-built design is in the doc named after "As built".
 
+**Garden hand controls** — Seeds and Basket share one row. The seed picker puts seeds away, and the square card places or moves pets. Studio-validated on a simulated phone and with keys 1–4. As built in GDD §7.9.
+
 **PK1 — Moss Golem, a second Epic** (2026-12-01): kind `Golem` (Epic: Dragon drops halve), model built by `tools/pet_golem_model.luau`, Pest control against moles. Studio-validated (looks Lv 1 / 10 / 18 in garden light, accessories, shut eyes, playtest boot). Open: Czech name review, the user's look in play. As built: GDD §7.5, PET_GROWTH.
 
 **CP — Crop page redesign** (2026-11-24): star track, icon-tile cards, stat tiles (new `Garden.Earned`, counted from now on). As built: GDD §7.9.
