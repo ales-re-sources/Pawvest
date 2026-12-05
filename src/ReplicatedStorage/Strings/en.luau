@@ -425,6 +425,7 @@ return {
 	["field.hand.pickSeed"] = "Choose a seed",
 	["field.prompt.plant.action"] = "Plant",
 	["field.prompt.plant.object"] = "Field",
+	["field.prompt.harvest.action"] = "Harvest",
 	["field.hand.seeds"] = "Tap empty squares to plant {crop}",
 	["field.hand.basket"] = "Tap ripe crops to harvest them",
 	["field.hand.pets"] = "Tap a pet on your field to pick it up",

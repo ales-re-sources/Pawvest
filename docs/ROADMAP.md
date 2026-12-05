@@ -85,8 +85,9 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   plant step, and the incubator and field take only direct taps (no (E) prompt as at the stalls). Scope:
   - a new profile gets no pens notice (a pre-field profile still gets it once);
   - an (E) **Hatch** prompt on the own incubator while an egg is ready (hatches it and opens the reveal); the panel button and pod taps stay;
-  - an (E) **Plant** prompt at the own field while the onboarding plant step is open (each press plants the nearest empty square;
-    the first version only switched the hand to Seeds, which on the phone looked like nothing happened);
+  - an (E) prompt on the own field for every player (first onboarding-only, made always available for consistency with Hatch):
+    Harvest on the nearest ripe square, else Plant on the nearest empty one (the first version only switched the hand to Seeds,
+    which on the phone looked like nothing happened);
   - field taps on touch aim where the finger is (TouchTapInWorld counts the top bar in: taps landed the top-bar height lower);
   - the next-stage (Tutorial) arrow waits until the plant step is done; during it the onboarding marker points at the own field;
   - "Great!" on the hatch reveal closes the Hatchery panel (unless another egg is ready); the egg-ready toast only away from the garden.

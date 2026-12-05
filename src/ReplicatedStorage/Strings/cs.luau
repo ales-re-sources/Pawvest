@@ -425,6 +425,7 @@ return {
 	["field.hand.pickSeed"] = "Vyber semínko",
 	["field.prompt.plant.action"] = "Zasadit",
 	["field.prompt.plant.object"] = "Pole",
+	["field.prompt.harvest.action"] = "Sklidit",
 	["field.hand.seeds"] = "Klepej na prázdná políčka a sázej: {crop}",
 	["field.hand.basket"] = "Klepej na zralou úrodu a sklízej ji",
 	["field.hand.pets"] = "Klepni na mazlíčka na poli a vezmi ho do ruky",

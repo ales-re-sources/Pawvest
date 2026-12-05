@@ -425,6 +425,7 @@ return {
 	["field.hand.pickSeed"] = "[!! Čhööšě á šěěď ~~~~~ !!]",
 	["field.prompt.plant.action"] = "[!! Pláňť ~~ !!]",
 	["field.prompt.plant.object"] = "[!! Fíělď ~~ !!]",
+	["field.prompt.harvest.action"] = "[!! Hářvěšť ~~~ !!]",
 	["field.hand.seeds"] = "[!! Ťáp ěmpťý šqůářěš ťö pláňť {crop} ~~~~~~~~~~~ !!]",
 	["field.hand.basket"] = "[!! Ťáp řípě čřöpš ťö hářvěšť ťhěm ~~~~~~~~~~~~ !!]",
 	["field.hand.pets"] = "[!! Ťáp á pěť öň ýöůř fíělď ťö píčk íť ůp ~~~~~~~~~~~~~~~ !!]",

@@ -580,6 +580,10 @@ There is no Garden panel; each piece sits where it is used.
   every 0.25 s (the server drops actions under 0.2 s apart), so quick taps are never lost. Every harvest pops "+1 🌽" (plus Big! /
   Giant!) over its square. Next-step hint: Seeds pulses while nothing is planted and seeds are held, Basket while something is ripe,
   each until used once in the session.
+- **(E) field prompt** (every player, as at the stalls, the barn and a ready egg): one prompt floats over the square it would act on,
+  within 14 studs: **Harvest · <crop>** on the nearest ripe square while anything is ripe, else **Plant · Field** on the nearest empty
+  open square while seeds are held. A press switches the hand bar to Basket / Seeds and acts as a tap on that square (no seed picked yet:
+  the seed picker opens). Hidden while a pet is in hand.
 - **Placing and moving a pet** uses the real field and reach preview, with a compact Cancel strip by the hand bar; no field-grid dialog.
   The pet page's "Place on field" (for a pet with Tending or Pest control, followers included) checks capacity before closing the Pets
   panel and taking the pet in hand. Cancel / Escape keeps the original assignment; a submitted placement waits for the server answer (a
@@ -844,7 +848,7 @@ anything.
 **Onboarding.** A new player is walked through the first ten minutes by the same signals, never by text boxes or locked controls: 1 hatch
 the starter egg (the Hatchery button pulses; the "Ready!" marker and the egg's (E) Hatch prompt, which hatches it straight into the
 reveal, whose "Great!" closes the panel) → 2 plant the 4 start Potatoes (Seeds pulses; an orange marker "Plant seeds" over the own field
-and an (E) Plant prompt at its front row; each press plants the empty square nearest the player, as a tap on it would) → 3 harvest (Basket) → 4 sell (Barn button)
+and the field's (E) Plant prompt, §7.9 hand bar) → 3 harvest (Basket, or the same prompt's Harvest) → 4 sell (Barn button)
 → 5 buy seeds (an orange marker "Buy seeds" over the seed stall) → 6 put the pet on the field (Pets) → 7 open the Goals panel (its line
 pulses) → 8 finish a stage (the next-stage marker). The server keeps the finished steps (`Onboard`, a bit mask; `OnboardConfig`) from
 the actions themselves; the hint is always the lowest unfinished step, a step done off the path is kept and skipped. Every join already

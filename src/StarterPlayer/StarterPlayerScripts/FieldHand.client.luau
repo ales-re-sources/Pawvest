@@ -1,4 +1,5 @@
--- FieldHand (U3a + U3b, docs/GDD.md §7.9): acting on the own field by tapping a square, no prompts.
+-- FieldHand (U3a + U3b, docs/GDD.md §7.9): acting on the own field by tapping a square, plus one (E) Harvest / Plant prompt
+-- (FM1, below updateFieldPrompt).
 --   * tap (TouchTapInWorld) / click (left button pressed and released within TAP_SECONDS and TAP_PIXELS, not over a GUI) while
 --     the character is within TAP_DISTANCE (horizontal) of the own plot centre: a ray against the own plot's view (GardenView)
 --     or the field's plane picks a square; it gets a white outline and the square card slides up at the bottom. Tapping the
@@ -88,7 +89,7 @@ local PET_ROW_HEIGHT = 52 -- px: the square card's resident pet row
 local TRASH_SIZE = 44 -- px: the square card's dig-up brick (a tap target)
 local REACH_SECONDS = 3
 local TICK_SECONDS = 0.25
-local PLANT_PROMPT_DISTANCE = 14 -- the onboarding (E) Plant prompt on the field's front row (FM1)
+local FIELD_PROMPT_DISTANCE = 14 -- the (E) Harvest / Plant prompt over the square it acts on (FM1)
 local FIRE_GAP = 0.25 -- s between two field remotes (the server's limit is 0.2)
 local PENDING_SECONDS = 3 -- a planted / harvested square waits this long for the State before it counts as free again
 local HAND_BUTTON = 52
@@ -1769,9 +1770,10 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
--- FM1: while the onboarding step is "plant", an (E) Plant prompt on the own field's front row (as at the stalls): each press
--- plants the seed in hand (Seeds mode) on the empty open square nearest the character, as a tap on it would; taps keep working.
--- Re-parented each tick (the field piece can be redrawn).
+-- FM1: an (E) prompt on the own field, always available (as at the stalls, the barn and a ready egg): Harvest while something
+-- is ripe (each press harvests the ripe square nearest the character in Basket mode), else Plant while seeds are held and a
+-- square is empty (plants the seed in hand in Seeds mode on the nearest empty open square), as a tap on that square would; taps
+-- keep working. The prompt sits on a local anchor moved onto the square it would act on, so the player sees which one.
 local function nearestEmptySquare(): number?
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not (root and fieldState) then return nil end
@@ -1789,29 +1791,82 @@ local function nearestEmptySquare(): number?
 	end
 	return best
 end
-local plantPrompt = Instance.new("ProximityPrompt")
-plantPrompt.Name = "PlantPrompt"
-plantPrompt.HoldDuration = 0
-plantPrompt.MaxActivationDistance = PLANT_PROMPT_DISTANCE
-plantPrompt.RequiresLineOfSight = false
-plantPrompt.Triggered:Connect(function()
-	if not (fieldState and inRange()) or placing then
+local function nearestRipeSquare(): (number?, any)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not (root and fieldState) then return nil end
+	local best, bestEntry, bestDistance = nil, nil, math.huge
+	for key, entry in fieldState.squares or {} do
+		local square = tonumber(key)
+		if square and ripeEntry(entry) and (pendingHarvest[square] or 0) < os.clock() then
+			local cframe = GardenView.SquareCFrame(square)
+			local distance = if cframe then (cframe.Position - root.Position).Magnitude else math.huge
+			if distance < bestDistance then
+				best, bestEntry, bestDistance = square, entry, distance
+			end
+		end
+	end
+	return best, bestEntry
+end
+local function holdsSeeds(): boolean
+	for crop in (fieldState and fieldState.seeds) or {} do
+		if seedsLeft(crop) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+local promptAnchor = Instance.new("Part")
+promptAnchor.Name = "FieldPromptAnchor"
+promptAnchor.Anchored = true
+promptAnchor.CanCollide = false
+promptAnchor.CanQuery = false
+promptAnchor.CanTouch = false
+promptAnchor.Transparency = 1
+promptAnchor.Size = Vector3.new(1, 1, 1)
+local fieldPrompt = Instance.new("ProximityPrompt")
+fieldPrompt.Name = "FieldPrompt"
+fieldPrompt.HoldDuration = 0
+fieldPrompt.MaxActivationDistance = FIELD_PROMPT_DISTANCE
+fieldPrompt.RequiresLineOfSight = false
+fieldPrompt.Parent = promptAnchor
+local promptAction: { kind: string, square: number }? = nil -- what a press does now (updateFieldPrompt)
+fieldPrompt.Triggered:Connect(function()
+	local action = promptAction
+	if not (action and fieldState and inRange()) or placing or held then
 		return
 	end
-	if mode ~= "seeds" then
-		setMode("seeds")
+	local want = if action.kind == "harvest" then "basket" else "seeds"
+	if mode ~= want then
+		setMode(want)
 	end
-	local square = nearestEmptySquare()
-	if square then
-		handTap(square, false, nil)
-	end
+	handTap(action.square, false, nil)
 end)
-local function updatePlantPrompt()
-	local field = Onboarding.Is("plant") and fieldState ~= nil and nearestEmptySquare() ~= nil and GardenView.OwnPiece("field")
-	local row = field and field:FindFirstChild("Row1")
-	plantPrompt.ActionText = Locale.T("field.prompt.plant.action")
-	plantPrompt.ObjectText = Locale.T("field.prompt.plant.object")
-	plantPrompt.Parent = if row and row:IsA("BasePart") then row else nil
+local function updateFieldPrompt()
+	local action, object = nil, nil
+	if fieldState and inRange() and not placing and not held then
+		local ripe, entry = nearestRipeSquare()
+		if ripe then
+			local crop = CropConfig.ById[entry.crop]
+			action, object = { kind = "harvest", square = ripe }, if crop then Locale.CropName(crop) else ""
+		elseif holdsSeeds() then
+			local empty = nearestEmptySquare()
+			if empty then
+				action, object = { kind = "plant", square = empty }, Locale.T("field.prompt.plant.object")
+			end
+		end
+	end
+	local cframe = action and GardenView.SquareCFrame(action.square)
+	if not cframe then
+		promptAction = nil
+		promptAnchor.Parent = nil
+		return
+	end
+	promptAction = action
+	fieldPrompt.ActionText = Locale.T(if action.kind == "harvest" then "field.prompt.harvest.action" else "field.prompt.plant.action")
+	fieldPrompt.ObjectText = object
+	promptAnchor.CFrame = CFrame.new(cframe.Position + Vector3.new(0, 1.5, 0))
+	promptAnchor.Parent = workspace
 end
 
 -- Every TICK_SECONDS: the bar shows in range (leaving it resets to Look); the card closes out of range; the bar and its time
@@ -1823,7 +1878,7 @@ RunService.Heartbeat:Connect(function(dt)
 		return
 	end
 	elapsed = 0
-	updatePlantPrompt()
+	updateFieldPrompt()
 	local shown = fieldState ~= nil and inRange()
 	if shown ~= handBar.Visible then
 		handBar.Visible = shown

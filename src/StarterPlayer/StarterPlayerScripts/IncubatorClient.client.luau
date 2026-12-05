@@ -1,5 +1,6 @@
 -- Hatchery panel: the farm HUD button beside Barn (ready-egg badge) or a click/tap on any own pod opens this panel.
--- World entry: PlotView → GardenView.OnHatchery; no hatchery E prompt. ScreenGui HatcheryGui, GardenUi.Panel:
+-- World entry: PlotView → GardenView.OnHatchery (a pod tap, or the (E) Hatch prompt on a ready own egg, FM1). ScreenGui
+-- HatcheryGui, GardenUi.Panel:
 --   * one same-sized row per incubator (picture, title, one line): the growth bar "42% · 12 min" (Scanning… at first) with a
 --     small trash brick → orange OK? → discard (ConfirmTap); Hatch when ready; a dim "Empty" bar; the next one to buy (Unlock
 --     brick with the price, two taps over ConfirmTap.THRESHOLD); later ones a dim bar with the price;
