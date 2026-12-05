@@ -471,10 +471,9 @@ caring over obby runs.
     the rows; only a refusal (and waiting free eggs) gets a status line.
   - **Hatch reveal** (`HatchReveal`, about 4 s, a click / tap skips to the summary): the egg wobbles and hops, harder each time (Epic /
     Legendary once more), the last wobble glowing in the rarity colour; a flash, the shell's upper bricks fly off; the pet's portrait pops
-    in with rays in the rarity colour, the rarity stamps in, confetti from Rare up. The **summary** shows the portrait, the kind in the
-    rarity colour, the rarity with the egg's chance of it ("Epic · Topaz egg: 12.7 % chance"), where it went (with you / the Pets panel),
-    the pet count (n / 50), one row per trait it was born with (level / rarity cap and what it does; shown one by one, a cute pet is a
-    lucky roll), a line on how traits grow, and **View pet** / **Great!**.
+    in with rays in the rarity colour, the rarity stamps in, confetti from Rare up. The **summary** shows the portrait, kind, rarity,
+    a short perk for each trait (shown one by one), and a note if the pet already follows the player. **Great!** dismisses the reveal.
+    **View or name pet** opens the new pet's page, where the name box and trait details are available. The first name is free.
 - **Feeding.** Food bought for Coins gives a pet XP: an alternative to leveling by playing the obby, and a Coin sink. Food is sold at the
   **food stand** in the middle of the plaza (a four-sided stud kiosk with a big strawberry on top) and fed at once to one chosen pet
   (equipped, on the field or resting); there is no food inventory. Only the fed pet gains the XP, as care XP (§7.4: Cuteness first, up to

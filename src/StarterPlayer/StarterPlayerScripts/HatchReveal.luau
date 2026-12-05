@@ -7,9 +7,7 @@
 --      behind it takes the rarity colour;
 --   2. burst: a white flash, the shell's upper courses fly off and spin, the lower ones fade;
 --   3. reveal: the pet's portrait pops in, rays in the rarity colour turn behind it, the rarity name stamps in, confetti from Rare up;
---   4. summary: the portrait moves to the top left corner; name, rarity and the egg's chance of it, where it went, the pet count;
---      one row per trait it was born with (title, level / rarity cap, what it does; Cuteness: this pet's Coin bonus; field
---      traits: that it works on the crop field), a line on how traits grow; View pet / Great!.
+--   4. summary: portrait, kind, rarity, follower status if equipped, and one short perk per trait; View or name pet / Great!.
 -- Buttons by path: Reveal.Buttons.View, Reveal.Buttons.Ok, Reveal.Skip.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,7 +34,6 @@ local INSET = 4 -- room for the portrait's outline (a UIStroke outside the frame
 local TOP = TITLE_H + 4 -- the summary starts under the title
 local RAYS = 6 -- bars through the centre: 12 rays
 local SPIN_SPEED = 0.6 -- radians per second (as the pet page)
-local FIELD_TRAITS = { Tending = true, PestControl = true }
 local CONFETTI = { Rare = 18, Epic = 30, Legendary = 50 }
 local CONFETTI_COLORS = {
 	Color3.fromRGB(255, 205, 60), Color3.fromRGB(110, 190, 255), Color3.fromRGB(255, 130, 190), Color3.fromRGB(120, 220, 110),
@@ -46,10 +43,6 @@ local COLOR_ROW = Color3.fromRGB(28, 28, 28)
 local WHITE = Color3.new(1, 1, 1)
 
 local HatchReveal = {}
-
-local function hex(color: Color3): string
-	return "#" .. color:ToHex()
-end
 
 local function tween(instance: Instance, seconds: number, props, style: Enum.EasingStyle?, direction: Enum.EasingDirection?)
 	local t = TweenService:Create(instance, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out), props)
@@ -195,10 +188,9 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 			Padding = UDim.new(0, 2),
 		}),
 	})
-	local nameLabel = UiKit.Paragraph("PetName", { LayoutOrder = 1, Font = StudStyle.Font, TextSize = 24, RichText = true, Parent = info })
-	local rarityLabel = UiKit.Paragraph("RarityLine", { LayoutOrder = 2, Font = StudStyle.Font, TextSize = 15, RichText = true, Parent = info })
+	local nameLabel = UiKit.Paragraph("PetName", { LayoutOrder = 1, Font = StudStyle.Font, TextSize = 24, Parent = info })
+	local rarityLabel = UiKit.Paragraph("RarityLine", { LayoutOrder = 2, Font = StudStyle.Font, TextSize = 15, Parent = info })
 	local whereLabel = UiKit.Paragraph("Where", { LayoutOrder = 3, TextSize = 14, TextColor3 = WHITE, Parent = info })
-	local countLabel = UiKit.Paragraph("Count", { LayoutOrder = 4, TextSize = 13, Parent = info })
 
 	local list = create("ScrollingFrame", {
 		Name = "Traits",
@@ -231,7 +223,7 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		}),
 	})
 	local viewButton = UiKit.Button("View", {
-		LayoutOrder = 1, BackgroundColor3 = StudStyle.Colors.Blue, TextSize = 18, Text = "", Parent = buttons,
+		LayoutOrder = 1, BackgroundColor3 = StudStyle.Colors.Blue, TextSize = 16, TextWrapped = true, Text = "", Parent = buttons,
 	}, 3)
 	local okButton = UiKit.Button("Ok", {
 		LayoutOrder = 2, BackgroundColor3 = StudStyle.Colors.Green, TextSize = 18, Text = "", Parent = buttons,
@@ -382,50 +374,34 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		end)
 	end
 
-	local function traitRow(id: string, order: number, stored, popIn: boolean): Frame?
-		local trait = PetRow.ByTrait[id]
-		if not trait or not current then
-			return nil
-		end
-		local level = if stored then math.max(1, PetConfig.AptitudeLevel(stored, id)) else 1
-		local cap = PetConfig.AptitudeCap(tostring(current.kind))
-		local what
-		if id == "Cuteness" then
+	local function traitRow(trait, order: number, stored, popIn: boolean)
+		local args
+		if trait.id == "Cuteness" then
 			local rarity = rarityOf()
 			local permille = if stored then PetConfig.PetBonus(stored)
 				elseif rarity then math.floor(PetConfig.BaseBonus(rarity, 1) + 0.5)
 				else 0
-			what = Locale.T("petDetail.bonus", { bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(permille)) }) })
-		else
-			what = Locale.T("petDetail.aptDesc." .. id)
+			args = { bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(permille)) }) }
 		end
 		local row = create("Frame", {
-			Name = "Trait_" .. id,
+			Name = "Trait_" .. trait.id,
 			LayoutOrder = order,
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundColor3 = COLOR_ROW,
 		}, {
 			create("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			create("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = trait.color, Thickness = 2 }),
+			create("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = trait.color, Thickness = 1 }),
 			create("UIPadding", {
 				PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
 			}),
-			create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
 		})
-		UiKit.Paragraph("Head", {
-			LayoutOrder = 1,
-			Font = StudStyle.Font,
-			TextSize = 17,
-			RichText = true,
-			TextColor3 = trait.color,
-			Text = Locale.T("petRow.chip.head", { icon = trait.icon, trait = Locale.T("pet.apt." .. id), level = level, cap = cap }),
+		UiKit.Paragraph("Perk", {
+			TextSize = 15,
+			TextColor3 = WHITE,
+			Text = trait.icon .. "  " .. Locale.T("hatchery.reveal.perk." .. trait.id, args),
 			Parent = row,
 		})
-		UiKit.Paragraph("What", { LayoutOrder = 2, TextSize = 14, TextColor3 = WHITE, Text = what, Parent = row })
-		if FIELD_TRAITS[id] then
-			UiKit.Paragraph("Field", { LayoutOrder = 3, TextSize = 13, Text = Locale.T("hatchery.reveal.field"), Parent = row })
-		end
 		if popIn then
 			local scale = create("UIScale", { Scale = 0.85, Parent = row })
 			tween(scale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
@@ -440,81 +416,35 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		end
 		fillToken += 1
 		local mine = fillToken
-		local rarity = rarityOf()
 		local color = rarityColor()
 		local stored = storedPet()
-		nameLabel.Text = string.format("<font color='%s'>%s</font>", hex(color), Locale.PetKindName(tostring(current.kind)))
-		local rarityText = Locale.RarityName(tostring(current.rarity))
-		local egg = current.egg and PetConfig.Eggs[current.egg]
-		local weight = egg and rarity and egg.weights[rarity.id]
-		if egg and weight then
-			rarityText ..= " · " .. Locale.T("hatchery.reveal.odds", {
-				egg = Locale.EggName(egg),
-				chance = Locale.Decimal(PetClient.Percent(weight)),
-			})
-		end
-		rarityLabel.Text = string.format("<font color='%s'>%s</font>", hex(color), rarityText)
-		whereLabel.Text = Locale.T(if current.equipped then "hatchery.reveal.follows" else "hatchery.reveal.panel")
-		local count = 0
-		local pets = PetClient.State and PetClient.State.pets
-		if type(pets) == "table" then
-			for _ in pets do
-				count += 1
-			end
-			if not pets[current.uid] then
-				count += 1 -- the pets list has not caught up with the hatch yet
-			end
-		end
-		countLabel.Text = Locale.T("hatchery.reveal.count", { count = count, max = PetConfig.MaxPets })
-		countLabel.Visible = count > 0
+		nameLabel.Text = Locale.PetKindName(tostring(current.kind))
+		nameLabel.TextColor3 = color
+		rarityLabel.Text = Locale.RarityName(tostring(current.rarity))
+		rarityLabel.TextColor3 = color
+		whereLabel.Text = Locale.T("hatchery.reveal.follows")
+		whereLabel.Visible = current.equipped == true
 
-		for _, child in list:GetChildren() do
-			if child:IsA("GuiObject") then
-				child:Destroy()
-			end
-		end
-		UiKit.Paragraph("Heading", {
-			LayoutOrder = 0, Font = StudStyle.Font, TextSize = 16, TextColor3 = StudStyle.Text.Rare,
-			Text = Locale.T("hatchery.reveal.traits"), Parent = list,
-		})
+		UiKit.Clear(list)
 		local traits = if type(current.traits) == "table" then current.traits else {}
-		local owned = {}
-		for _, id in traits do
-			owned[id] = true
-		end
-		local shown = {}
-		for _, trait in PetRow.Traits do
-			if owned[trait.id] then
-				table.insert(shown, trait.id)
-			end
-		end
-		local grow = UiKit.Paragraph("Grow", {
-			LayoutOrder = 99, TextSize = 13, Text = Locale.T("hatchery.reveal.grow"), Parent = list,
-		})
-		if animated then
-			grow.Visible = false
-			task.spawn(function()
-				for order, id in shown do
-					if fillToken ~= mine then
-						return
-					end
-					local row = traitRow(id, order, storedPet(), true)
-					if row then
-						row.Parent = list
-					end
-					task.wait(0.18)
+		local function drawTraits()
+			for order, trait in PetRow.Traits do
+				if fillToken ~= mine or phase ~= "summary" then
+					return
 				end
-				if fillToken == mine then
-					grow.Visible = true
-				end
-			end)
-		else
-			for order, id in shown do
-				local row = traitRow(id, order, stored, false)
-				if row then
+				if table.find(traits, trait.id) then
+					local row = traitRow(trait, order, stored, animated)
 					row.Parent = list
+					if animated then
+						task.wait(0.18)
+					end
 				end
 			end
+		end
+		if animated then
+			task.spawn(drawTraits)
+		else
+			drawTraits()
 		end
 	end
 
@@ -707,6 +637,7 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		end
 		info.Visible = false
 		list.Visible = false
+		list.CanvasPosition = Vector2.zero
 		buttons.Visible = false
 		holder.Visible = false
 		if portrait then

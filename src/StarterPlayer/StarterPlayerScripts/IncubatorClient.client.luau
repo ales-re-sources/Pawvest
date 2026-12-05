@@ -7,8 +7,8 @@
 --   * egg cards (K1), two a row: the egg drawn in its colour, name, hatch time, a buy brick with the price (two taps over the
 --     threshold) that starts it in the first empty incubator (grey with none, the legend says so), and "?" for odds (with the
 --     kinds under each rarity, a silhouette until owned, EG) and rules; an egg whose crop is not open shows 🔒 + the crop;
---   * on a Hatch answer, HatchReveal over the content: the egg wobbles and bursts, the pet pops in, then a summary (rarity and the
---     egg's chance of it, where it went, every trait it was born with and what it does) with View pet / Great!;
+--   * on a Hatch answer, HatchReveal over the content: the egg wobbles and bursts, the pet pops in, then a summary of its rarity
+--     and perks with View or name pet / Great!;
 --   * waiting free eggs (the server starts them on its own) and refusals in a status line at the top;
 --   * PanelFocus "Hatchery": opening it closes the other panels, walking 32 studs away closes it.
 -- GardenView draws the eggs and their countdowns above every plot's nests (E1a1). Display only: a click names an incubator and an
@@ -554,7 +554,7 @@ end
 openButton.Activated:Connect(openPanel)
 
 ui.close.Activated:Connect(closePanel)
--- View pet: the Pets panel opens at the pet's page (PanelFocus closes this panel)
+-- View or name pet: the Pets panel opens at the pet's page (PanelFocus closes this panel)
 viewPet = function(uid: string)
 	local petsGui = Players.LocalPlayer.PlayerGui:FindFirstChild("PetsGui")
 	if petsGui then

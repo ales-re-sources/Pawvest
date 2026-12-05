@@ -679,7 +679,7 @@ function setOpen(open: boolean)
 end
 screenGui:SetAttribute("Open", false)
 setOpenEvent.Event:Connect(setOpen)
--- OpenPet = uid (FieldHand's square card U3a, the hatch summary's View pet): opens the panel at that pet's page; cleared after use
+-- OpenPet = uid (FieldHand's square card U3a, the hatch summary): opens the panel at that pet's page; cleared after use
 screenGui:GetAttributeChangedSignal("OpenPet"):Connect(function()
 	local uid = screenGui:GetAttribute("OpenPet")
 	if type(uid) == "string" then

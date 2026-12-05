@@ -388,6 +388,8 @@ Tagged **[1.0]** (needed before going public) or **[later]**.
 ## Done
 One line per milestone, newest first; the as-built design is in the doc named after "As built".
 
+**Hatch reveal** — one short perk per trait and direct access to optional naming on the pet page. Studio-validated on desktop and a simulated phone. As built in GDD §7.6.
+
 **Garden hand controls** — Seeds and Basket share one row. The seed picker puts seeds away, and the square card places or moves pets. Studio-validated on a simulated phone and with keys 1–4. As built in GDD §7.9.
 
 **PK1 — Moss Golem, a second Epic** (2026-12-01): kind `Golem` (Epic: Dragon drops halve), model built by `tools/pet_golem_model.luau`, Pest control against moles. Studio-validated (looks Lv 1 / 10 / 18 in garden light, accessories, shut eyes, playtest boot). Open: Czech name review, the user's look in play. As built: GDD §7.5, PET_GROWTH.
