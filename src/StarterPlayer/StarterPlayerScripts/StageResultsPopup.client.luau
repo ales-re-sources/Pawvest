@@ -1,5 +1,5 @@
--- Results popup after a finished run (docs/GDD.md §4–5): time, personal best, medal of the run, total Coins and pet XP,
--- free egg of the first Gold, seed drops and progress toward the next rare seed, next medal goal or first Gold celebration,
+-- Results popup after a finished run (docs/GDD.md §4–5): time, personal best, medal of the run with any new medal's bonuses,
+-- run rewards, progress toward the next rare seed and the next medal goal,
 -- and, on world stages, the rating row 👍 / 👎 (FB2: the same vote as the stage's rating sign, FeedbackRemotes.Rate; shown from the
 -- player attribute StageRatings; a tap restarts the popup's timer, the panel's tap-to-close skips it).
 -- Driven by the finish message StageTimerUpdate(-1, final, result); the GUI is built here, not in Studio.
@@ -41,16 +41,35 @@ local titleLabel = addLine("Title", 1, 20)
 local timeLabel = addLine("Time", 2, 40)
 local recordLabel = addLine("Record", 3, 18)
 local medalLabel = addLine("Medal", 4, 18)
-local rewardsLabel = addLine("Rewards", 5, 16)
-local eggLabel = addLine("FreeEgg", 6, 16)
-local seedsLabel = addLine("RareSeeds", 7, 16)
-local meterLabel = addLine("Meter", 8, 14)
-local nextLabel = addLine("Next", 9, 16)
+local medalBox = UiKit.Create("Frame", {
+	Name = "NewMedal",
+	LayoutOrder = 4,
+	Size = UDim2.new(1, -24, 0, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundColor3 = Color3.fromRGB(57, 48, 29),
+	Parent = popup.panel,
+}, {
+	UiKit.Create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+	UiKit.Create("UIStroke", { Color = StudStyle.Text.Rare, Transparency = 0.55 }),
+	UiKit.Create("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 6) }),
+	UiKit.Create("UIListLayout", {
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}),
+})
+local newMedalLabel = addLine("Title", 1, 18, { Parent = medalBox })
+local medalItemsLabel = addLine("Rewards", 2, 16, { Parent = medalBox, TextColor3 = StudStyle.Text.Rare })
+local rewardsHeading = addLine("RewardsHeading", 5, 14, { TextColor3 = StudStyle.Text.Grey })
+local rewardsLabel = addLine("Rewards", 6, 16)
+local seedsLabel = addLine("Seeds", 7, 16, { TextColor3 = StudStyle.Text.Info })
+local barnLabel = addLine("BarnWarning", 8, 14, { TextColor3 = StudStyle.Text.Rare })
+local meterLabel = addLine("Meter", 9, 14)
+local nextLabel = addLine("Next", 10, 16)
 
 -- FB2: "Did you like it?" 👍 / 👎 (FeedbackRemotes.Rate); buttons on the panel take the tap, so it does not close the popup
 local rateRow = UiKit.Create("Frame", {
 	Name = "Rate",
-	LayoutOrder = 10,
+	LayoutOrder = 11,
 	Size = UDim2.new(1, -24, 0, 40),
 	BackgroundTransparency = 1,
 	Parent = popup.panel,
@@ -106,10 +125,16 @@ local function ratingOf(stageKey: string): number?
 	end)
 	return if ok and type(ratings) == "table" then ratings[stageKey] else nil
 end
-eggLabel.TextColor3 = Color3.fromRGB(255, 215, 90)
-seedsLabel.TextColor3 = StudStyle.Text.Rare
 meterLabel.TextColor3 = Color3.fromRGB(230, 200, 140)
 nextLabel.TextColor3 = StudStyle.Text.Grey
+
+local function dropText(crop, count: number): string
+	return Locale.T(if crop.tree then "results.sapling" else "results.seedDrop", {
+		icon = crop.icon,
+		crop = if crop.tree then Locale.TreeName(crop) else Locale.CropName(crop),
+		count = count,
+	})
+end
 
 local function render(result)
 	local stage = StageConfig.ByKey[result.stageKey]
@@ -118,10 +143,15 @@ local function render(result)
 	recordLabel.Text = if result.newBest
 		then string.format('<font color="%s">%s</font>', MedalText.Gold, Locale.T("results.newRecord"))
 		else Locale.T("results.record", { time = TimeFormat.Format(result.best) })
-	local medalText = if result.medal > 0
-		then Locale.T("medal.label." .. StageConfig.Medals[result.medal].name)
+	local medal = StageConfig.Medals[result.medal]
+	local newMedal = medal ~= nil and result.newMedal == true
+	local medalText = if newMedal then Locale.T("results.medalEarned." .. medal.name)
+		elseif medal then Locale.T("medal.label." .. medal.name)
 		else Locale.T("results.noMedal")
-	medalLabel.Text = string.format('<font size="24">%s</font>  %s', MedalText.Stars(result.medal, DIM), medalText)
+	local medalLine = if newMedal then newMedalLabel else medalLabel
+	medalLine.Text = string.format('<font size="24">%s</font>  %s', MedalText.Stars(result.medal, DIM), medalText)
+	medalBox.Visible = newMedal
+	medalLabel.Visible = not newMedal
 	local coins = (result.coins or 0) + (result.finishCoins or 0) + (result.runCoins or 0)
 	local petXp = result.petXp or 0
 	local rewards = {}
@@ -133,37 +163,53 @@ local function render(result)
 	end
 	rewardsLabel.Visible = #rewards > 0
 	rewardsLabel.Text = table.concat(rewards, " · ")
+	local medalItems = {}
 	local freeEgg = PetConfig.Eggs[result.freeEgg or ""]
-	eggLabel.Visible = freeEgg ~= nil
-	eggLabel.Text = if freeEgg then Locale.T("results.freeEgg", { egg = Locale.EggName(freeEgg) }) else ""
-	local obby = result.obbySeeds
-	local lines = {}
-	local first = type(result.firstSeeds) == "table" and result.firstSeeds -- EV3b: the first clear's seed pack
-	local firstCrop = first and CropConfig.ById[first.crop]
-	if firstCrop and (tonumber(first.count) or 0) > 0 then
-		table.insert(lines, Locale.T("results.firstSeeds", { icon = firstCrop.icon, crop = Locale.CropName(firstCrop), count = first.count }))
+	if freeEgg then
+		table.insert(medalItems, Locale.T("results.freeEgg", { egg = Locale.EggName(freeEgg) }))
 	end
+	local runCounts = {}
+	local runCrops = {}
+	local function addRunDrop(crop, count: number)
+		if not crop or count <= 0 then
+			return
+		end
+		if not runCounts[crop.id] then
+			table.insert(runCrops, crop)
+		end
+		runCounts[crop.id] = (runCounts[crop.id] or 0) + count
+	end
+	local first = result.firstSeeds
+	if type(first) == "table" then
+		addRunDrop(CropConfig.ById[first.crop], tonumber(first.count) or 0)
+	end
+	local obby = result.obbySeeds
 	for _, gain in (if type(obby) == "table" and type(obby.seeds) == "table" then obby.seeds else {}) do
 		local crop = CropConfig.ById[gain.crop]
-		if crop then -- a fruit tree (TR) comes as a sapling under the tree's name
-			table.insert(lines, Locale.T(if crop.tree then "results.sapling" else "results.rareSeed", {
-				icon = crop.icon,
-				crop = if crop.tree then Locale.TreeName(crop) else Locale.CropName(crop),
-				count = gain.count,
-				why = Locale.T("results.rareWhy." .. tostring(gain.why)),
-			}))
+		if newMedal and crop and gain.why == "gold" then
+			table.insert(medalItems, dropText(crop, gain.count))
+		else
+			addRunDrop(crop, gain.count)
 		end
 	end
 	local pouch = type(obby) == "table" and obby.pouch
 	local pouchCrop = type(pouch) == "table" and CropConfig.ById[pouch.crop]
-	if pouchCrop and pouch.count > 0 then
-		table.insert(lines, Locale.T("results.pouch", { icon = pouchCrop.icon, crop = Locale.CropName(pouchCrop), count = pouch.count }))
+	if pouchCrop then
+		addRunDrop(pouchCrop, pouch.count)
 	end
-	if pouchCrop and pouch.full then
-		table.insert(lines, Locale.T("results.pouchFull"))
+	local barnFull = pouchCrop and pouch.full == true
+	local runItems = {}
+	for _, crop in runCrops do
+		table.insert(runItems, dropText(crop, runCounts[crop.id]))
 	end
-	seedsLabel.Visible = #lines > 0
-	seedsLabel.Text = table.concat(lines, "\n")
+	medalItemsLabel.Visible = #medalItems > 0
+	medalItemsLabel.Text = table.concat(medalItems, "\n")
+	rewardsHeading.Visible = #runItems > 0 or barnFull == true
+	rewardsHeading.Text = Locale.T("results.runRewards")
+	seedsLabel.Visible = #runItems > 0
+	seedsLabel.Text = table.concat(runItems, "\n")
+	barnLabel.Visible = barnFull == true
+	barnLabel.Text = Locale.T("results.pouchFull")
 	local meter = if type(obby) == "table" then obby.meter else nil
 	local meterCrop = meter and CropConfig.ById[meter.crop]
 	meterLabel.Visible = meterCrop ~= nil
@@ -178,8 +224,6 @@ local function render(result)
 			medal = Locale.MedalName(StageConfig.Medals[result.nextMedal]),
 			time = TimeFormat.Format(result.nextThreshold),
 		})
-	elseif result.newMedal and result.medal == StageConfig.MedalIndex.Gold then
-		nextLabel.Text = Locale.T("results.allMedals")
 	else
 		nextLabel.Text = ""
 	end

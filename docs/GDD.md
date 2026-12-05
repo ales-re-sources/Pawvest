@@ -149,9 +149,9 @@ Medal rules:
 - A finish slower than the Bronze threshold earns no medal and no medal or repeat Coins (the time still counts as a personal best); the
   first finish of a stage still pays the first-finish payout (§5) and every finish pays pet XP (§7.4).
 - A player's medal on a stage is the highest tier ever reached; it is never revoked, also not when thresholds are retuned.
-- After every finish the results popup shows the time, personal best (or "New record!"), and the run's medal with its stars. The rewards
-  line combines all Coins paid and shows pet XP when pets gained it. The next medal goal shows its time limit. The first Gold shows
-  "All medals earned!".
+- After every finish the results popup shows the time, personal best (or "New record!"), and the run's medal with its stars. A new medal
+  gets a highlighted box with the egg and any rare seed awarded for that medal. Run rewards show total Coins paid, pet XP when pets
+  gained it, and each seed or sapling by quantity. A barn warning appears if seeds did not fit. The next medal goal shows its time limit.
 
 Limits are visible before and during a run:
 - **Score panel** (on arriving at a stage): all three limits, e.g. `★ 1:52  ★★ 1:17  ★★★ 0:56`; tiers already earned are gold. It shows

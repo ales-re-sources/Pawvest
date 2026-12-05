@@ -85,23 +85,17 @@ results.coins[one],Total Coins earned on this finish; {count} = Coins. Form for 
 results.coins[few],Form for 2-4 (Czech only),,+{count} mince,ok,h1befc8cc
 results.coins[other],Form for 0 and 5+,+{count} Coins,+{count} mincí,ok,h1befc8cc
 results.petXp,Pet experience on the rewards line; {xp} = total XP gained by each eligible pet,+{xp} pet XP,+{xp} XP pro mazlíčky,new,h0296c6fe
-results.freeEgg,"First Gold on a stage gives a free egg, which waits in the garden incubator; {egg} = egg name",🎁 Free {egg} → your incubator,🎁 {egg} zdarma → do tvého inkubátoru,ok,h656d5bad
-results.rareSeed[one],"Results popup (players with the field, E2): rare seeds earned by the run; {icon} = crop emoji, {crop} = crop name, {count} = seeds, {why} = results.rareWhy.*. Form for 1",{icon} {crop}: +{count} seed ({why}),{icon} {crop}: +{count} semínko ({why}),ok,hebccd3c2
-results.rareSeed[few],Form for 2-4 (Czech only),,{icon} {crop}: +{count} semínka ({why}),ok,hebccd3c2
-results.rareSeed[other],Form for 0 and 5+,{icon} {crop}: +{count} seeds ({why}),{icon} {crop}: +{count} semínek ({why}),ok,hebccd3c2
-results.rareWhy.gold,Why a rare seed was given: the first Gold on this stage (inside results.rareSeed's brackets),first Gold,první zlatá,ok,h58930a7c
-results.rareWhy.daily,Why a rare seed was given: the day's first medal finish (inside results.rareSeed's brackets),first medal today,první medaile dne,ok,hb497a0da
-results.rareWhy.meter,Why a rare seed was given: the stage's rare-seed meter filled up (inside results.rareSeed's brackets),meter full,ukazatel naplněn,ok,ha9c8a069
+results.medalEarned.Bronze,Medal box title when the finish earns the stage's first Bronze,Bronze medal earned!,Bronzová medaile získána!,new,hd96045a7
+results.medalEarned.Silver,Medal box title when the finish earns the stage's first Silver,Silver medal earned!,Stříbrná medaile získána!,new,hcab5c0f9
+results.medalEarned.Gold,Medal box title when the finish earns the stage's first Gold,Gold medal earned!,Zlatá medaile získána!,new,h060ae9ac
+results.runRewards,Heading above the Coins and drops from the run,Run rewards,Odměny za dokončení,new,hd4533a8c
+results.freeEgg,Egg inside the first Gold medal box; {egg} = egg name; the arrow points to where it goes,🎁 {egg} → Incubator,🎁 {egg} → do inkubátoru,new,h1411e0d1
+results.seedDrop[one],"Seed reward; {icon} = crop emoji, {crop} = crop name, {count} = seeds. Form for 1",{icon} {crop} · +{count} seed,{icon} {crop} · +{count} semínko,new,hd1d4681a
+results.seedDrop[few],Form for 2-4 (Czech only),,{icon} {crop} · +{count} semínka,new,hd1d4681a
+results.seedDrop[other],Form for 0 and 5+,{icon} {crop} · +{count} seeds,{icon} {crop} · +{count} semínek,new,hd1d4681a
 results.meter,"Results popup: progress toward the next rare seed after this finish; {icon} = the world's rare crop emoji, {pct} = 0-99",{icon} Next rare seed · {pct}%,{icon} Další vzácné semínko · {pct} %,new,he1d8d130
-results.pouch[one],"Results popup (players with the field, E2b): common seeds from the seed pouch (the day's first medal finish on this stage gives seeds of the crop planted last); {icon} = crop emoji, {crop} = crop name, {count} = seeds. Form for 1",{icon} {crop}: +{count} seed from the seed pouch,{icon} {crop}: +{count} semínko ze sáčku,ok,hf2451e1d
-results.pouch[few],Form for 2-4 (Czech only),,{icon} {crop}: +{count} semínka ze sáčku,ok,hf2451e1d
-results.pouch[other],Form for 0 and 5+,{icon} {crop}: +{count} seeds from the seed pouch,{icon} {crop}: +{count} semínek ze sáčku,ok,hf2451e1d
-results.pouchFull,"Results popup (E2b): the seed stock is at the barn's limit, so some or all of the seed pouch did not fit (after results.pouch, or alone)",Barn full: the rest of the seed pouch did not fit,Stodola je plná: zbytek sáčku se nevešel,ok,h482de2c1
-results.firstSeeds[one],"Results popup: seeds given for the first finish of the Tutorial or a World 1 stage; {icon} = crop emoji, {crop} = crop name, {count} = seeds. Form for 1",{icon} {crop}: +{count} seed for the first finish,{icon} {crop}: +{count} semínko za první dokončení,new,h6b439734
-results.firstSeeds[few],Form for 2-4 (Czech only),,{icon} {crop}: +{count} semínka za první dokončení,new,h6b439734
-results.firstSeeds[other],Form for 0 and 5+,{icon} {crop}: +{count} seeds for the first finish,{icon} {crop}: +{count} semínek za první dokončení,new,h6b439734
+results.pouchFull,Warning below run rewards when the barn had too little room for some or all of the seeds,Barn full · Some seeds didn’t fit,Stodola je plná · Některá semínka se nevešla,new,h2f1bd9d8
 results.next,"Next goal; {medal} = medal tier (medal.name.*), {time} = its time limit",Next: {medal} under {time},Další cíl: {medal} pod {time},ok,hfa6bbb41
-results.allMedals,Shown on the finish that earns the stage's first Gold,All medals earned!,Všechny medaile získány!,ok,h91b54d74
 results.rate.prompt,"Results popup (FB2; the same vote as the stage's rating sign): before the 👍 / 👎 buttons that rate the stage just finished; short, one line with two buttons",Did you like it?,Bavilo tě to?,new,heb60ca59
 results.rate.thanks,Results popup (FB2; the same vote as the stage's rating sign): replaces results.rate.prompt after the player tapped 👍 or 👎,Thanks!,Díky!,new,h9e91bace
 # Stage rating sign (FB2; in every world stage's courtyard),,,,,
@@ -761,9 +755,9 @@ field.card.treeYoung,"Square card of a young fruit tree (TR3), one short line un
 field.ring.fruit,"Ring over a fruit tree on the field (TR3), small: fruit hanging / most it holds; numbers only",{count}/{cap},{count}/{cap},new,ha20633cd
 field.toast.pick,"Toast after picking a fruit tree (TR3), first line; {count} = fruit picked, {crop} = fruit name (crop.name.*), {kg} = the biggest one's weight with one decimal",\+{count} {crop} · biggest {kg} kg,\+{count} {crop} · největší {kg} kg,new,hf72d8b79
 field.toast.saplings,"Toast after buying a fruit tree sapling (TR3); {crop} = tree name (crop.tree.*), {count} = saplings",Saplings: {crop} +{count},Sazenice: {crop} +{count},new,he542bc6f
-results.sapling[one],"Results popup (TR3): a rare fruit tree's sapling earned by the run; {icon} = fruit emoji, {crop} = tree name (crop.tree.*), {count} = saplings, {why} = results.rareWhy.*. Form for 1",{icon} {crop}: +{count} sapling ({why}),{icon} {crop}: +{count} sazenice ({why}),new,h4c1137a0
-results.sapling[few],Form for 2-4 (Czech only),,{icon} {crop}: +{count} sazenice ({why}),new,h4c1137a0
-results.sapling[other],Form for 0 and 5+,{icon} {crop}: +{count} saplings ({why}),{icon} {crop}: +{count} sazenic ({why}),new,h4c1137a0
+results.sapling[one],"Sapling reward; {icon} = fruit emoji, {crop} = tree name (crop.tree.*), {count} = saplings. Form for 1",{icon} {crop} · +{count} sapling,{icon} {crop} · +{count} sazenice,new,ha80b3ca4
+results.sapling[few],Form for 2-4 (Czech only),,{icon} {crop} · +{count} sazenice,new,ha80b3ca4
+results.sapling[other],Form for 0 and 5+,{icon} {crop} · +{count} saplings,{icon} {crop} · +{count} sazenic,new,ha80b3ca4
 # Bush Hunt (FM4),,,,,
 hunt.name,"Name of the Bush Hunt mini-game on its signs (hub portal sign and the island's entrance sign; Studio-authored, tagged Loc with LocKey); neuter in Czech, short",Bush Hunt,Hledání v keřích,new,hcedbe56e
 hunt.difficulty.easy,"Difficulty rating on the Bush Hunt's signs, under hunt.name (one short word; neuter in Czech to agree with the name)",Easy,Snadné,new,he8b5017e
