@@ -1,6 +1,6 @@
 # Pawvest — Bush Hunt (FM4)
 
-*Status: Implemented, Studio-validated on desktop (2026-12-05); phone emulator and a second client not yet checked. Milestone row:
+*Status: Implemented, Studio-validated on desktop and the phone (2026-12-05); a second client not yet checked. Milestone row:
 ROADMAP → FM4. Do not publish it before the FM3 campaigns end (2026-12-10). As built: GDD §3 (Bush Hunt), LAYOUT (HuntConfig,
 HuntService, HuntClient, PetGuide, the BushHunt scene).*
 
@@ -34,7 +34,7 @@ times or restarts the player.
 
 ## 3. Layout (one garden, one switch)
 - **One garden, one switch per run.** One discovery teaches the trick and opens the gate at once; a second garden can bring a
-  genuinely different puzzle later (§10).
+  genuinely different puzzle later (§10, §11).
 - **Size for 1–2 minutes** without making it a walk: about 150 × 110 studs (WalkSpeed 16: ~10 s to cross), the paths winding between
   hedges so the chest is seen early but reached only round the garden. Length comes from places to look, not distance.
 - **Five landmarks**, 30–40 studs apart, each with 3–4 bushes (about 18 bushes): a crooked apple tree, an overturned wheelbarrow, a
@@ -66,6 +66,15 @@ times or restarts the player.
   trot ahead and look back, stop and look back, nose a bush. Only the owner sees the guide (other clients do not know the switch).
 - **Readable with the sound off:** movement and stops, not glows (a glow on a pet behind the camera goes unnoticed); sound and
   sparkles only reinforce.
+- **Seen on a small screen (to build):** as built, a level-1 guide whose owner walks away stops where it is and looks towards the
+  scent, which is behind the camera: the signal the hunt teaches is the one a phone player is least likely to see. The guide should
+  never signal off-screen:
+  - *Walking away:* if the guide is out of view, it runs past its owner into view, stops a few studs ahead, faces back towards
+    the scent and sniffs up (it "plants its feet"), so the player sees it and turns round. In view, it behaves as now.
+  - *Edge marker:* while the guide is out of view and has something to show (the away stop, a level-2 wait, a level-3 rustle), a
+    small 🐾 arrow sits at the screen edge on its side. The 🐾 above the pet does not help there, because it is off-screen too.
+  - Never turn the camera for the player.
+  - Check: on the phone, walking away from the right landmark, the player sees the guide's signal without turning the camera.
 - **Hint levels** (a run starts at 1; never a step back within a run):
   1. *Scent:* head turns and trots ahead / stops towards the right landmark, as the player moves.
   2. *Show the place* — after 40 s or 3 wrong searches: the pet goes to the right landmark and waits there, looking at the player.
@@ -118,7 +127,85 @@ times or restarts the player.
 - The server refuses a search away from the bush and a Press / Open out of order. Leaving mid-run and rejoining starts a new run.
 - `HuntRun` and `Quit` (`hunt`) logged with the right fields (`TelemetryDebug`); no errors or warnings; economy and strings checks pass.
 
-## 10. Later
-- Repeat runs start with fainter hints (head turns only) so the pet is not a walk-through.
-- More gardens with a different twist each (two switches in order, a switch that moves the gate, a hedge maze as the **Medium** game).
-- A rare crop owned by the hunt; the hunt in onboarding as an alternative to the stage step.
+## 10. Next: the Water Garden (`Hunt2`, design to prototype)
+Level 1 teaches *my pet can find something*. Level 2 gives the player a discovery of their own: *I know where to look next*. It is
+still playable by someone who has just learned to move and tap Search.
+
+**The run.** The player enters beside a dry stream. Across it: the chest, a small wooden footbridge folded upright, a waterwheel. The
+pet sniffs its way to the first bush exactly as in Level 1; the player uncovers the brass switch and presses it. Water rushes down
+**one of two channels**, spins the wheel and lowers that channel's footbridge; just beyond the bridge a patch of reeds shakes. A player
+who notices gets there ahead of the pet. A beginner who missed it all can follow the water at walking pace. If they wander, the pet
+crosses the bridge, looks back and in the end noses the right reeds. The second discovery opens the chest garden.
+
+**The moment to prototype** is the one after the first press: does a kid see the water move, turn the camera and say "over there!"?
+If so, Level 2 has earned its second discovery.
+
+**Rules (beyond Level 1's):**
+- The server rolls the channel per run (one run sends the water towards the frog pond, another towards the willow). Each channel has
+  its own crossing and its own reeds; the second hiding spot is rolled among that channel's reeds.
+- **The water stays flowing** after the splash: looking the wrong way never costs the clue. The switch stands where the head of
+  both channels is in view, so the change reads with the sound off.
+- **Hints per discovery:** the hint levels restart at the second discovery, and the guide holds back for the first ~8–10 s after the
+  press, so the player can lead. Then the same escalation as Level 1 (crossing → reeds).
+- **Private to each player,** like the switch and gate now: one player lowers their bridge while another still solves the first
+  clue. The water and the bridge are client-local parts (a scrolling texture and splash particles, not Terrain water, which cannot
+  differ per player). Known artefact, as at the Key Vault gate: others may see a player cross on a bridge that is up in their view.
+- **Reached from Level 1's chest.** The chest pays at once, then offers Home, Again (the easy hunt) and the Water Garden (open
+  after one Level 1 clear). The Water Garden can lie behind Level 1's walled garden, so its back gate continues the walk.
+- Its own stored id `Hunt2` and profile entry; rewards and the daily repeat like Level 1's, a little higher (economy check when built).
+
+**Prototype scope:** one switch, two channels, one crossing per channel, the reeds; no hazards. Watch on a phone with the sound off:
+1. After the first press, does the player spot the route before the pet leads?
+2. Does a player who missed the splash still find it?
+3. On a replay, do they notice that the other bridge came down?
+
+**Telemetry:** `HuntRun` for `Hunt2`, plus for the second discovery whether the player reached the crossing before its second hint
+(answers question 1 for every player).
+
+## 11. Later: growing the hunt
+**Five settings.** Each new hunt changes one or two, so each adds one new idea; the pet's hint escalation stays in every hunt (the
+daily included), so a first pet can finish all of them.
+
+| Setting | Gentle | Middle | Hardest |
+|---|---|---|---|
+| **Map**: how you reach places | fixed | one change the player causes (water, a bridge) | several hand-built options combined; the daily combination |
+| **Help**: the pet | leads | holds back so the player can lead | sniffs on request (a button with a cooldown, shorter with pet level) |
+| **Goal** | one switch | a chain of two | a chain of three or four with a fork |
+| **Hazards** | none | visible, easy to avoid | moving, needing timing |
+| **World** | the garden | water, orchard, snow, night… | |
+
+**Changing map, fixed landmarks.** The landmarks never move, because knowing where the frog pond is makes a returning player feel
+clever. What changes is how they are reached: hand-built alternatives (water channel A / B, hedge arrangement 1–3, which bridge comes
+down) combined per run. No generator: every variant is built and checked once.
+
+**The ladder:**
+1. **Bush Hunt · Easy** (built): learn to read the pet. Always available. Repeat runs could start with fainter hints (head turns only).
+2. **Water Garden** (§10): follow a change you caused.
+3. **Shifting Hedges · Medium:** read the garden from a lookout, then choose a route. Pressing a switch opens a gap in a hedge (the player
+   can watch it move first), showing a familiar landmark from a new side. A few hand-built arrangements, one rolled per run. The first
+   hazard can come here, on a side path that can be avoided.
+4. **The Daily Trail:** an optional shared puzzle combining a water fork and a hedge crossing, the same layout and clues for everyone
+   that UTC day, so friends compare routes. Opening the chest is a clear; no wrong searches earns an extra distinction (never a gate).
+5. **Other worlds** with the same settings, mostly new art.
+
+**Hazards** cost seconds, never progress: each reads from afar (seen and heard, its path visible), nothing undoes a discovery, and
+none appear in levels 1–2.
+- **Bees** patrol a visible loop by the hive and buzz louder up close; a touch makes the player dizzy for ~2 s while the pet shoos
+  them. A pet of a higher level could keep them away (a second reason to level pets).
+- **A goose** chases the player a few studs back off its path. **Sprinklers** on a timer push back (a timing puzzle).
+- **A magpie** snatches a shiny find and drops it in a bush nearby while the player watches.
+- **A sleeping dog** wakes if the player hurries past; they go round (light sneaking, for the night world).
+
+**Worlds:** each brings its own hiding spot, its own way to change the map and a free clue.
+
+| World | Hide in | What the player changes | The free clue |
+|---|---|---|---|
+| Garden | bushes | the gate | the pet |
+| Water | reeds | channels, bridges, the waterwheel | the flowing water |
+| Orchard (autumn) | leaf piles | an apple cart rolling downhill | leaves in the wind |
+| Snow | snowdrifts | an ice bridge that freezes | footprints in the snow (for a runaway critter) |
+| Night | pots, lanterns | lanterns lighting a path | fireflies |
+
+**Other:** a paw rating per run (3 paws = found on the first hint) as a bonus on top of the clear; a rare crop owned by a hunt from
+Level 3 (EXPANSION §8.2); the hunt in onboarding as an alternative to the stage step; co-op hunts (two pets together) once hunts
+have private routes.

@@ -49,8 +49,8 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, desktop-validated; left: the phone
-emulator and a second client; published after the campaigns); then the release gates below, MU first.
+**Start here:** FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, validated on desktop and the phone; left: the
+guide seen on a small screen (BUSH_HUNT §5) and a second client; published after the campaigns; next: the Water Garden prototype, §10); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -110,7 +110,7 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   cannot be split by campaign; compare by join date), both on weekdays: 2026-12-07/08 and 2026-12-09/10, three images each. Publish
   FM1 / FM2 before the first; **publish nothing player-facing from then until the second ends** (both must see the same game). Campaign 1
   ran on a weekend: day-1 return and session length compare to it only loosely.
-- **FM4 Bush Hunt (Implemented, Studio-validated on desktop 2026-12-05; phone emulator and second client open; design: [BUSH_HUNT.md](BUSH_HUNT.md)):** a second, low-stress adventure next to the
+- **FM4 Bush Hunt (Implemented, Studio-validated on desktop and the phone 2026-12-05; open: the guide off-screen on a phone (BUSH_HUNT §5) and a second client; design: [BUSH_HUNT.md](BUSH_HUNT.md)):** a second, low-stress adventure next to the
   obby, completion-gated (EXPANSION §8.3), so the obby can stay the skill path; no more obby easing past FM2 meanwhile. One garden
   (~150 × 110 studs, five landmarks, ~18 bushes, 1–2 min), one paw switch per run rolled by the server; (E) Search / Press / Open
   prompts; the highest-level equipped pet guides (trots ahead, stops, looks back) with hint levels that grow if the player wanders,
@@ -118,8 +118,9 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   pays like Stage 1, then a small daily repeat. Measured by `HuntRun` (wrong searches, hint level) against the Tutorial (finished by
   25 %). Built and Studio-validated before 2026-12-10, **published only after the FM3 campaigns end**. Acceptance: BUSH_HUNT §9.
   **Difficulty labels on the hub (the user, 2026-12-02):** each game's portal says how hard it is: **Obby · Hard** as the obby's
-  route sign (the Tutorial portal keeps its own name, so the gentle Tutorial does not read as hard), **Bush Hunt · Easy**; a **Medium** game is still to find (candidates: a shifting hedge maze from the kit's KitMaze walls, a
-  key-and-gate room like Stage 14's Key Vault, a short pet race or harvest rush). A later FM3-style ad test may add a hunt image.
+  route sign (the Tutorial portal keeps its own name, so the gentle Tutorial does not read as hard), **Bush Hunt · Easy**; the **Medium** game is planned as Hunt 3, Shifting Hedges (BUSH_HUNT §11). **Next:** the Water Garden
+  (`Hunt2`, BUSH_HUNT §10): prototype one switch, two water channels and one crossing per channel, then watch phone players after the first
+  press. A later FM3-style ad test may add a hunt image.
 - **Ad lessons:** an ad image must show what a new player reaches in the first minutes. A2 (Stage 14 at night) got the most clicks but
   the fewest plays per impression (click → play 3.8 % against 10–13 % for the garden images); high contrast wins clicks. Ads Manager
   credits fewer plays (88) than Analytics → Acquisition counts new users from Sponsored Ads (260).
