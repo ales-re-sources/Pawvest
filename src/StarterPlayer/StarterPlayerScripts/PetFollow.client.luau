@@ -25,6 +25,9 @@
 -- no ground within GROUND_REACH: it keeps floating) and runs the routine (no shuffle; naps only after NAP_AFTER seconds of rest).
 -- The owner moving, a stage run or a level-up wakes it: the routine stops and the pet rises back into its floating pose.
 -- The camera fade and the eyes share LocalTransparencyModifier: the routine's SetEyes runs after the fade with the pet's fade.
+-- Bush Hunt guide (FM4, PetGuide): while PetGuide is on, the local player's highest-level pet (HuntConfig.Guide) takes its pose from
+-- PetGuide.Place (walking on the ground, no rest / routine, no RUN_BACK) instead of the formation; the fade, FX and eyes run as for
+-- any pet. When the guide ends it glides from where it stood back to its formation spot (GUIDE_RETURN_TIME), no snap.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,7 +42,9 @@ local PetLook = require(ReplicatedStorage:WaitForChild("PetLook"))
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
 local PetModels = ReplicatedStorage:WaitForChild("PetModels")
 local StageTimerUpdate = ReplicatedStorage:WaitForChild("StageTimerUpdate")
+local HuntConfig = require(ReplicatedStorage:WaitForChild("HuntConfig"))
 local PetRoutine = require(script.Parent:WaitForChild("PetRoutine"))
+local PetGuide = require(script.Parent:WaitForChild("PetGuide"))
 
 local FOLLOW_SPEED = 8 -- anchor smoothing rate (1/s); higher follows tighter
 local SNAP_DISTANCE = 40 -- studs; farther than this (teleport, respawn) the anchor jumps instead of gliding
@@ -58,6 +63,7 @@ local RUN_BLEND_SPEED = 4 -- how fast the run mode fades in / out (1/s)
 local LEVEL_UP_WINDOW = 1 -- seconds a level-up may wait for its model to appear in the world
 local CULL_DISTANCE = 150 -- studs from the camera to another player's character beyond which their pets leave the world
 local CULL_HYSTERESIS = 15 -- ... and they come back this much inside it, so a player at the border does not flicker
+local GUIDE_RETURN_TIME = 0.8 -- seconds the Bush Hunt guide takes to glide back to its formation spot
 
 -- Parking, in the owner's plot space (floor centre; +Z = from the plaza towards the field). The field geometry is PlotView's
 -- (GardenConfig.FieldFront / FieldPitch): the first row starts at z = -2, squares are 5.5 studs, RowWidths rows of GridColumns columns.
@@ -349,6 +355,7 @@ RunService.Heartbeat:Connect(function(dt)
 			state.stillSince = nil
 			state.restSince = nil
 			for _, pet in state.pets do
+				pet.guideLast, pet.guideBack = nil, nil
 				if pet.settled or pet.settle > 0 then
 					wake(pet)
 				end
@@ -414,12 +421,30 @@ RunService.Heartbeat:Connect(function(dt)
 			state.restSince = now
 		end
 		local napOk = state.restSince ~= nil and now - state.restSince >= NAP_AFTER
+		-- the Bush Hunt guide: the local player's best pet, while PetGuide is on
+		local guidePet = nil
+		if player == LocalPlayer and PetGuide.On() then
+			local guideIndex = HuntConfig.Guide(state.pets)
+			guidePet = guideIndex and state.pets[guideIndex]
+		end
 		for _, pet in state.pets do
 			local bob = math.sin(now * pet.bobSpeed + pet.phase) * pet.bobHeight
 			local base = anchor * CFrame.new(pet.offset + Vector3.new(0, bob, RUN_BACK * blend))
 			local routine = pet.routine
 			local shut = false
-			local wantRest = resting and not pet.moment and not pet.levelUpUntil
+			local guided: CFrame? = if pet == guidePet then PetGuide.Place(pet, root, dt, now, groundBelow) else nil
+			if guided then
+				pet.guideLast, pet.guideBack = guided, nil
+				if pet.settled or pet.settle > 0 then
+					wake(pet) -- out of its rest at once: no routine for the guide
+				end
+			elseif pet.guideLast then
+				pet.guideBack = (pet.guideBack or 0) + dt / GUIDE_RETURN_TIME
+				if pet.guideBack >= 1 then
+					pet.guideLast, pet.guideBack = nil, nil
+				end
+			end
+			local wantRest = resting and not pet.moment and not pet.levelUpUntil and not guided and not pet.guideLast
 			-- the ground under the spot: every frame while sinking (the anchor may still glide onto a step or path), then
 			-- every GROUND_RECHECK seconds; none within reach keeps (or lifts) the pet floating
 			if wantRest and not pet.noGround and (pet.settle < 1 or now >= (pet.groundAt or 0)) then
@@ -452,6 +477,11 @@ RunService.Heartbeat:Connect(function(dt)
 					pose, shut = routine:Pose(now, napOk)
 				end
 				base = base:Lerp(rest * pose, smooth(pet.settle))
+			end
+			if guided then
+				base = guided
+			elseif pet.guideLast then
+				base = pet.guideLast:Lerp(base, smooth(pet.guideBack or 0)) -- glides back to the formation
 			end
 			if pet.model.Parent ~= folder then
 				pet.model.Parent = folder

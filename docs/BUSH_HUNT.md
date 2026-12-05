@@ -1,7 +1,8 @@
 # Pawvest — Bush Hunt (FM4)
 
-*Status: planned (design agreed with the user, 2026-12-05); nothing built. Milestone row: ROADMAP → FM4. Do not publish it before the
-FM3 campaigns end (2026-12-10).*
+*Status: Implemented, Studio-validated on desktop (2026-12-05); phone emulator and a second client not yet checked. Milestone row:
+ROADMAP → FM4. Do not publish it before the FM3 campaigns end (2026-12-10). As built: GDD §3 (Bush Hunt), LAYOUT (HuntConfig,
+HuntService, HuntClient, PetGuide, the BushHunt scene).*
 
 ## 1. Why
 The obby is the only road to progression (world stars, rare crops: EXPANSION §8.1). Ad campaign 1 showed new players stopping at the
@@ -39,6 +40,8 @@ times or restarts the player.
 - **Five landmarks**, 30–40 studs apart, each with 3–4 bushes (about 18 bushes): a crooked apple tree, an overturned wheelbarrow, a
   frog pond, a beehive, an old well. Each has its own silhouette and colour (readable on a phone from across the garden); blocky Stud
   style like the rest of the island.
+- **As built:** 128 × 208 studs (garden 116 × 136 inside the hedges, the walled garden on a terrace behind), centre (-885, -915);
+  the chest on a stepped dais under a light beam, seen over the gate from the entrance.
 - **Entrance:** arrival pad, a sign with the name and **Easy**, the view across the garden to the walled garden's gate and the chest
   behind it. **Exit:** a portal back to the hub inside the walled garden; the hub return lands in front of the Bush Hunt portal.
 - Its own small island away from the hub (like the Tutorial), reached by a new hub portal next to the Tutorial portal. Scene parts are
@@ -67,6 +70,8 @@ times or restarts the player.
 - **A better nose with a higher level:** the guide's pet level brings levels 2 and 3 sooner, linearly from 40 s / 70 s at level 1 to
   15 s / 35 s at level 20 (the wrong-search counts stay 3 / 5). The base times are built for a newcomer's level-1 pet, so a level only
   speeds the hunt up, never gates it. No new trait: Scouting stays the obby's (GDD §7.9), keeping the start simple.
+- **Seen from afar:** at level 1 the guide stays within 45 studs of its owner; at levels 2 and 3 it goes to the place however far, and
+  while it waits more than 14 studs from its owner a 🐾 floats above it, drawn through hedges (the pet itself is hidden by them).
 - **No pet:** the same levels and level-1 times without the pet: at level 2 the right landmark's bushes rustle now and then, at level 3 the right bush
   shakes and sparkles. Nobody gets stuck.
 - The client of the owner learns the switch's bush (the guide needs it). An exploiter could read it, which skips a short search for a

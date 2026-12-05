@@ -53,7 +53,8 @@ DataStore cost. Studio sessions are not recorded by the dashboard, so the attrib
 | Stage progression | `LogProgressionStartEvent` / `CompleteEvent` / `FailEvent` (path = world name, `Hub` for the Tutorial; level = 1-based position in the world; levelName = stage key) | start: CF03 loadout; complete: CF01 medal (`none` / `Bronze` / `Silver` / `Gold`) · CF02 deaths bucket · CF03 loadout; fail (run cancelled or quit): CF01 end reason (as `RunEnd`) · CF02 deaths bucket · CF03 loadout | run start / finish / cancel |
 | `Fail` | `LogCustomEvent`, value = count | CF01 stage · CF02 segment · CF03 cause | aggregated per player per (stage, segment, cause), flushed every 60 s and on leave |
 | `RunEnd` | `LogCustomEvent`, value = run seconds | CF01 stage · CF02 segment · CF03 reason (`finish` / `exit` / `home` / `quit` / `reset` / `switch`) | every run end |
-| `Quit` | `LogCustomEvent`, value = seconds since the last checkpoint / run start / run end / join | CF01 stage (or `hub` / `garden` / world name) · CF02 segment · CF03 `run` / `idle` | player leaves |
+| `HuntRun` | `LogCustomEvent`, value = run seconds (tenths) | CF01 hunt id (`Hunt1`) · CF02 end (`found` chest opened / `exit` exit portal / `home` left the island by Home or respawn / `quit`) · CF03 `w<wrong searches, capped 5>h<hint level 1-3>p<guide pet level, 0 = no pet>` (`w0h1p3` = a level-3 pet's scent was enough); hint and pet level as of the right bush's search, else of the end; one per run (`HuntService`, BUSH_HUNT.md §8) |
+| `Quit` | `LogCustomEvent`, value = seconds since the last checkpoint / run start / run end / join | CF01 stage (or `hub` / `garden` / `hunt` / world name) · CF02 segment · CF03 `run` / `idle` | player leaves |
 | `Return` | `LogCustomEvent`, value = days away | CF01 / CF02 = the stored quit | next join of a player whose profile has a `LastQuit` |
 | `Session` | `LogCustomEvent` | CF01 locales `<account LocaleId>/<device SystemLocaleId>` (`en-us/cs-cz`; `?` when the device locale had not arrived) · CF02 platform (`touch` / `gamepad` / `keyboard`, client-reported; `unknown` after 15 s) · CF03 `new` / `returning` | join |
 
@@ -130,7 +131,7 @@ Dashboard notes:
 - **Profile:** `LastQuit = { Stage, Segment, At }` in `PlayerProfile.newProfile()`. `PlayerProfile.OnLeaving(fn)` callbacks run once per player before the leave save
   (also from `BindToClose`, so stopping a server or a playtest counts as a quit); Telemetry writes `LastQuit` there.
   `PlayerProfile.IsNew(player)` (no stored record and no legacy data) gives `Session`'s `new` / `returning`.
-- **Quit area:** the running stage, else `garden` on the garden island, else the score panel's place (`hub` or the world name;
+- **Quit area:** the running stage, else `garden` on the garden island, else the score panel's place (`hub`, `hunt` on the Bush Hunt island (`HuntService` sets the panel key `hunt`) or the world name;
   `PlayerTimerHandler` pushes it with `Telemetry.SetArea`, because it forgets the panel in its own `PlayerRemoving`). A leaving
   player's character is already gone, so the garden check uses a sample taken every second. Idle quits recorded up to 2026-11-28 never
   say `garden`: read their `hub` (or world / stage) as possibly the garden.

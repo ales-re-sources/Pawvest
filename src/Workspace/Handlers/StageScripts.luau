@@ -17,8 +17,10 @@
 --   ReturnGate(script)        an island's ReturnGate: back to the hub, in front of the gate that led there
 --   HubPortal(script)         hub stage portal (TeleportToTutorial): to the stage's landing pad, or the locked-stage popup
 --   LeaveStage(script)        the Tutorial's TeleportToSpawn: back to the hub, cancelling a running timer
+--   Portal(portal, opts)      a portal built by other code (HuntService): opts = { allow?(player), destination(player) → CFrame?,
+--                             onTeleport?(player) }, the same 2 s per-player cooldown
 -- Hazards:
---   Kill(script)              the part kills a player's character on touch (Telemetry.MarkKill names it as the cause)
+--   Kill(script)            the part kills a player's character on touch (Telemetry.MarkKill names it as the cause)
 --   Damage(script, hp, gap)   the part takes `hp` health per touch, at most once per `gap` seconds per character (lava)
 --   ChoiceStep(script)        makes one random child named `Step` solid (ChoiceStage: one safe step per server)
 
@@ -84,6 +86,9 @@ local function portalTouch(portal: BasePart, opts)
 		end
 	end)
 end
+
+-- A portal for code outside this module (HuntService): allow / destination / onTeleport as in portalTouch.
+StageScripts.Portal = portalTouch
 
 -- Stage gate ------------------------------------------------------------------------------------------------------------------
 

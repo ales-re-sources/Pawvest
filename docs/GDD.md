@@ -100,6 +100,16 @@ after the coins line when every coin of its stages is found, and the gold check 
 stages; a world with stages not built yet or marked `soon` shows nothing).
 Open: showing the personal best time on the mastered door (needs a replicated best-time attribute).
 
+**Bush Hunt (FM4; design and rules: BUSH_HUNT.md).** A second, low-stress adventure on its own island, reached through the hub's
+`HuntPortal` (face: "Bush Hunt" / "Easy"); the obby's route sign on the hub says "Obby" / "Hard" (the Tutorial portal keeps its name).
+One paw switch per run hides in one of 18 bushes around five landmarks; (E) Search / Press / Open prompts; pressing the switch swings the
+walled garden's gate open for that player only; the chest pays the first clear like Stage 1 (600 Coins + 4 seeds up to Tomato), then
+40 Coins for the first clear of each UTC day, nothing more that day (`HuntConfig`). The highest-level equipped pet guides by hint level
+(scent: trots ahead / stops and looks back; level 2: waits at the landmark; level 3: noses the bush), earlier with a higher pet level
+(40 / 70 s at level 1 to 15 / 35 s at level 20; 3 / 5 wrong searches at any level); while it waits away from its owner a 🐾 above it shows
+through hedges. Without a pet the right landmark's bushes rustle (level 2), then the right bush with sparkles (level 3). Nothing kills,
+times or restarts; leaving ends the run.
+
 ## 4. Time tiers
 Each stage has `T_base` = time of a clean run by the developer **with exactly the talents the stage requires** (none on the Tutorial and
 stages 1–5). `tBase` lives in `StageConfig`; a stage may point `tiers` at its own table. Default thresholds:

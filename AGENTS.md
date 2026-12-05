@@ -25,7 +25,7 @@ challenge coins, talents), pets, and a garden island of 8 plots (incubators, eve
 | [docs/PLANT_GROWTH.md](docs/PLANT_GROWTH.md) | plant art authoring, Studio commands, recipe contracts, per-crop status; crop designs in `docs/plants/` |
 | [docs/HYBRIDS.md](docs/HYBRIDS.md) | hybrid plants / breeding design (after 1.0); prototype: `docs/HYBRID_PROTOTYPE.md` |
 | [docs/THUMBNAILS.md](docs/THUMBNAILS.md) | store thumbnails: themes, variants, test plan, how they are built |
-| [docs/BUSH_HUNT.md](docs/BUSH_HUNT.md) | the Bush Hunt mini-game (FM4, planned): first-run feel, layout, rules, guiding pet, rewards, telemetry, checks |
+| [docs/BUSH_HUNT.md](docs/BUSH_HUNT.md) | the Bush Hunt mini-game (FM4): first-run feel, layout, rules, guiding pet, rewards, telemetry, checks |
 
 **Before designing a crop:** read `docs/PLANT_GROWTH.md`. The standard art review is five snapshots (0/20/50/75/100%).
 

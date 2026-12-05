@@ -71,6 +71,7 @@ local function newProfile()
 		Language = "", -- chosen language code ("en", "cs"), "" = automatic from the player's locale (LanguageService, L1)
 		StageRatings = {}, -- [stageKey] = { R = 1 (👍) or -1 (👎), F = finished when rated } from the stage's rating sign (FeedbackService, FB2)
 		FeedbackToday = {}, -- { Day = UTC day number, Count = feedback messages sent that day } (FeedbackService, FB)
+		Hunts = {}, -- [huntId] = { Clears, LastDay = UTC day } (FM4 Bush Hunt, HuntService)
 	}
 end
 

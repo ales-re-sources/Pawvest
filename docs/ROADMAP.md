@@ -48,8 +48,8 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and building the FM4 Bush Hunt (BUSH_HUNT.md;
-published after the campaigns); then the release gates below, MU first.
+**Start here:** FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, desktop-validated; left: the phone
+emulator and a second client; published after the campaigns); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -105,7 +105,7 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   cannot be split by campaign; compare by join date), both on weekdays: 2026-12-07/08 and 2026-12-09/10, three images each. Publish
   FM1 / FM2 before the first; **publish nothing player-facing from then until the second ends** (both must see the same game). Campaign 1
   ran on a weekend: day-1 return and session length compare to it only loosely.
-- **FM4 Bush Hunt (planned; design: [BUSH_HUNT.md](BUSH_HUNT.md), agreed 2026-12-05):** a second, low-stress adventure next to the
+- **FM4 Bush Hunt (Implemented, Studio-validated on desktop 2026-12-05; phone emulator and second client open; design: [BUSH_HUNT.md](BUSH_HUNT.md)):** a second, low-stress adventure next to the
   obby, completion-gated (EXPANSION §8.3), so the obby can stay the skill path; no more obby easing past FM2 meanwhile. One garden
   (~150 × 110 studs, five landmarks, ~18 bushes, 1–2 min), one paw switch per run rolled by the server; (E) Search / Press / Open
   prompts; the highest-level equipped pet guides (trots ahead, stops, looks back) with hint levels that grow if the player wanders,

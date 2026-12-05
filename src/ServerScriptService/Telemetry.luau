@@ -2,7 +2,7 @@
 --   * run funnel "StageRun" (one funnel for every stage, CF01 = stage): step 1 start, k + 1 = cp<k>, FINISH_STEP = finish;
 --   * stage progression start / complete / fail (path = world name or "Hub", level = position in the world);
 --   * custom events Fail (aggregated per player and (stage, segment, cause), flushed every minute and on leave), RunEnd,
---     Quit, Return and Session;
+--     Quit, Return and Session, HuntRun (the Bush Hunt, HuntService; area "hunt" for an idle quit);
 --   * skills (T1b): the loadout (talent levels at the run's start, "RS3 DJ1 JH3 QR2") on the progression events, an economy
 --     event + TalentBought per talent purchase (TalentService), TalentGranted per world reward (TalentService, K1),
 --     ArrivalWithoutTalent (PlayerTimerHandler's arrival check).
@@ -350,6 +350,13 @@ function Telemetry.RunEnded(player: Player, reason: string, result: { medal: num
 		send("LogProgressionFailEvent", player, path, level, stage.key, fields(reason, bucket, run.loadout))
 	end
 	send("LogCustomEvent", player, "RunEnd", round(os.clock() - run.startClock, 0.1), fields(stage.key, seg, reason))
+end
+
+-- HuntService (FM4): a Bush Hunt run ended after `seconds` with `endReason` ("found" / "exit" / "home" / "quit"); `wrong` wrong
+-- searches (capped at 5 in the field), the hint level 1-3 reached and the guide pet's level (0 = no pet)
+function Telemetry.HuntRun(player: Player, huntId: string, seconds: number, endReason: string, wrong: number, hintLevel: number, petLevel: number)
+	local how = string.format("w%dh%dp%d", math.min(wrong, 5), hintLevel, petLevel)
+	send("LogCustomEvent", player, "HuntRun", round(seconds, 0.1), fields(huntId, endReason, how))
 end
 
 -- TalentService bought level `level` of talent `talentId` for `cost` Coins, leaving `balance`
