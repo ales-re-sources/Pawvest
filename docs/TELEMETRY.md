@@ -57,6 +57,7 @@ DataStore cost. Studio sessions are not recorded by the dashboard, so the attrib
 | `Quit` | `LogCustomEvent`, value = seconds since the last checkpoint / run start / run end / join | CF01 stage (or `hub` / `garden` / `hunt` / world name) · CF02 segment · CF03 `run` / `idle` | player leaves |
 | `Return` | `LogCustomEvent`, value = days away | CF01 / CF02 = the stored quit | next join of a player whose profile has a `LastQuit` |
 | `Session` | `LogCustomEvent` | CF01 locales `<account LocaleId>/<device SystemLocaleId>` (`en-us/cs-cz`; `?` when the device locale had not arrived) · CF02 platform (`touch` / `gamepad` / `keyboard`, client-reported; `unknown` after 15 s) · CF03 `new` / `returning` | join |
+| `SessionTime` | `LogCustomEvent`, value = minutes (tenths) in the area this session | CF01 area: `garden` (on the island), `stage` (a run, or a stage / world without one), `tutorial`, `hunt`, `hub` (everything else; sampled every second, idle time included) · CF02 `new` / `returning` · CF03 platform (as `Session`) | leave; one per visited area |
 
 Deaths outside a run (hub, garden, exploring a stage without the timer) count with stage `none` / the stage folder and segment `#-`, so they
 do not mix with run data. Deaths bucket: `0`, `1-2`, `3-5`, `6-10`, `11+` (deaths + fall resets in the run). Times and counts never go into
@@ -81,13 +82,14 @@ The progression start / complete / fail events carry the loadout in CF03; `Fail`
 | `HallEntry` | `LogCustomEvent`, value = the place on the week's Harvest Hall board (1-3) | CF01 crop id; sent when a harvest gets onto the board as this server knows it (before the write) |
 | `PlotLike` | `LogCustomEvent`, value = the liked owner's likes after it | — (sent for the liker) |
 | `StageRating` | `LogCustomEvent`, value = 1 (thumb up) or -1 | CF01 stage key · CF02 progress (`Telemetry.StageProgress`): `gold` / `silver` / `bronze` (best medal), `finished` (a best time, no medal), `cp<k>` (furthest checkpoint this session; `cp0` = a run started, none reached), `none` (no finish, no run this session; filter it out to drop players who never tried) · CF03 `new` / `change` (a rating-sign prompt that changed the stored rating; the same value again sends nothing). Running totals per stage: the `StageRatings` DataStore (PROTOCOL) |
-| `RequestDone` | `LogCustomEvent`, value = minutes from the slot's fill to done (capped 1 440), plus a `LogEconomyEvent` source (Coins, transaction type `Gameplay`, SKU `request`, amount = the bonus paid) | CF01 crop id · CF02 slot (`1`-`3`) |
+| `RequestDone` | `LogCustomEvent`, value = minutes from the slot's fill to done (capped 1 440), its Coins are the `request` economy source below | CF01 crop id · CF02 slot (`1`-`3`) |
 | `GardenStart` funnel | `LogFunnelStepEvent(player, "GardenStart", "u" .. UserId, step, stepName)`: the 2nd of the 10 funnels; one funnel session per player, spanning sessions | steps 1-8 the onboarding path (`hatch`, `plant`, `harvest`, `sell`, `buySeeds`, `placePet`, `quests`, `stage`), 9 `request` (first finished request), 10 `return` (first join on a later UTC day); each once, in step order (a step done early is logged when the ones before it are, `OnboardService`); profiles that started as done log nothing |
+| Coin economy | `LogEconomyEvent` (currency `Coins`, balance at the flush), **summed per player and SKU**, flushed every 60 s and on leave (one event per SKU a minute) | sources (`CoinRewards.Grant`'s source; transaction type `Gameplay`, sales `Shop`): `crop` (stall sale), `request`, `finish`, `medal`, `run`, `challenge`, `hunt`, `petSale`; sinks (`PlayerProfile.TrySpend`'s item; type `Shop`): `seeds`, `cart`, `fieldSquare`, `fieldUpgrade`, `fieldTool`, `fieldPetSlot`, `egg`, `incubator`, `food`, `petSlot`, `petRename`, `stageUnlock`. With the 13 talent SKUs 33 of 100. SKUs are stored names: never renamed. Not logged: admin Coins, the one-time field conversion refund |
 | `Feedback` | `LogCustomEvent`, value = 1 | CF01 category (bug / idea / other) · CF02 area (`Telemetry.AreaOf`); a message stored in `PlayerFeedback`; the text never goes to telemetry |
 
 Read: time to each unlock = `CropUnlock` per CF01 against `Session` `new`; where the first hour stalls = the share of players reaching
-order n; which lines players pick = `CropPoint` by CF02. Only talent purchases and requests are economy events; other Coin sources and sinks
-(medals, unlocks, eggs, food, the field) are not logged.
+order n; which lines players pick = `CropPoint` by CF02. Every Coin flow is an economy event (talent purchases unsummed, the rest summed per
+minute).
 
 ## Reading the questions on the dashboard
 | Question | Where |
@@ -100,6 +102,8 @@ order n; which lines players pick = `CropPoint` by CF02. Only talent purchases a
 | Stage difficulty | Progression: completion rate, deaths in run; `RunEnd` by reason |
 | Talent value | Progression by loadout; `TalentBought` by progress bucket / last stage; `ArrivalWithoutTalent` per stage |
 | Next languages | `Session` by CF01 |
+| Garden or obby players (FM3: compare by join date) | `SessionTime` filtered CF02 = `new`, sum by CF01 (÷ `Session` `new` = minutes per player); by CF03 for platforms |
+| Where Coins come from and go | Economy → sources / sinks by item SKU; Coins per hour = a source's sum ÷ (`SessionTime` sum ÷ 60) |
 
 Dashboard notes:
 - Custom events: Analytics → Explore. A chart opens straight from a URL: `analytics/explore?metric=CustomEventsV2&filter_CustomEventName=<event>&filter_AggregationType=Sum&breakdown=<CustomField1|2|3|Platform>&chartType=bar&granularity=Cumulative`,
@@ -153,3 +157,4 @@ Dashboard notes:
 - Gate exit, Home and stopping the playtest give `RunEnd` reasons `exit`, `home`, `quit`; the quit writes `LastQuit`, the next join logs `Return` and clears it.
 - The report remote ignores a second report within 1 s and a path outside every stage folder.
 - A talent purchase logs the economy event + `TalentBought` and changes the next run's loadout; arriving without a needed talent logs `ArrivalWithoutTalent`.
+- Every Coin source / purchase logs its SKU within a minute (a refused purchase nothing; a request once); leaving logs one `SessionTime` per visited area, minutes adding up to the session.

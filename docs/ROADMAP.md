@@ -100,6 +100,10 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   beams and zigzag pillars, checkpoint `27` before the beams, fall reset for everyone in the Tutorial; Stage 1's pillar field 1.5 studs wider,
   tops level, gaps ≤ 4.3 (STAGES §7.6). `tBase` kept (same length; the run is walking-speed bound). Next: live-validate with FM3's players
   (Tutorial deaths per run, finish rate; was 25 %).
+- **T2 Garden telemetry (Studio-validated; live: the dashboard after FM3):** `SessionTime` (minutes per area: garden / stage / tutorial / hunt / hub, new / returning,
+  platform) and an economy event for every Coin source and purchase (summed per SKU and minute); TELEMETRY.md. For FM3's garden-or-obby
+  question; publish with FM1 / FM2. Checked: purchases, a refused one (nothing), a crop sale, the area split through the real Tutorial
+  portal and Home / Garden buttons; session runs and requests go through the same `Grant` path (not played).
 - **FM3 Ad test:** two small campaigns, garden images only vs obby images only; compare the share playing at 5 min, the plant rate and D1;
   decide the category, the thumbnail lead and the next ad images from it. **Scheduled:** $10 each, one after the other (in-game data
   cannot be split by campaign; compare by join date), both on weekdays: 2026-12-07/08 and 2026-12-09/10, three images each. Publish

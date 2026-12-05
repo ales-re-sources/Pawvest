@@ -1446,7 +1446,7 @@ buySeedsEvent.OnServerEvent:Connect(function(player, cropId, amount)
 		return reject(player, "BuySeeds", "barn")
 	end
 	local price = crop.seed * amount -- TR5: a sapling too (no cap; the stall's TreeCount per block limits it)
-	if not PlayerProfile.TrySpend(player, price) then
+	if not PlayerProfile.TrySpend(player, price, "seeds") then
 		return reject(player, "BuySeeds", "coins")
 	end
 	if rotating then
@@ -1541,7 +1541,7 @@ buySquareEvent.OnServerEvent:Connect(function(player, square, expected)
 	if expected ~= opened then
 		return reject(player, "BuySquare", "stale") -- out-of-date prompt, double click or forged request
 	end
-	if not PlayerProfile.TrySpend(player, expansion.price) then
+	if not PlayerProfile.TrySpend(player, expansion.price, "fieldSquare") then
 		return reject(player, "BuySquare", "coins")
 	end
 	field.Open[tostring(square)] = true
@@ -1565,7 +1565,7 @@ buyUpgradeEvent.OnServerEvent:Connect(function(player, id, expected)
 	if expected ~= level then
 		return reject(player, "BuyUpgrade", "stale") -- out-of-date panel, double click or forged request
 	end
-	if not PlayerProfile.TrySpend(player, price) then -- the field was settled at the old rate just now (usableField)
+	if not PlayerProfile.TrySpend(player, price, "fieldUpgrade") then -- the field was settled at the old rate just now (usableField)
 		return reject(player, "BuyUpgrade", "coins")
 	end
 	field.Upgrades[upgrade.id] = level + 1
@@ -1604,7 +1604,7 @@ buyCartEvent.OnServerEvent:Connect(function(player, slot, cropId, amount)
 		return reject(player, "BuyCart", "barn")
 	end
 	local price = offer.price * amount
-	if not PlayerProfile.TrySpend(player, price) then
+	if not PlayerProfile.TrySpend(player, price, "cart") then
 		return reject(player, "BuyCart", "coins")
 	end
 	garden.Seeds[offer.crop.id] = (garden.Seeds[offer.crop.id] or 0) + amount
@@ -1630,7 +1630,7 @@ buyToolEvent.OnServerEvent:Connect(function(player, id, expected)
 	if expected ~= level then
 		return reject(player, "BuyTool", "stale") -- out-of-date panel, double click or forged request
 	end
-	if not PlayerProfile.TrySpend(player, price) then -- the field was settled at the old rate just now (usableField)
+	if not PlayerProfile.TrySpend(player, price, "fieldTool") then -- the field was settled at the old rate just now (usableField)
 		return reject(player, "BuyTool", "coins")
 	end
 	garden.Tools[tool.id] = level + 1
@@ -1796,7 +1796,7 @@ buyPetSlotEvent.OnServerEvent:Connect(function(player, expected)
 	if expected ~= garden.FieldPetSlots + 1 then
 		return reject(player, "BuyPetSlot", "stale") -- out-of-date panel, double click or forged request
 	end
-	if not PlayerProfile.TrySpend(player, price) then
+	if not PlayerProfile.TrySpend(player, price, "fieldPetSlot") then
 		return reject(player, "BuyPetSlot", "coins")
 	end
 	garden.FieldPetSlots = expected

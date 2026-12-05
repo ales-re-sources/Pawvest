@@ -31,6 +31,7 @@ local fresh = {} -- [Player] = true when neither a stored record nor legacy data
 local testKeys = {} -- [Player] = the Studio test key the profile was loaded under (testKey), kept for its saves
 local left = {} -- [Player] = true once the OnLeaving callbacks ran
 local leavingCallbacks = {}
+local spendCallbacks = {} -- fn(player, price, item, balance) after every TrySpend that paid (Telemetry's economy events)
 local activeSaves = 0
 local dirty = {} -- [Player] = true when a save was requested and not yet written
 local lastWrite = {} -- [Player] = os.clock() when the last write started
@@ -302,14 +303,27 @@ function PlayerProfile.AddCoins(player: Player, amount: number)
 end
 
 -- Deducts `price` Coins when the player has them (a purchase): true when paid, false when too few or not loaded.
+-- `item` names what was bought for the economy telemetry (an item SKU, docs/TELEMETRY.md → Garden; never renamed).
 -- The caller rejects with "coins" on false; never deduct by hand after a balance check.
-function PlayerProfile.TrySpend(player: Player, price: number): boolean
+function PlayerProfile.TrySpend(player: Player, price: number, item: string): boolean
 	local profile = profiles[player]
 	if not profile or profile.Coins < price then
 		return false
 	end
 	PlayerProfile.AddCoins(player, -price)
+	if type(item) ~= "string" then
+		warn("PlayerProfile.TrySpend: no item name for a purchase of " .. tostring(price))
+		item = "other"
+	end
+	for _, fn in spendCallbacks do
+		task.spawn(fn, player, price, item, profile.Coins)
+	end
 	return true
+end
+
+-- Registers fn(player, price, item, balance after), run after every purchase paid through TrySpend (Telemetry)
+function PlayerProfile.OnSpend(fn)
+	table.insert(spendCallbacks, fn)
 end
 
 -- Calls fn(player, profile) whenever a player's profile is ready to mirror: once it loaded on join (also for players

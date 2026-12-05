@@ -5,7 +5,10 @@
 --     Quit, Return and Session, HuntRun (the Bush Hunt, HuntService; area "hunt" for an idle quit);
 --   * skills (T1b): the loadout (talent levels at the run's start, "RS3 DJ1 JH3 QR2") on the progression events, an economy
 --     event + TalentBought per talent purchase (TalentService), TalentGranted per world reward (TalentService, K1),
---     ArrivalWithoutTalent (PlayerTimerHandler's arrival check).
+--     ArrivalWithoutTalent (PlayerTimerHandler's arrival check);
+--   * SessionTime: minutes per area (garden / stage / tutorial / hunt / hub), sampled every AREA_INTERVAL, sent on leave;
+--   * Coin economy events per item (CoinFlow: CoinRewards.Grant's source, PlayerProfile.TrySpend's item, pet sales), summed
+--     per player and item and flushed with the fails (talent purchases keep their own unsummed event).
 -- Hooks: PlayerTimerHandler calls RunStarted / RunEnded, CheckpointTouchHandler calls Checkpoint, the kill scripts call
 -- MarkKill; deaths (Humanoid.Died), joins, leaves (PlayerProfile.OnLeaving) and the client reports are watched here.
 -- Debug: with the ServerScriptService attribute TelemetryDebug = true every event is printed as "[Telemetry] …".
@@ -25,7 +28,7 @@ local Remotes = require(ServerScriptService.Remotes)
 local FUNNEL = "StageRun"
 local MAX_CP = 20 -- funnel steps cp1..cp20 (step k + 1); a later checkpoint counts as cp20
 local FINISH_STEP = MAX_CP + 2
-local FLUSH_INTERVAL = 60 -- seconds between Fail flushes
+local FLUSH_INTERVAL = 60 -- seconds between Fail / economy flushes
 local CLASSIFY_DELAY = 1 -- seconds after a death before its cause is decided, so a client report can still arrive
 local CLIENT_KILL_WINDOW = 3 -- seconds between a client kill report and the death it explains
 local REPORT_COOLDOWN = 1 -- seconds; a second kill / fall report within it is dropped
@@ -33,11 +36,13 @@ local REPORT_COOLDOWN = 1 -- seconds; a second kill / fall report within it is d
 -- cancelled the run, which starts a ghost run that GateExit ends a moment later; such a run ending by "exit" sends nothing
 local GHOST_TIME = 2
 local SESSION_WAIT = 15 -- seconds to wait for the client's platform before Session logs "unknown"
-local AREA_INTERVAL = 1 -- seconds between samples of who stands on the garden island (idleArea)
+local AREA_INTERVAL = 1 -- seconds between samples of who stands on the garden island (idleArea) and of SessionTime
 local RATE_BASE, RATE_PER_PLAYER = 100, 15 -- events per minute and server (the API allows 120 + 20 × CCU per experience)
 local PLATFORMS = { touch = true, gamepad = true, keyboard = true }
 local DEATH_BUCKETS = { { 0, "0" }, { 2, "1-2" }, { 5, "3-5" }, { 10, "6-10" } } -- above the last: "11+"
 local STAR_BUCKETS = { { 0, "0" }, { 5, "1-5" }, { 15, "6-15" }, { 30, "16-30" } } -- above the last: "31+"
+local TIME_AREAS = { "garden", "stage", "tutorial", "hunt", "hub" } -- SessionTime's CF01, in send order
+local SHOP_SOURCES = { crop = true, petSale = true } -- Coin sources that are sales (transaction type Shop, not Gameplay)
 
 local CF = {
 	Enum.AnalyticsCustomFieldKeys.CustomField01.Name,
@@ -52,7 +57,9 @@ local Telemetry = {}
 --     queue (events held back while the run is younger than GHOST_TIME) } or nil, lastStage (key of the last run's stage),
 --   lastActivity (os.clock of the last checkpoint / run start / run end / join), lastReport, clientKill = { part, at },
 --   platform, area (score panel key, SetArea), onGarden (last sample), fails = { [key] = { stage, segment, cause, count } },
---   reached = { [stage key] = furthest checkpoint position this session (0 = a run started, none reached) } (FB2 progress)
+--   reached = { [stage key] = furthest checkpoint position this session (0 = a run started, none reached) } (FB2 progress),
+--   time = { [TIME_AREAS entry] = seconds this session }, coins = { [flow .. ":" .. item] = { source, item, amount } },
+--   isNew (Session's new / returning, set once the profile loaded)
 -- }
 local states = {}
 local marks = {} -- [character] = { part = the server kill part that killed it (first mark wins), at = os.clock() }
@@ -133,7 +140,7 @@ end
 local function state(player: Player)
 	local s = states[player]
 	if not s then
-		s = { lastActivity = os.clock(), lastReport = 0, fails = {}, reached = {} }
+		s = { lastActivity = os.clock(), lastReport = 0, fails = {}, reached = {}, time = {}, coins = {} }
 		states[player] = s
 	end
 	return s
@@ -256,15 +263,56 @@ end
 
 local function flush(player: Player)
 	local s = states[player]
-	if not s or next(s.fails) == nil then
+	if not s then
 		return
 	end
-	local fails = s.fails
-	s.fails = {}
-	for _, entry in fails do
-		send("LogCustomEvent", player, "Fail", entry.count, fields(entry.stage, entry.segment, entry.cause))
+	if next(s.coins) ~= nil then
+		local profile = PlayerProfile.Get(player)
+		local coins = s.coins
+		s.coins = {}
+		for _, entry in coins do
+			send(
+				"LogEconomyEvent",
+				player,
+				if entry.source then Enum.AnalyticsEconomyFlowType.Source else Enum.AnalyticsEconomyFlowType.Sink,
+				"Coins",
+				entry.amount,
+				if profile then profile.Coins else 0,
+				if not entry.source or SHOP_SOURCES[entry.item]
+					then Enum.AnalyticsEconomyTransactionType.Shop.Name
+					else Enum.AnalyticsEconomyTransactionType.Gameplay.Name,
+				entry.item
+			)
+		end
+	end
+	if next(s.fails) ~= nil then
+		local fails = s.fails
+		s.fails = {}
+		for _, entry in fails do
+			send("LogCustomEvent", player, "Fail", entry.count, fields(entry.stage, entry.segment, entry.cause))
+		end
 	end
 end
+
+-- Coins moved for `item`: source = true for Coins paid to the player (CoinRewards.Grant's source, "petSale"), false for a
+-- purchase (PlayerProfile.TrySpend's item). Summed per player and item until the next flush (one event per item a minute).
+function Telemetry.CoinFlow(player: Player, source: boolean, item: string, amount: number)
+	if amount <= 0 or not player.Parent then
+		return
+	end
+	local s = state(player)
+	local key = (if source then "+" else "-") .. item
+	local entry = s.coins[key]
+	if entry then
+		entry.amount += amount
+	else
+		s.coins[key] = { source = source, item = item, amount = amount }
+	end
+end
+
+PlayerProfile.OnSpend(function(player: Player, price: number, item: string)
+	Telemetry.CoinFlow(player, false, item, price)
+end)
 
 -- PlayerTimerHandler: the score panel now shows `key` (a stage key, a world name or StageConfig.HubName); kept here because
 -- the handler forgets it in its own PlayerRemoving, possibly before the leave callback below runs
@@ -403,17 +451,8 @@ function Telemetry.GardenStep(player: Player, step: number, name: string)
 	send("LogFunnelStepEvent", player, "GardenStart", "u" .. player.UserId, step, name)
 end
 
-function Telemetry.RequestDone(player: Player, cropId: string, slot: number, minutes: number, coins: number, balance: number)
-	send(
-		"LogEconomyEvent",
-		player,
-		Enum.AnalyticsEconomyFlowType.Source,
-		"Coins",
-		coins,
-		balance,
-		Enum.AnalyticsEconomyTransactionType.Gameplay.Name,
-		"request"
-	)
+-- (its Coins are an economy event through CoinRewards.Grant → CoinFlow, item "request")
+function Telemetry.RequestDone(player: Player, cropId: string, slot: number, minutes: number)
 	send("LogCustomEvent", player, "RequestDone", math.clamp(math.floor(minutes), 0, 1440), fields(cropId, tostring(slot)))
 end
 
@@ -611,6 +650,15 @@ function Telemetry.AreaOf(player: Player): string
 	return if run then run.stage.key else idleArea(player)
 end
 
+-- SessionTime's area (a TIME_AREAS entry) of the player now: a stage key or world name counts as "stage", with or without a run
+local function timeArea(player: Player): string
+	local area = Telemetry.AreaOf(player)
+	if area == "garden" or area == "hunt" or area == "hub" then
+		return area
+	end
+	return if area == "Tutorial" then "tutorial" else "stage"
+end
+
 local function onJoin(player: Player)
 	local s = state(player)
 	player.CharacterAdded:Connect(function(character)
@@ -631,6 +679,7 @@ local function onJoin(player: Player)
 		profile.LastQuit = {}
 	end
 	local isNew = PlayerProfile.IsNew(player)
+	s.isNew = isNew
 	local deadline = os.clock() + SESSION_WAIT
 	while s.platform == nil and player.Parent and os.clock() < deadline do
 		task.wait(0.5)
@@ -656,6 +705,17 @@ PlayerProfile.OnLeaving(function(player: Player, profile)
 		area, seg, kind = idleArea(player), "#-", "idle"
 	end
 	send("LogCustomEvent", player, "Quit", idle, fields(area, seg, kind))
+	local isNew = s.isNew
+	if isNew == nil then
+		isNew = PlayerProfile.IsNew(player)
+	end
+	for _, name in TIME_AREAS do
+		local seconds = s.time[name]
+		if seconds and seconds > 0 then
+			local platform = s.platform or "unknown"
+			send("LogCustomEvent", player, "SessionTime", round(seconds / 60, 0.1), fields(name, if isNew then "new" else "returning", platform))
+		end
+	end
 	flush(player)
 	if profile then
 		profile.LastQuit = { Stage = area, Segment = seg, At = os.time() }
@@ -680,6 +740,10 @@ task.spawn(function()
 			local garden = onIsland(player)
 			if garden ~= nil then
 				s.onGarden = garden
+			end
+			if player.Parent then
+				local area = timeArea(player)
+				s.time[area] = (s.time[area] or 0) + AREA_INTERVAL
 			end
 		end
 	end

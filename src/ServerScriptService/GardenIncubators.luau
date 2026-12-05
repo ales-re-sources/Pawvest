@@ -173,7 +173,7 @@ startEggEvent.OnServerEvent:Connect(function(player, index, eggId)
 	if PetService.PetCount(profile) + GardenConfig.IncubatingCount(garden) >= PetConfig.MaxPets then
 		return reject(player, "StartEgg", "full") -- every egg needs a free inventory place when it hatches
 	end
-	if not PlayerProfile.TrySpend(player, egg.price) then
+	if not PlayerProfile.TrySpend(player, egg.price, "egg") then
 		return reject(player, "StartEgg", "coins")
 	end
 	local now = os.time()
@@ -252,7 +252,7 @@ buyIncubatorEvent.OnServerEvent:Connect(function(player, expected)
 		return reject(player, "BuyIncubator", "stale") -- out-of-date panel, double click or forged request
 	end
 	local price = GardenConfig.IncubatorPrices[expected]
-	if not PlayerProfile.TrySpend(player, price) then
+	if not PlayerProfile.TrySpend(player, price, "incubator") then
 		return reject(player, "BuyIncubator", "coins")
 	end
 	garden.IncubatorCount = expected

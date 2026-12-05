@@ -198,7 +198,7 @@ local function finish(player: Player, garden, slot, index: number)
 			end
 		end
 	end
-	Telemetry.RequestDone(player, crop.id, index, (os.time() - slot.At) / 60, coins, if profile then profile.Coins else 0)
+	Telemetry.RequestDone(player, crop.id, index, (os.time() - slot.At) / 60)
 	GardenService.Succeed(player, "Request", { crop = crop.id, need = slot.Need, coins = coins, drop = drop }) -- GardenRemotes.Result
 	OnboardService.Done(player, "request") -- E5c funnel step 9
 	task.spawn(PlayerProfile.Save, player)

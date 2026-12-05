@@ -41,7 +41,7 @@ feedEvent.OnServerEvent:Connect(function(player, uid, foodId)
 	if not price then
 		return reject(player, "Feed", "maxed")
 	end
-	if not PlayerProfile.TrySpend(player, price) then
+	if not PlayerProfile.TrySpend(player, price, "food") then
 		return reject(player, "Feed", "coins")
 	end
 	local trained, wasted = PetConfig.GainCareXp(pet, food.xp, "food")

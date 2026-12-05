@@ -112,7 +112,7 @@ buyEvent.OnServerEvent:Connect(function(player, stageKey)
 	if isOpen(profile, stage) then
 		return reject(player, stageKey, "owned") -- bought before or the bar is met: never charged twice
 	end
-	if not PlayerProfile.TrySpend(player, stage.unlockPrice) then
+	if not PlayerProfile.TrySpend(player, stage.unlockPrice, "stageUnlock") then
 		return reject(player, stageKey, "coins")
 	end
 	profile.UnlockedStages[stageKey] = true

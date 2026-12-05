@@ -30,6 +30,7 @@ local GardenConfig = require(ReplicatedStorage.GardenConfig)
 local PlayerProfile = require(ServerScriptService.PlayerProfile)
 local Remotes = require(ServerScriptService.Remotes)
 local RateLimit = require(ServerScriptService.RateLimit)
+local Telemetry = require(ServerScriptService.Telemetry)
 
 local LAUNCH_EGG = "Basic" -- free egg every player gets once when pets launch (GDD §7.2)
 
@@ -365,7 +366,7 @@ buySlotEvent.OnServerEvent:Connect(function(player, expectedSlot)
 		return reject(player, "BuySlot", "stale") -- out-of-date panel, double click or forged request
 	end
 	local price = PetConfig.SlotPrices[expectedSlot]
-	if not PlayerProfile.TrySpend(player, price) then
+	if not PlayerProfile.TrySpend(player, price, "petSlot") then
 		return reject(player, "BuySlot", "coins")
 	end
 	profile.PetSlots = expectedSlot
@@ -392,6 +393,7 @@ sellEvent.OnServerEvent:Connect(function(player, uid)
 	local value = PetConfig.SellValue(pet.Kind)
 	profile.Pets[uid] = nil
 	PlayerProfile.AddCoins(player, value) -- a sale is not a gameplay reward: no pet multiplier
+	Telemetry.CoinFlow(player, true, "petSale", value)
 	succeed(player, "SellPet", { uid = uid, coins = value })
 	task.spawn(PlayerProfile.Save, player)
 end)
@@ -438,7 +440,7 @@ renameEvent.OnServerEvent:Connect(function(player, uid, text)
 	if PlayerProfile.Get(player) ~= profile or profile.Pets[uid] ~= pet then
 		return
 	end
-	if not PlayerProfile.TrySpend(player, price) then
+	if not PlayerProfile.TrySpend(player, price, "petRename") then
 		return reject(player, "Rename", "coins")
 	end
 	pet.Name = name
