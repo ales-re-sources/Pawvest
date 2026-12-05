@@ -11,6 +11,7 @@
 --                            backing up as the owner walks, facing back towards the landmark with a hop every FRONT_HOP_EVERY s,
 --                            so the "turn round" is seen on any screen;
 --     standing still      → stands beside the owner, nose up / down (sniffing), body towards the landmark.
+--   held (Info.hold, the start of a later step): stands beside the owner as when standing still, whatever they do.
 --   level 2: waits at the landmark facing the owner, two quick hops every HOP_EVERY_FAR s while the owner is far.
 --   level 3: stands at the right bush nosing it (nose down, small nudges); AtBush() is true while it is there.
 --   found: sits by the bush facing the owner, little hops; open: dashes through the gate to the chest; done: waits by the chest.
@@ -37,6 +38,7 @@ export type Info = {
 	phase: string, -- "search" | "found" | "open" | "done"
 	gate: Vector3, -- the gate's middle, ground level
 	chest: Vector3, -- the chest's Base
+	hold: boolean?, -- the start of a later step (Water Garden): it stays beside its owner, so the player can lead
 }
 
 -- movement
@@ -423,6 +425,9 @@ function PetGuide.Place(pet, root: BasePart, dt: number, now: number, groundBelo
 			end -- sideways: the mode stays (from standing still: beside them)
 		else
 			mode = "still"
+		end
+		if data.hold then
+			mode = "still" -- held back: beside its owner, nose towards the scent, no trotting ahead
 		end
 		if mode == "still" and S.mode ~= "still" then
 			-- it stands on the side it is already on

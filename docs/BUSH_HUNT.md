@@ -129,7 +129,9 @@ times or restarts the player.
 - The server refuses a search away from the bush and a Press / Open out of order. Leaving mid-run and rejoining starts a new run.
 - `HuntRun` and `Quit` (`hunt`) logged with the right fields (`TelemetryDebug`); no errors or warnings; economy and strings checks pass.
 
-## 10. Next: the Water Garden (`Hunt2`, design to prototype)
+## 10. Next: the Water Garden (`Hunt2`, prototype built)
+*Prototype: Implemented, Studio-validated on desktop (2026-12-05); the phone emulator, the three questions with players, a second client
+and the refusal without a Level 1 clear (reviewed in code; the live test profile has clears) not yet checked.*
 Level 1 teaches *my pet can find something*. Level 2 gives the player a discovery of their own: *I know where to look next*. It is
 still playable by someone who has just learned to move and tap Search.
 
@@ -163,6 +165,29 @@ If so, Level 2 has earned its second discovery.
 
 **Telemetry:** `HuntRun` for `Hunt2`, plus for the second discovery whether the player reached the crossing before its second hint
 (answers question 1 for every player).
+
+**Build (prototype scope):**
+- *Scene:* its own island `Workspace.WaterGarden` north of the Bush Hunt island, started as a copy of it (perimeter, entrance, sign,
+  leave portal, walled garden, gate, chest, exit portal) with a new middle: a meadow with three landmarks (copies of Level 1's, 3
+  bushes each) along a dry main stream; the stream runs to a fork with a waterwheel; from the fork a dry moat runs west and east across
+  the island, one channel each way, each with a folded footbridge and, beyond it, a reed bed (4 reed clumps) in front of the walled
+  garden. The water, the bridges and the wheel are authored wet / lowered (so Studio shows them); every client shows them dry / raised
+  until its own run sends the water.
+- *Entry:* a **Water Garden** portal inside Level 1's walled garden (next to the exit portal); the server refuses it without a Level 1
+  clear. No hub portal in the prototype.
+- *Code:* a hunt is a chain of steps (Level 1 = one step): the server rolls one hiding spot per step at the start (Level 2's second step:
+  a channel first, then one of its reeds); pressing a switch that is not the last starts the next step. Hints restart per step; the
+  second step holds the guide back `hold` seconds.
+- *Checks (Studio, desktop and the phone emulator):* Level 1 plays as before (one step, the gate opens, the chest pays). Level 1's chest
+  garden portal opens the Water Garden after a clear and refuses without one. First switch: the water runs from the sluice down the main
+  stream, spins the wheel and fills one channel; that channel's bridge lowers; the other stays dry and up; the water keeps flowing. The
+  guide holds back ~9 s, then leads over the bridge; level 2 waits beyond the bridge, level 3 noses the right reeds. The second switch
+  opens the gate for this player only; the chest pays Hunt2's first clear once, then the daily repeat. Both channels seen over a few runs.
+  `HuntRun` for Hunt2 with the second step's fields. No errors or warnings; `loc.py` checks pass.
+- *As built:* the north bank is hedges with an invisible wall above them (`Barrier.BankWall`), so the only way to the reeds is a lowered
+  bridge (a raised one stands in its hedge gap). The moat is shallow (bed 1.6 below the ground): the guide finds its ground with a ray from
+  1.5 studs above its own, so it cannot climb out of anything deeper. The Water portal refuses silently (no toast): only a player who
+  opens Level 1's gate for the first time and skips the chest meets it.
 
 ## 11. Later: growing the hunt
 **Five settings.** Each new hunt changes one or two, so each adds one new idea; the pet's hint escalation stays in every hunt (the

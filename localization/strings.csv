@@ -760,11 +760,13 @@ results.sapling[few],Form for 2-4 (Czech only),,{icon} {crop} · +{count} sazeni
 results.sapling[other],Form for 0 and 5+,{icon} {crop} · +{count} saplings,{icon} {crop} · +{count} sazenic,new,ha80b3ca4
 # Bush Hunt (FM4),,,,,
 hunt.name,"Name of the Bush Hunt mini-game on its signs (hub portal sign and the island's entrance sign; Studio-authored, tagged Loc with LocKey); neuter in Czech, short",Bush Hunt,Hledání v keřích,new,hcedbe56e
+hunt.water.name,Name of the Water Garden (the Bush Hunt's second level) on its entrance sign and on the arch over its portal in the Bush Hunt's walled garden; hunt.difficulty.easy is shown under it,Water Garden,Vodní zahrada,new,ha36fd51d
 hunt.difficulty.easy,"Difficulty rating on the Bush Hunt's signs, under hunt.name (one short word; neuter in Czech to agree with the name)",Easy,Snadné,new,he8b5017e
 hunt.difficulty.hard,"Difficulty rating on the hub's obby route sign, under hunt.obby (one short word; plural in Czech to agree with the name)",Hard,Těžké,new,hb9677865
 hunt.obby,"Name on the hub's route sign that points to the stages (the obby), shown with hunt.difficulty.hard; plural in Czech like the skills tab",Obby,Úrovně,new,h81e13172
 hunt.prompt.search.action,Action text of the (E) prompt on every bush in the Bush Hunt (looks under the bush for the paw switch); a short verb,Search,Prohledat,new,hc071d891
 hunt.prompt.search.object,Object text of that prompt (what is searched),Bush,Keř,new,h94a333c0
+hunt.prompt.search.reeds,"Object text of the (E) Search prompt on a reed clump in the Water Garden (the second hiding spot, beyond a footbridge); plural-like collective noun",Reeds,Rákosí,new,hbd199952
 hunt.prompt.press.action,Action text of the (E) prompt on the brass paw switch that shows under the right bush (it opens the gate); a short verb,Press,Stisknout,new,hfc944d0f
 hunt.prompt.press.object,Object text of that prompt (the switch),Paw switch,Tlapkový spínač,new,h58d72483
 hunt.prompt.open.action,Action text of the (E) prompt on the treasure chest behind the gate; a short verb,Open,Otevřít,new,h0c7efe43

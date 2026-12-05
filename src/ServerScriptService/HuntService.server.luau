@@ -1,16 +1,19 @@
--- HuntService (FM4, docs/BUSH_HUNT.md): the Bush Hunt's server side. Server-only.
+-- HuntService (FM4, docs/BUSH_HUNT.md): the hunts' server side (Hunt1 the Bush Hunt, Hunt2 the Water Garden). Server-only.
 -- Remotes (ReplicatedStorage.Hunt; the protocol table is docs/PROTOCOL.md):
---   Search(bushId)   client → server: the player searches bush "<Landmark>/<Bush>" (prompt (E) at the bush)
---   Press()          client → server: the player presses the switch revealed in the run's bush
+--   Search(spotId)   client → server: the player searches spot "<Group>/<Spot>" of the run's step (prompt (E) at the bush / reeds)
+--   Press()          client → server: the player presses the switch revealed in the step's spot
 --   Open()           client → server: the player opens the chest
---   Run(state | nil) server → client: the player's run on every change (start, wrong count, phase); nil = no run any more
---                    state = { hunt, bush, started = workspace:GetServerTimeNow(), wrong, phase = "search" | "found" | "open" | "done" }
+--   Run(state | nil) server → client: the player's run on every change (start, wrong count, phase, step); nil = no run any more
+--                    state = { hunt, step, steps, trail = { spot of step 1 .. this step }, bush = this step's spot,
+--                    started / stepStarted = workspace:GetServerTimeNow() of the run's / step's start, wrong (this step's),
+--                    phase = "search" | "found" | "open" | "done" } ("open" / "done" only after the last step's press)
 --   Result           server → client (key, ok, detail / reason), Remotes.Results:
---                    "search" { bush, right } | "press" nil | "open" { kind = "first" | "daily" | "none", coins, seeds? = { crop, count } };
+--                    "search" { bush, right } | "press" { step } | "open" { kind = "first" | "daily" | "none", coins, seeds? = { crop, count } };
 --                    reasons: "far" (too far from the bush / switch / chest), "state" (no run, wrong phase, profile not loaded),
 --                    "unknown" (not a bush of the hunt)
--- A run starts at the hub portal (HuntPortal.Portal, via StageScripts.Portal): the character lands on BushHunt.Arrival and the
--- server rolls the switch's bush (never the previous run's). It ends with a reason for telemetry (Telemetry.HuntRun):
+-- A run starts at the hunt's portal (Hunt1: the hub's HuntPortal.Portal; Hunt2: WaterPortal in Hunt1's walled garden, only after a
+-- Hunt1 clear; via StageScripts.Portal): the character lands on the hunt's Arrival and the server rolls one spot per step (never the
+-- previous run's spot of that step; a `byGroup` step rolls its group first). It ends with a reason for telemetry (Telemetry.HuntRun):
 --   "found" the chest was opened (the run stays as phase "done" while the player is on the island, so the gate stays open)
 --   "exit"  the ExitPortal (behind the chest) or the LeavePortal (behind the arrival) took the player back to the hub    "home" the character is outside HuntConfig.InArea (Home button,
 --   respawn, a fall) for a 1 s sample    "quit" the player left the game
@@ -55,23 +58,26 @@ local allowSearch = RateLimit.new(SEARCH_COOLDOWN)
 local allowPress = RateLimit.new(ACT_COOLDOWN)
 local allowOpen = RateLimit.new(ACT_COOLDOWN)
 
+type StepLog = { wrong: number, hint: number?, guide: number?, crossed: boolean? }
+
 type Run = {
 	hunt: any,
-	bush: string, -- the switch's bush id
+	spots: { string }, -- the switch's spot id per step
+	step: number, -- the step being played (1..#spots)
 	started: number, -- workspace:GetServerTimeNow() at the start (sent to the client)
 	startClock: number, -- os.clock() at the start
-	wrong: number, -- wrong bushes searched (each counted once)
-	wrongSet: { [string]: boolean },
+	stepStarted: number, -- the same for the current step
+	stepClock: number,
+	wrongSet: { [string]: boolean }, -- the current step's wrong spots (each counted once)
+	log: { StepLog }, -- per step: wrong searches; hint / guide level when its right spot was searched; crossed (step 2+)
 	phase: string, -- "search" | "found" | "open" | "done"
-	hint: number?, -- hint level and guide level at the moment the right bush was searched
-	guide: number?,
 	endClock: number?, -- when the chest was opened
 	reported: boolean, -- HuntRun was sent
 	missingSince: number?,
 }
 
 local runs: { [Player]: Run } = {}
-local previousBush: { [Player]: string } = {} -- the last run's bush: never rolled twice in a row
+local previousSpots: { [Player]: { [string]: string } } = {} -- "<hunt>:<step>" → the last run's spot: never twice in a row
 
 -- The guide pet's level (the highest equipped), 0 without a pet.
 local function guideLevel(player: Player): number
@@ -86,9 +92,13 @@ local function sendRun(player: Player, run: Run?)
 	if run then
 		remotes.Run:FireClient(player, {
 			hunt = run.hunt.id,
-			bush = run.bush,
+			step = run.step,
+			steps = #run.spots,
+			trail = table.move(run.spots, 1, run.step, 1, {}),
+			bush = run.spots[run.step],
 			started = run.started,
-			wrong = run.wrong,
+			stepStarted = run.stepStarted,
+			wrong = run.log[run.step].wrong,
 			phase = run.phase,
 		})
 	else
@@ -96,16 +106,30 @@ local function sendRun(player: Player, run: Run?)
 	end
 end
 
--- Logs the run's HuntRun once. The hint level / guide level are those of the moment the right bush was searched, else of now.
+-- The current step's hint level now.
+local function stepHint(run: Run, guide: number): number
+	return HuntConfig.StepHintLevel(run.hunt, run.step, os.clock() - run.stepClock, run.log[run.step].wrong, guide)
+end
+
+-- Logs the run's HuntRun once. Each step's hint level / guide level are those of the moment its right spot was searched, else of
+-- now (the step being played); steps not reached are left out. Step 2+ add whether the player crossed before the step's hint 2.
 local function report(player: Player, run: Run, reason: string)
 	if run.reported then
 		return
 	end
 	run.reported = true
 	local seconds = (run.endClock or os.clock()) - run.startClock
-	local guide = run.guide or guideLevel(player)
-	local hint = run.hint or HuntConfig.HintLevel(seconds, run.wrong, guide)
-	Telemetry.HuntRun(player, run.hunt.id, seconds, reason, run.wrong, hint, guide)
+	local now = guideLevel(player)
+	local first = run.log[1]
+	local guide = first.guide or now
+	local hint = first.hint or (if run.step == 1 then stepHint(run, guide) else 1)
+	local extra = ""
+	for index = 2, run.step do
+		local entry = run.log[index]
+		local stepHintLevel = entry.hint or (if index == run.step then stepHint(run, entry.guide or now) else 1)
+		extra ..= string.format("/w%dh%dx%d", math.min(entry.wrong, 5), stepHintLevel, if entry.crossed then 1 else 0)
+	end
+	Telemetry.HuntRun(player, run.hunt.id, seconds, reason, first.wrong, hint, guide, extra)
 end
 
 -- The run is over for good (left the island): logs it unless the chest did, forgets it and tells the client.
@@ -119,31 +143,60 @@ local function finish(player: Player, reason: string)
 	sendRun(player, nil)
 end
 
-local function startRun(player: Player, hunt)
-	finish(player, "exit") -- a run still going on is replaced
-	local ids = HuntConfig.BushIds(hunt)
-	if #ids == 0 then
-		warn("HuntService: no bushes in Workspace." .. hunt.folder)
-		return
+-- One spot of step `step` (a `byGroup` step: a group first, each equally often), never the player's previous one there.
+local function rollSpot(player: Player, hunt, step: number): string?
+	local previous = previousSpots[player] or {}
+	previousSpots[player] = previous
+	local key = hunt.id .. ":" .. step
+	local only: string? = nil
+	if hunt.steps[step].byGroup then
+		local groups = HuntConfig.Groups(hunt, step)
+		if #groups == 0 then
+			return nil
+		end
+		only = groups[math.random(1, #groups)]
 	end
+	local ids = HuntConfig.SpotIds(hunt, step, only)
 	local choices = {}
 	for _, id in ids do
-		if id ~= previousBush[player] then
+		if id ~= previous[key] then
 			table.insert(choices, id)
 		end
 	end
 	if #choices == 0 then
 		choices = ids
 	end
-	local bush = choices[math.random(1, #choices)]
-	previousBush[player] = bush
+	if #choices == 0 then
+		return nil
+	end
+	local spot = choices[math.random(1, #choices)]
+	previous[key] = spot
+	return spot
+end
+
+local function startRun(player: Player, hunt)
+	finish(player, "exit") -- a run still going on is replaced
+	local spots, log = {}, {}
+	for step = 1, #hunt.steps do
+		local spot = rollSpot(player, hunt, step)
+		if not spot then
+			warn("HuntService: no hiding spots for step " .. step .. " in Workspace." .. hunt.folder)
+			return
+		end
+		spots[step] = spot
+		log[step] = { wrong = 0 }
+	end
+	local now, clock = workspace:GetServerTimeNow(), os.clock()
 	local run: Run = {
 		hunt = hunt,
-		bush = bush,
-		started = workspace:GetServerTimeNow(),
-		startClock = os.clock(),
-		wrong = 0,
+		spots = spots,
+		step = 1,
+		started = now,
+		startClock = clock,
+		stepStarted = now,
+		stepClock = clock,
 		wrongSet = {},
+		log = log,
 		phase = "search",
 		reported = false,
 	}
@@ -190,8 +243,8 @@ remotes.Search.OnServerEvent:Connect(function(player: Player, bushId: any)
 		reject(player, "search", "unknown")
 		return
 	end
-	local bush = HuntConfig.FindBush(run.hunt, bushId)
-	if not (bush and string.match(bush.Name, "^Bush%d+$")) then
+	local bush = HuntConfig.FindSpot(run.hunt, run.step, bushId) -- only the current step's spots
+	if not bush then
 		reject(player, "search", "unknown")
 		return
 	end
@@ -205,16 +258,17 @@ remotes.Search.OnServerEvent:Connect(function(player: Player, bushId: any)
 		return
 	end
 
-	local right = bushId == run.bush
+	local right = bushId == run.spots[run.step]
+	local entry = run.log[run.step]
 	if right then
 		local guide = guideLevel(player)
-		run.guide = guide
-		run.hint = HuntConfig.HintLevel(os.clock() - run.startClock, run.wrong, guide)
+		entry.guide = guide
+		entry.hint = stepHint(run, guide)
 		run.phase = "found"
 		sendRun(player, run)
 	elseif not run.wrongSet[bushId] then
 		run.wrongSet[bushId] = true
-		run.wrong += 1
+		entry.wrong += 1
 		sendRun(player, run)
 	end
 	succeed(player, "search", { bush = bushId, right = right })
@@ -229,7 +283,8 @@ remotes.Press.OnServerEvent:Connect(function(player: Player)
 		reject(player, "press", "state")
 		return
 	end
-	local core = coreOf(HuntConfig.FindBush(run.hunt, run.bush))
+	local step = run.step
+	local core = coreOf(HuntConfig.FindSpot(run.hunt, step, run.spots[step]))
 	if not core then
 		reject(player, "press", "state")
 		return
@@ -238,9 +293,18 @@ remotes.Press.OnServerEvent:Connect(function(player: Player)
 		reject(player, "press", "far")
 		return
 	end
-	run.phase = "open"
+	if step < #run.spots then
+		-- the next step: its search starts now (hints restart)
+		run.step = step + 1
+		run.stepStarted = workspace:GetServerTimeNow()
+		run.stepClock = os.clock()
+		run.wrongSet = {}
+		run.phase = "search"
+	else
+		run.phase = "open"
+	end
 	sendRun(player, run)
-	succeed(player, "press", nil)
+	succeed(player, "press", { step = step })
 end)
 
 -- Pays the opening and updates Hunts[hunt.id]: the first clear (Coins + seeds), else the first of a UTC day, else nothing.
@@ -304,6 +368,23 @@ local function panelToHub(player: Player)
 	end
 end
 
+-- Step 2+: the player crossed to the step's group (its Center, within CrossRadius) while its hint was still level 1 (telemetry).
+local function checkCrossed(player: Player, run: Run, root: BasePart)
+	local entry = run.log[run.step]
+	if run.step < 2 or run.phase ~= "search" or entry.crossed ~= nil then
+		return
+	end
+	local group = HuntConfig.FindGroup(run.hunt, run.step, run.spots[run.step])
+	local center = group and group:FindFirstChild("Center")
+	if not (center and center:IsA("BasePart")) then
+		return
+	end
+	local offset = root.Position - center.Position
+	if Vector3.new(offset.X, 0, offset.Z).Magnitude <= HuntConfig.CrossRadius then
+		entry.crossed = stepHint(run, guideLevel(player)) <= 1
+	end
+end
+
 -- Once a second: a player whose character is outside the island's Area (Home button, respawn, a fall) or has been gone for a few
 -- seconds has left; the run ends "home".
 task.spawn(function()
@@ -316,6 +397,9 @@ task.spawn(function()
 			if root and root:IsA("BasePart") then
 				run.missingSince = nil
 				left = not HuntConfig.InArea(run.hunt, root.Position)
+				if not left then
+					checkCrossed(player, run, root)
+				end
 			else
 				run.missingSince = run.missingSince or os.clock()
 				left = os.clock() - run.missingSince > MISSING_GRACE
@@ -342,7 +426,7 @@ PlayerProfile.OnLeaving(quit)
 
 Players.PlayerRemoving:Connect(function(player)
 	quit(player)
-	previousBush[player] = nil
+	previousSpots[player] = nil
 end)
 
 -- Scene ---------------------------------------------------------------------------------------------------------------------------
@@ -375,26 +459,57 @@ end
 
 local function setUpSigns(hunt)
 	task.spawn(function()
-		writeSign(waitPath(workspace, { hunt.folder, "Sign", "Board", "Gui" }), "hunt.name", "hunt.difficulty.easy")
+		writeSign(waitPath(workspace, { hunt.folder, "Sign", "Board", "Gui" }), hunt.titleKey, hunt.difficultyKey)
 	end)
+	if hunt.after then
+		-- the arch over the portal in the earlier hunt's walled garden
+		local earlier = HuntConfig.Hunts[hunt.after.hunt]
+		task.spawn(function()
+			writeSign(waitPath(workspace, { earlier.folder, hunt.after.portal, "Gui" }), hunt.titleKey, hunt.difficultyKey)
+		end)
+	end
+	if not hunt.hubPortal then
+		return
+	end
 	task.spawn(function()
 		local start = workspace:WaitForChild("StartLocation", SCENE_WAIT)
 		if not start then
 			return
 		end
-		writeSign(waitPath(start, { hunt.hubPortal, "Portal", "Gui" }), "hunt.name", "hunt.difficulty.easy")
+		writeSign(waitPath(start, { hunt.hubPortal, "Portal", "Gui" }), hunt.titleKey, hunt.difficultyKey)
 		writeSign(waitPath(start, { "ObbySign", "Board", "Gui" }), "hunt.obby", "hunt.difficulty.hard")
 	end)
 end
 
--- The hub portal starts the run (the character lands on Arrival); the ExitPortal ends it and returns to the hub.
+-- Whether the player has cleared hunt `huntId` at least once (the profile is loaded).
+local function hasCleared(player: Player, huntId: string): boolean
+	local profile = PlayerProfile.Get(player)
+	local entry = profile and type(profile.Hunts) == "table" and profile.Hunts[huntId]
+	return type(entry) == "table" and Num.Whole(entry.Clears, 1e9) and entry.Clears > 0
+end
+
+-- The hunt's portal starts the run (the character lands on Arrival): the hub portal, or (`after`) a portal in the earlier hunt's
+-- walled garden that opens after a clear of it; the ExitPortal / LeavePortal end it and return to the hub (in front of the Bush
+-- Hunt's hub portal).
 local function setUpPortals(hunt)
 	local start = workspace:WaitForChild("StartLocation", SCENE_WAIT)
-	local hubPortal = start and waitPath(start, { hunt.hubPortal, "Portal" })
+	local hubPortal = start and waitPath(start, { HuntConfig.Default.hubPortal, "Portal" })
 	if not (hubPortal and hubPortal:IsA("BasePart")) then
 		return
 	end
-	StageScripts.Portal(hubPortal, {
+	local entry: Instance? = hubPortal
+	local allow = nil
+	if hunt.after then
+		entry = waitPath(workspace, { HuntConfig.Hunts[hunt.after.hunt].folder, hunt.after.portal })
+		allow = function(player: Player): boolean
+			return hasCleared(player, hunt.after.hunt)
+		end
+	end
+	if not (entry and entry:IsA("BasePart")) then
+		return
+	end
+	StageScripts.Portal(entry, {
+		allow = allow,
 		destination = function()
 			local folder = workspace:FindFirstChild(hunt.folder)
 			local arrival = folder and folder:FindFirstChild("Arrival")

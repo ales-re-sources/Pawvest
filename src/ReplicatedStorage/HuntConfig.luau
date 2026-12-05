@@ -1,5 +1,9 @@
--- HuntConfig (FM4, docs/BUSH_HUNT.md): the Bush Hunt's rules, rewards, hint timing and scene names, shared by the server
+-- HuntConfig (FM4, docs/BUSH_HUNT.md): the hunts' rules, rewards, hint timing and scene names, shared by the server
 -- (HuntService) and the client (HuntClient, PetGuide).
+--
+-- A hunt is a chain of steps (Hunt1, the Bush Hunt: one step; Hunt2, the Water Garden: two). Each step hides a paw switch in one
+-- hiding spot of its own folder (`steps[n].spots`): spots are Models named by the step's `pattern` inside group Models (a landmark,
+-- a channel); pressing a switch that is not the last starts the next step, pressing the last opens the gate.
 --
 -- Scene contract (Studio-only parts, no scripts in the scene; scripts find everything by name):
 --   Workspace.<hunt.folder>                       (Folder "BushHunt") the hunt island
@@ -21,8 +25,19 @@
 --                                                 its LookVector points out of the portal like the Tutorial's; `Portal.Gui` on its Back face
 --                                                 with `Title` and `Difficulty`
 --   Workspace.StartLocation.ObbySign              (Model) the obby's route sign: `Board.Gui` with `Title` and `Difficulty`
+-- A hunt with `after` (Hunt2) is entered through a portal Part `after.portal` in the earlier hunt's folder (its walled garden),
+-- open only after a clear of that hunt; its own scene has the same parts as above but no hub portal. The Water Garden adds
+-- (`water = true`; HuntClient shows it dry until the run's own water flows):
+--     Stream       Folder water Parts `Water<n>` from the sluice to the fork, n = flow order (authored visible)
+--     Wheel        Model  the waterwheel at the fork; PrimaryPart `Axle` (a Cylinder: it turns about its X axis)
+--     Channels     Folder one Model per channel (the second step's groups), each with
+--       Center     Part   invisible, ground level just past the crossing: where a level-2 guide waits
+--       Water      Folder water Parts `Water<n>` from the fork onwards (flow order)
+--       Bridge     Model  the footbridge, authored lowered; PrimaryPart `Deck` (its LookVector points across the channel; the
+--                         client folds it up about the far edge of the deck until the water reaches it)
+--       Reeds<n>   Model  a reed clump (PrimaryPart `Core`, like a bush)
 --
--- Bush ids are "<Landmark>/<Bush>" (e.g. "AppleTree/Bush2"); they are never stored.
+-- Spot ids are "<Group>/<Spot>" (e.g. "AppleTree/Bush2", "Willow/Reeds3"); group names are unique within a hunt; never stored.
 
 local HuntConfig = {}
 
@@ -37,11 +52,35 @@ HuntConfig.Hunts = {
 		firstClear = { coins = 600, seeds = 4, upTo = "Tomato" },
 		-- the first clear of each later UTC day (about a Stage 1 repeat run: StageConfig.RunRewardBase 50 × rewardFactor 0.75)
 		dailyCoins = 40,
+		titleKey = "hunt.name",
+		difficultyKey = "hunt.difficulty.easy",
+		steps = {
+			{ spots = "Landmarks", pattern = "^Bush%d+$", object = "hunt.prompt.search.object" },
+		},
+	},
+	-- The Water Garden (BUSH_HUNT §10): the first switch sends water down one of two channels; the second hides in its reeds
+	Hunt2 = {
+		id = "Hunt2",
+		folder = "WaterGarden",
+		after = { hunt = "Hunt1", portal = "WaterPortal" },
+		water = true,
+		firstClear = { coins = 800, seeds = 4, upTo = "Tomato" }, -- like Stage 2's first clear
+		dailyCoins = 50,
+		titleKey = "hunt.water.name",
+		difficultyKey = "hunt.difficulty.easy",
+		steps = {
+			{ spots = "Landmarks", pattern = "^Bush%d+$", object = "hunt.prompt.search.object" },
+			-- `byGroup`: the server rolls a channel first (each equally often), then a reed clump in it; `hold`: seconds the guide
+			-- stays beside its owner after the first press, so the player can follow the water first
+			{ spots = "Channels", pattern = "^Reeds%d+$", object = "hunt.prompt.search.reeds", byGroup = true, hold = 9 },
+		},
 	},
 }
 HuntConfig.Default = HuntConfig.Hunts.Hunt1
 
-HuntConfig.Landmarks = { "AppleTree", "Wheelbarrow", "FrogPond", "Beehive", "OldWell" }
+-- Where a player whose character is within this many studs (flat) of the second step's group Center counts as having crossed
+-- (telemetry: crossed before the step's second hint)
+HuntConfig.CrossRadius = 10
 
 -- Prompts: client ProximityPrompt MaxActivationDistance; the server accepts a request from up to REACH_SLACK further (lag, the
 -- prompt measures from the part's surface)
@@ -78,6 +117,19 @@ function HuntConfig.HintLevel(elapsed: number, wrong: number, petLevel: number):
 	return 1
 end
 
+-- The hint level of step `step` of `hunt` (`elapsed` seconds since the step began, `wrong` wrong searches in it): the step's
+-- `hold` seconds count as not yet started (level 1, the guide held back).
+function HuntConfig.StepHintLevel(hunt, step: number, elapsed: number, wrong: number, petLevel: number): number
+	local hold = HuntConfig.Hold(hunt, step)
+	return HuntConfig.HintLevel(math.max(0, elapsed - hold), wrong, petLevel)
+end
+
+-- The guide is held back (beside its owner) for the first `hold` seconds of a step.
+function HuntConfig.Hold(hunt, step: number): number
+	local config = hunt.steps[step]
+	return config and config.hold or 0
+end
+
 -- The guide among equipped pets (`entries` from PetConfig.DecodeEquipped, in equip order): the highest level, a tie goes to the
 -- first equipped. Returns (index, level), or (nil, 0) without pets.
 function HuntConfig.Guide(entries: { { level: number } }): (number?, number)
@@ -90,40 +142,77 @@ function HuntConfig.Guide(entries: { { level: number } }): (number?, number)
 	return best, level
 end
 
--- "<Landmark>/<Bush>" → the bush Model, or nil.
-function HuntConfig.FindBush(hunt, bushId: string): Model?
-	local landmarkName, bushName = string.match(bushId, "^(%w+)/(%w+)$")
+local function stepFolder(hunt, step: number): Instance?
+	local config = hunt.steps[step]
 	local folder = workspace:FindFirstChild(hunt.folder)
-	local landmarks = folder and folder:FindFirstChild("Landmarks")
-	local landmark = landmarks and landmarkName and landmarks:FindFirstChild(landmarkName)
-	local bush = landmark and landmark:FindFirstChild(bushName)
-	return if bush and bush:IsA("Model") then bush else nil
+	return config and folder and folder:FindFirstChild(config.spots)
 end
 
--- Every bush id of the hunt's scene, in landmark order.
-function HuntConfig.BushIds(hunt): { string }
+-- The hunt's scene folder for step `step`'s spots ("Landmarks", "Channels"), or nil.
+HuntConfig.StepFolder = stepFolder
+
+-- The group names of step `step` (sorted): its landmarks / channels.
+function HuntConfig.Groups(hunt, step: number): { string }
+	local names = {}
+	local folder = stepFolder(hunt, step)
+	if folder then
+		for _, child in folder:GetChildren() do
+			if child:IsA("Model") then
+				table.insert(names, child.Name)
+			end
+		end
+	end
+	table.sort(names)
+	return names
+end
+
+-- "<Group>/<Spot>" of step `step` → the spot Model, or nil (also when the id belongs to another step).
+function HuntConfig.FindSpot(hunt, step: number, spotId: string): Model?
+	local config = hunt.steps[step]
+	local groupName, spotName = string.match(spotId, "^(%w+)/(%w+)$")
+	local folder = stepFolder(hunt, step)
+	local group = folder and groupName and folder:FindFirstChild(groupName)
+	local spot = group and spotName and string.match(spotName, config.pattern) and group:FindFirstChild(spotName)
+	return if spot and spot:IsA("Model") then spot else nil
+end
+
+-- Every spot id of step `step` (by group, then name), or only those of group `only`.
+function HuntConfig.SpotIds(hunt, step: number, only: string?): { string }
 	local ids = {}
-	local folder = workspace:FindFirstChild(hunt.folder)
-	local landmarks = folder and folder:FindFirstChild("Landmarks")
-	if not landmarks then
+	local config = hunt.steps[step]
+	local folder = stepFolder(hunt, step)
+	if not (config and folder) then
 		return ids
 	end
-	for _, name in HuntConfig.Landmarks do
-		local landmark = landmarks:FindFirstChild(name)
-		if landmark then
-			local bushes = {}
-			for _, child in landmark:GetChildren() do
-				if child:IsA("Model") and string.match(child.Name, "^Bush%d+$") then
-					table.insert(bushes, child.Name)
+	for _, name in HuntConfig.Groups(hunt, step) do
+		local group = folder:FindFirstChild(name)
+		if group and (only == nil or only == name) then
+			local spots = {}
+			for _, child in group:GetChildren() do
+				if child:IsA("Model") and string.match(child.Name, config.pattern) then
+					table.insert(spots, child.Name)
 				end
 			end
-			table.sort(bushes)
-			for _, bush in bushes do
-				table.insert(ids, name .. "/" .. bush)
+			table.sort(spots)
+			for _, spot in spots do
+				table.insert(ids, name .. "/" .. spot)
 			end
 		end
 	end
 	return ids
+end
+
+-- The group ("AppleTree", "Willow") of a spot id.
+function HuntConfig.GroupOf(spotId: string): string?
+	return string.match(spotId, "^(%w+)/")
+end
+
+-- The group Model of a spot id at step `step`, or nil.
+function HuntConfig.FindGroup(hunt, step: number, spotId: string): Model?
+	local folder = stepFolder(hunt, step)
+	local name = HuntConfig.GroupOf(spotId)
+	local group = folder and name and folder:FindFirstChild(name)
+	return if group and group:IsA("Model") then group else nil
 end
 
 -- Whether `position` lies inside the hunt's `Area` box.

@@ -50,7 +50,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
 **Start here:** FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, validated on desktop and the phone; left: the
-off-screen guide fix on the phone (BUSH_HUNT §5, desktop-validated) and a second client; published after the campaigns; next: the Water Garden prototype, §10); then the release gates below, MU first.
+off-screen guide fix on the phone (BUSH_HUNT §5, desktop-validated) and a second client; published after the campaigns; the Water Garden prototype (§10) is built and desktop-validated: next a phone check and watching players after the first press); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -118,9 +118,9 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   pays like Stage 1, then a small daily repeat. Measured by `HuntRun` (wrong searches, hint level) against the Tutorial (finished by
   25 %). Built and Studio-validated before 2026-12-10, **published only after the FM3 campaigns end**. Acceptance: BUSH_HUNT §9.
   **Difficulty labels on the hub (the user, 2026-12-02):** each game's portal says how hard it is: **Obby · Hard** as the obby's
-  route sign (the Tutorial portal keeps its own name, so the gentle Tutorial does not read as hard), **Bush Hunt · Easy**; the **Medium** game is planned as Hunt 3, Shifting Hedges (BUSH_HUNT §11). **Next:** the Water Garden
-  (`Hunt2`, BUSH_HUNT §10): prototype one switch, two water channels and one crossing per channel, then watch phone players after the first
-  press. A later FM3-style ad test may add a hunt image.
+  route sign (the Tutorial portal keeps its own name, so the gentle Tutorial does not read as hard), **Bush Hunt · Easy**; the **Medium** game is planned as Hunt 3, Shifting Hedges (BUSH_HUNT §11). The Water Garden
+  (`Hunt2`, BUSH_HUNT §10) prototype is built (one switch, two water channels, one crossing each; entry from Level 1's walled garden) and
+  desktop-validated. **Next:** the phone emulator, then watch phone players after the first press. A later FM3-style ad test may add a hunt image.
 - **Ad lessons:** an ad image must show what a new player reaches in the first minutes. A2 (Stage 14 at night) got the most clicks but
   the fewest plays per impression (click → play 3.8 % against 10–13 % for the garden images); high contrast wins clicks. Ads Manager
   credits fewer plays (88) than Analytics → Acquisition counts new users from Sponsored Ads (260).
@@ -141,6 +141,11 @@ the FM3 campaigns end** (2026-12-10).
   Lighting) uploaded and named in `StageConfig.thumb`. Acceptance: the panel slides in within the gate radius and out past it, on desktop
   and the phone emulator; each goal-line rule shown at least once (fixture or a live profile with those states, snapshot first); a new
   best time shows the next time the panel opens; Czech fits (wraps, no clipping); boot without errors.
+- **SP1 Row click travels (Implemented; Studio-validated on desktop and the iPhone 17 Pro landscape emulator 2026-12-05):** remote
+  `GoStage`. Desktop: real clicks on an unlocked and a locked stage; every stage lands on its `Arrival` facing the door; a shut world
+  (client-only attribute fake) neither highlights nor moves; far and malformed requests do nothing (the server's shut-world refusal
+  is code-reviewed). Phone: a tap travels, the panel stays left of the jump button, every world fits the screen without warnings
+  (the fit scale only shrinks until the next open: growing back looped on World 3's wrapped lock lines).
 - **SPT1–SPT15 Thumbnail curation**, one stage each, gone through with the user like the store thumbnails (THUMBNAILS.md): pick what
   sells the stage (its signature obstacle, depth, a clear route), the camera, and whether to stage a rig mid-jump; review at the panel's
   real size on desktop and phone; then re-shoot, upload and swap the id in `StageConfig.Thumbs`. State per stage: auto (SP0) → curated.

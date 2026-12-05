@@ -402,8 +402,17 @@ end
 
 -- HuntService (FM4): a Bush Hunt run ended after `seconds` with `endReason` ("found" / "exit" / "home" / "quit"); `wrong` wrong
 -- searches (capped at 5 in the field), the hint level 1-3 reached and the guide pet's level (0 = no pet)
-function Telemetry.HuntRun(player: Player, huntId: string, seconds: number, endReason: string, wrong: number, hintLevel: number, petLevel: number)
-	local how = string.format("w%dh%dp%d", math.min(wrong, 5), hintLevel, petLevel)
+function Telemetry.HuntRun(
+	player: Player,
+	huntId: string,
+	seconds: number,
+	endReason: string,
+	wrong: number,
+	hintLevel: number,
+	petLevel: number,
+	later: string? -- the later steps' "/w<wrong>h<hint>x<crossed>" (Hunt2), "" or nil for one step
+)
+	local how = string.format("w%dh%dp%d", math.min(wrong, 5), hintLevel, petLevel) .. (later or "")
 	send("LogCustomEvent", player, "HuntRun", round(seconds, 0.1), fields(huntId, endReason, how))
 end
 

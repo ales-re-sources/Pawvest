@@ -1,15 +1,19 @@
--- HuntClient (FM4, docs/BUSH_HUNT.md): the Bush Hunt on this player's screen. Everything here is local: the server (HuntService)
--- rolls the switch's bush and decides every Search / Press / Open; this script only shows what its answers mean.
---   * Run (ReplicatedStorage.Hunt.Run: state | nil): while a run exists every bush Core carries an (E) Search prompt (created
---     here, client-only; no tapping bushes in the world). A wrong bush shakes and drops a few leaves; the right one parts its front
---     leaves and shows a brass paw switch with an (E) Press prompt (the bush's Search prompt, and the others', go away).
---   * Press: the switch sinks, the gate swings open (DoorL / DoorR around their hinge edges) and stops colliding, in this view only
---     (the Key Vault pattern); the chest gets an (E) Open prompt. Open: the lid tilts back, sparkles, a toast with the reward.
+-- HuntClient (FM4, docs/BUSH_HUNT.md): the hunts (Bush Hunt, Water Garden) on this player's screen. Everything here is local: the
+-- server (HuntService) rolls the switches' spots and decides every Search / Press / Open; this script only shows what its answers mean.
+--   * Run (ReplicatedStorage.Hunt.Run: state | nil): while a step is searching, every hiding spot of that step (bushes, reeds) carries
+--     an (E) Search prompt on its Core (created here, client-only; no tapping in the world). A wrong spot shakes and drops a few
+--     leaves; the right one parts its front leaves and shows a brass paw switch with an (E) Press prompt (the step's other Search
+--     prompts go away).
+--   * Press: the switch sinks. The last step's switch swings the gate open (DoorL / DoorR around their hinge edges) and stops it
+--     colliding, in this view only (the Key Vault pattern); the chest gets an (E) Open prompt. An earlier step's switch starts the
+--     next step (Water Garden: HuntWater sends the water down the next step's channel). Open: the lid tilts back, sparkles, a toast.
 --   * The run ending (state nil) or a new run (new `started`) puts the scene back exactly as authored.
---   * Hint levels (HuntConfig.HintLevel, never a step back within a run) go to PetGuide (the guide pet's movement, PetFollow); where
---     the guide cannot show the way (no pet, or it is not guiding) the bushes rustle instead (no-pet fallback, BUSH_HUNT §5).
--- Scene names: HuntConfig header. Parts it moves: bush leaves (every BasePart of a Bush model but its Core), Gate.DoorL / DoorR,
--- Chest.Lid; each one's authored CFrame (and CanCollide for doors) is kept on first sight and restored on every reset.
+--   * Hint levels (HuntConfig.StepHintLevel per step, never a step back within a step) go to PetGuide (the guide pet's movement,
+--     PetFollow; held back at the start of a step with `hold`); where the guide cannot show the way (no pet, or it is not guiding) the
+--     spots rustle instead (no-pet fallback, BUSH_HUNT §5).
+-- Scene names: HuntConfig header. Parts it moves: spot leaves (every BasePart of a spot model but its Core), Gate.DoorL / DoorR,
+-- Chest.Lid; each one's authored CFrame (and CanCollide for doors) is kept on first sight and restored on every reset. A water hunt's
+-- water, bridges and wheel: HuntWater (dry in every view until the run's own water flows).
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -24,6 +28,7 @@ local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
 local StudStyle = require(ReplicatedStorage:WaitForChild("StudStyle"))
 local UiKit = require(ReplicatedStorage:WaitForChild("UiKit"))
 local UiSounds = require(ReplicatedStorage:WaitForChild("UiSounds"))
+local HuntWater = require(script.Parent:WaitForChild("HuntWater"))
 local PetGuide = require(script.Parent:WaitForChild("PetGuide"))
 
 local remotes = ReplicatedStorage:WaitForChild("Hunt")
@@ -113,12 +118,25 @@ local toast = UiKit.Toast(toastLabel, TOAST_SECONDS, 0.3)
 
 -- ---- state ----
 -- the run as the server sent it (nil = none)
-local run: { hunt: string?, bush: string, started: number, wrong: number, phase: string }? = nil
+local run: {
+	hunt: string?,
+	step: number,
+	steps: number,
+	trail: { string }, -- the spot of each step so far (the last one = bush)
+	bush: string,
+	started: number,
+	stepStarted: number,
+	wrong: number, -- this step's wrong searches
+	phase: string,
+}? = nil
 
 type Piece = { inst: Instance, parts: { { part: BasePart, home: CFrame, collide: boolean } }, pivot: CFrame, size: Vector3 }
 type Bush = {
-	id: string,
-	landmark: string,
+	id: string, -- "<Group>/<Spot>" (what the server knows)
+	key: string, -- "<hunt>:<id>" (the key in `bushes`: two hunts may share an id)
+	hunt: string,
+	step: number,
+	landmark: string, -- the group (landmark, channel)
 	model: Model,
 	core: BasePart,
 	leaves: { { part: BasePart, home: CFrame } },
@@ -127,26 +145,45 @@ type Bush = {
 	parted: boolean,
 }
 
-local scene: { folder: Instance, landmarks: Instance, gate: Instance, chest: Instance }? = nil
-local bushes: { [string]: Bush } = {} -- kept across runs (authored homes)
+local scene: { hunt: any, folder: Instance, gate: Instance, chest: Instance }? = nil
+local bushes: { [string]: Bush } = {} -- by key, kept across runs (authored homes)
 local pieces: { [Instance]: Piece } = {} -- doors and the lid, kept across runs
+
+-- a step's paw switch as this view shows it
+type Switch = {
+	parts: { { part: BasePart, home: CFrame } }?,
+	model: Model?,
+	prompt: ProximityPrompt?,
+	rise: number, -- the switch's height offsets (placeSwitch)
+	sink: number,
+	revealed: boolean,
+	pressed: boolean,
+}
 
 -- what this run's view has already shown (each step happens once; the Result and the Run state may arrive in either order)
 local view = {
-	switchParts = nil :: { { part: BasePart, home: CFrame } }?,
-	switchModel = nil :: Model?,
-	switchPrompt = nil :: ProximityPrompt?,
+	switches = {} :: { [number]: Switch },
 	chestPrompt = nil :: ProximityPrompt?,
-	rise = 0, -- the switch's height offsets (placeSwitch)
-	sink = 0,
-	revealed = false,
-	pressed = false,
 	gateOpen = false,
 	chestOpen = false,
 }
 
+local function switchOf(step: number): Switch
+	local switch = view.switches[step]
+	if not switch then
+		switch = { parts = nil, model = nil, prompt = nil, rise = 0, sink = 0, revealed = false, pressed = false }
+		view.switches[step] = switch
+	end
+	return switch
+end
+
+local function keyOf(huntId: string, id: string): string
+	return huntId .. ":" .. id
+end
+
 local generation = 0 -- bumped by every reset: running animations of an earlier run stop
-local maxLevel = 0 -- the highest hint level of this run
+local maxLevel = 0 -- the highest hint level of this step
+local maxLevelStep = 0 -- the step maxLevel belongs to
 local lastRustle = 0
 local guideOn = false
 local inactiveSeconds = 0 -- how long the guide has not been active while the player is in the area
@@ -272,19 +309,34 @@ end
 
 -- ---- scene lookup ----
 local function findScene(): boolean
-	if scene and scene.folder.Parent then
+	if scene and scene.hunt == hunt and scene.folder.Parent then
 		return true
 	end
 	scene = nil
 	local folder = workspace:FindFirstChild(hunt.folder)
-	local landmarks = folder and folder:FindFirstChild("Landmarks")
 	local gate = folder and folder:FindFirstChild("Gate")
 	local chest = folder and folder:FindFirstChild("Chest")
-	if not (folder and landmarks and gate and chest) then
+	if not (folder and HuntConfig.StepFolder(hunt, 1) and gate and chest) then
 		return false -- not there yet (streaming) or no hunt in this place: retried every tick
 	end
-	scene = { folder = folder, landmarks = landmarks, gate = gate, chest = chest }
+	scene = { hunt = hunt, folder = folder, gate = gate, chest = chest }
 	return true
+end
+
+-- A water hunt's scene is dry in this view until the run's own water flows (also before any run: other players' water is theirs)
+-- strong keys: a weak Instance key can vanish while the folder lives, and a second Dry would cut a flowing run's water
+local dried: { [Instance]: boolean } = {}
+local function dryWaterScenes()
+	if not game:IsLoaded() then
+		return -- HuntWater keeps a scene's parts on first sight: wait until all of it has replicated
+	end
+	for _, other in HuntConfig.Hunts do
+		local folder = other.water and workspace:FindFirstChild(other.folder)
+		if folder and not dried[folder] then
+			dried[folder] = true
+			HuntWater.Dry(folder)
+		end
+	end
 end
 
 -- The authored state of a door or the lid, kept the first time it is seen (before anything moved it)
@@ -336,45 +388,68 @@ local function restoreBush(bush: Bush)
 end
 
 local function landmarkOf(bushId: string): string?
-	return string.match(bushId, "^(%w+)/")
+	return HuntConfig.GroupOf(bushId)
+end
+
+local function bushOf(id: string?): Bush?
+	return if id then bushes[keyOf(hunt.id, id)] else nil
 end
 
 local function onSearch(bush: Bush)
 	searchEvent:FireServer(bush.id)
 end
 
--- Adds the bushes the scene has now (all at once; later ones when they stream in) and, while the run is searching, their prompts.
+-- Adds the spots the scene has now (every step's; later ones when they stream in) and, while the run's step is searching, the
+-- prompts of that step's spots.
 local function refreshBushes()
-	for _, id in HuntConfig.BushIds(hunt) do
-		local bush = bushes[id]
-		if not bush then
-			local model = HuntConfig.FindBush(hunt, id)
-			local core = model and (model.PrimaryPart or model:FindFirstChild("Core"))
-			local landmark = landmarkOf(id)
-			if model and core and core:IsA("BasePart") and landmark then
-				local leaves = {}
-				for _, descendant in model:GetDescendants() do
-					if descendant:IsA("BasePart") and descendant ~= core then
-						table.insert(leaves, { part = descendant, home = descendant.CFrame })
+	for step, config in hunt.steps do
+		for _, id in HuntConfig.SpotIds(hunt, step) do
+			local key = keyOf(hunt.id, id)
+			local bush = bushes[key]
+			if not bush then
+				local model = HuntConfig.FindSpot(hunt, step, id)
+				local core = model and (model.PrimaryPart or model:FindFirstChild("Core"))
+				local landmark = landmarkOf(id)
+				if model and core and core:IsA("BasePart") and landmark then
+					local leaves = {}
+					for _, descendant in model:GetDescendants() do
+						if descendant:IsA("BasePart") and descendant ~= core then
+							table.insert(leaves, { part = descendant, home = descendant.CFrame })
+						end
 					end
+					bush = {
+						id = id,
+						key = key,
+						hunt = hunt.id,
+						step = step,
+						landmark = landmark,
+						model = model,
+						core = core,
+						leaves = leaves,
+						prompt = nil,
+						token = 0,
+						parted = false,
+					}
+					bushes[key] = bush
 				end
-				bush = { id = id, landmark = landmark, model = model, core = core, leaves = leaves, prompt = nil, token = 0, parted = false }
-				bushes[id] = bush
 			end
-		end
-		if bush and run and run.phase == "search" and not bush.prompt and not view.revealed then
-			local captured = bush
-			bush.prompt = makePrompt(captured.core, "HuntSearch", "hunt.prompt.search.action", "hunt.prompt.search.object", function()
-				onSearch(captured)
-			end)
+			if bush and run and step == run.step and run.phase == "search" and not bush.prompt and not switchOf(step).revealed then
+				local captured = bush
+				bush.prompt = makePrompt(captured.core, "HuntSearch", "hunt.prompt.search.action", config.object, function()
+					onSearch(captured)
+				end)
+			end
 		end
 	end
 end
 
-local function removeSearchPrompts()
+-- The Search prompts of step `step`'s spots (nil: every spot's)
+local function removeSearchPrompts(step: number?)
 	for _, bush in bushes do
-		destroyPrompt(bush.prompt)
-		bush.prompt = nil
+		if step == nil or bush.step == step then
+			destroyPrompt(bush.prompt)
+			bush.prompt = nil
+		end
 	end
 end
 
@@ -531,31 +606,36 @@ local function onPress()
 end
 
 -- The switch rises out of the ground and sinks when pressed: both write the parts' height, so they share one sum
-local function placeSwitch()
-	local offset = Vector3.new(0, view.rise + view.sink, 0)
-	for _, entry in view.switchParts or {} do
+local function placeSwitch(switch: Switch)
+	local offset = Vector3.new(0, switch.rise + switch.sink, 0)
+	for _, entry in switch.parts or {} do
 		entry.part.CFrame = entry.home + offset
 	end
 end
 
+-- Whether step `step`'s switch has been pressed as far as the run says (an earlier step, or the last one once open)
+local function pressedInRun(step: number): boolean
+	return run ~= nil and (step < run.step or run.phase == "open" or run.phase == "done")
+end
+
 local function revealSwitch(bush: Bush)
-	if view.revealed then
+	local switch = switchOf(bush.step)
+	if switch.revealed then
 		return
 	end
-	view.revealed = true
-	removeSearchPrompts() -- the others stay silent from now on: the server counts only the run's search phase
+	switch.revealed = true
+	removeSearchPrompts(bush.step) -- the others stay silent from now on: the server counts only the step's search phase
 	partBush(bush)
 	local model, parts, plate = buildSwitch(bush)
-	view.switchModel, view.switchParts = model, parts
-	view.rise = -1.2 -- it rises out of the ground
-	placeSwitch()
+	switch.model, switch.parts = model, parts
+	switch.rise = -1.2 -- it rises out of the ground
+	placeSwitch(switch)
 	animate(SWITCH_RISE_SECONDS, function(alpha)
-		view.rise = -1.2 * (1 - ease(alpha))
-		placeSwitch()
+		switch.rise = -1.2 * (1 - ease(alpha))
+		placeSwitch(switch)
 	end)
-	local pressedPhase = run ~= nil and (run.phase == "open" or run.phase == "done")
-	if not view.pressed and not pressedPhase then
-		view.switchPrompt = makePrompt(plate, "HuntPress", "hunt.prompt.press.action", "hunt.prompt.press.object", onPress)
+	if not switch.pressed and not pressedInRun(bush.step) then
+		switch.prompt = makePrompt(plate, "HuntPress", "hunt.prompt.press.action", "hunt.prompt.press.object", onPress)
 	end
 end
 
@@ -605,20 +685,24 @@ local function openGate()
 	end)
 end
 
-local function pressSwitch()
-	if view.pressed then
+-- Step `step`'s switch sinks; the last step's opens the gate (an earlier one's next step comes with the Run state: sync)
+local function pressSwitch(step: number)
+	local switch = switchOf(step)
+	if switch.pressed then
 		return
 	end
-	view.pressed = true
-	destroyPrompt(view.switchPrompt)
-	view.switchPrompt = nil
-	if view.switchParts then
+	switch.pressed = true
+	destroyPrompt(switch.prompt)
+	switch.prompt = nil
+	if switch.parts then
 		animate(SWITCH_SINK_SECONDS, function(alpha)
-			view.sink = -SWITCH_SINK * ease(alpha)
-			placeSwitch()
+			switch.sink = -SWITCH_SINK * ease(alpha)
+			placeSwitch(switch)
 		end)
 	end
-	openGate()
+	if step >= #hunt.steps then
+		openGate()
+	end
 end
 
 -- ---- the chest ----
@@ -681,11 +765,13 @@ local function resetView()
 		bush.token += 1
 		restoreBush(bush)
 	end
-	destroyPrompt(view.switchPrompt)
-	destroyPrompt(view.chestPrompt)
-	if view.switchModel then
-		view.switchModel:Destroy()
+	for _, switch in view.switches do
+		destroyPrompt(switch.prompt)
+		if switch.model then
+			switch.model:Destroy()
+		end
 	end
+	destroyPrompt(view.chestPrompt)
 	for _, piece in pieces do
 		for _, entry in piece.parts do
 			if entry.part.Parent then
@@ -694,10 +780,16 @@ local function resetView()
 			end
 		end
 	end
-	view.switchParts, view.switchModel, view.switchPrompt, view.chestPrompt = nil, nil, nil, nil
-	view.revealed, view.pressed, view.gateOpen, view.chestOpen = false, false, false, false
-	view.rise, view.sink = 0, 0
-	maxLevel = 0
+	for _, other in HuntConfig.Hunts do
+		local folder = other.water and workspace:FindFirstChild(other.folder)
+		if folder then
+			HuntWater.Dry(folder)
+		end
+	end
+	view.switches = {}
+	view.chestPrompt = nil
+	view.gateOpen, view.chestOpen = false, false
+	maxLevel, maxLevelStep = 0, 0
 	lastRustle = 0
 	inactiveSeconds = 0
 	if guideOn then
@@ -710,9 +802,12 @@ end
 -- garden is never shut in. The next run's first state resets the scene (resetView).
 local function endView()
 	removeSearchPrompts()
-	destroyPrompt(view.switchPrompt)
+	for _, switch in view.switches do
+		destroyPrompt(switch.prompt)
+		switch.prompt = nil
+	end
 	destroyPrompt(view.chestPrompt)
-	view.switchPrompt, view.chestPrompt = nil, nil
+	view.chestPrompt = nil
 	if guideOn then
 		guideOn = false
 		PetGuide.Set(nil)
@@ -726,21 +821,38 @@ local function sync()
 		return
 	end
 	refreshBushes()
+	-- the steps before this one: their switches shown pressed (a resync or a missed Result)
+	for step = 1, run.step - 1 do
+		local bush = bushOf(run.trail[step])
+		if bush then
+			revealSwitch(bush)
+		end
+		pressSwitch(step)
+	end
+	-- a water hunt: from the second step on, the water runs down the second step's channel
+	if hunt.water and run.step >= 2 and not HuntWater.Flowing(scene.folder) then
+		local channel = landmarkOf(run.trail[2] or "")
+		if channel then
+			dried[scene.folder] = true
+			HuntWater.Flow(scene.folder, channel)
+		end
+	end
 	local phase = run.phase
 	if phase ~= "search" then
 		removeSearchPrompts()
-		local bush = bushes[run.bush]
+		local bush = bushOf(run.bush)
 		if bush then
 			revealSwitch(bush)
 		end
 	end
 	if phase == "open" or phase == "done" then
-		pressSwitch()
+		pressSwitch(run.step)
 	end
-	if phase == "found" and view.switchModel and not view.switchPrompt and not view.pressed then
-		local plate = view.switchModel.PrimaryPart
+	local current = view.switches[run.step]
+	if phase == "found" and current and current.model and not current.prompt and not current.pressed then
+		local plate = current.model.PrimaryPart
 		if plate then
-			view.switchPrompt = makePrompt(plate, "HuntPress", "hunt.prompt.press.action", "hunt.prompt.press.object", onPress)
+			current.prompt = makePrompt(plate, "HuntPress", "hunt.prompt.press.action", "hunt.prompt.press.object", onPress)
 		end
 	end
 	if phase == "open" and not view.chestPrompt and not view.chestOpen then
@@ -789,7 +901,7 @@ resultEvent.OnClientEvent:Connect(function(key, ok, detail)
 		if type(detail) ~= "table" or type(detail.bush) ~= "string" then
 			return
 		end
-		local bush = bushes[detail.bush]
+		local bush = bushOf(detail.bush)
 		if not bush then
 			return
 		end
@@ -800,7 +912,8 @@ resultEvent.OnClientEvent:Connect(function(key, ok, detail)
 		end
 	elseif key == "press" then
 		UiSounds.Play("Click")
-		pressSwitch()
+		local step = if type(detail) == "table" and type(detail.step) == "number" then detail.step else (run and run.step or 1)
+		pressSwitch(step)
 	elseif key == "open" then
 		openChest()
 		if type(detail) == "table" then
@@ -824,10 +937,23 @@ runEvent.OnClientEvent:Connect(function(state)
 		resetView()
 	end
 	hunt = HuntConfig.Hunts[state.hunt] or HuntConfig.Default
+	local trail = {}
+	if type(state.trail) == "table" then
+		for _, id in state.trail do
+			if type(id) == "string" then
+				table.insert(trail, id)
+			end
+		end
+	end
+	local step = math.clamp(tonumber(state.step) or 1, 1, #hunt.steps)
 	run = {
 		hunt = state.hunt,
+		step = step,
+		steps = #hunt.steps,
+		trail = trail,
 		bush = state.bush,
 		started = state.started,
+		stepStarted = tonumber(state.stepStarted) or state.started,
 		wrong = tonumber(state.wrong) or 0,
 		phase = if type(state.phase) == "string" then state.phase else "search",
 	}
@@ -848,14 +974,15 @@ local function rustle(bush: Bush, sparkles: boolean)
 end
 
 local function tick()
+	dryWaterScenes()
 	if not run then
 		return -- resetView already turned the guide off
 	end
 	sync()
 	local root = rootPosition()
-	local rightBush = bushes[run.bush]
+	local rightBush = bushOf(run.bush)
 	local landmark = landmarkOf(run.bush)
-	local landmarkModel = landmark and scene and scene.landmarks:FindFirstChild(landmark)
+	local landmarkModel = HuntConfig.FindGroup(hunt, run.step, run.bush)
 	local center = landmarkModel and landmarkModel:FindFirstChild("Center")
 	local gate = scene and scene.gate
 	local chestBase = scene and scene.chest:FindFirstChild("Base")
@@ -870,8 +997,12 @@ local function tick()
 	end
 
 	local petLevel = guidePetLevel()
-	local level = HuntConfig.HintLevel(workspace:GetServerTimeNow() - run.started, run.wrong, petLevel)
-	maxLevel = math.max(maxLevel, level) -- never a step back within a run
+	local elapsed = workspace:GetServerTimeNow() - run.stepStarted
+	local level = HuntConfig.StepHintLevel(hunt, run.step, elapsed, run.wrong, petLevel)
+	if maxLevelStep ~= run.step then
+		maxLevelStep, maxLevel = run.step, 0 -- the hints restart with each step
+	end
+	maxLevel = math.max(maxLevel, level) -- never a step back within a step
 	local landmarkPosition = if center and center:IsA("BasePart") then center.Position else landmarkModel:GetPivot().Position
 	PetGuide.Set({
 		level = maxLevel,
@@ -880,6 +1011,7 @@ local function tick()
 		phase = run.phase,
 		gate = gate:GetPivot().Position,
 		chest = chestBase.Position,
+		hold = run.phase == "search" and maxLevel <= 1 and elapsed < HuntConfig.Hold(hunt, run.step),
 	})
 	guideOn = true
 
@@ -888,7 +1020,7 @@ local function tick()
 	else
 		inactiveSeconds += TICK_SECONDS
 	end
-	if run.phase ~= "search" or view.revealed then
+	if run.phase ~= "search" or switchOf(run.step).revealed then
 		return
 	end
 
@@ -915,7 +1047,7 @@ local function tick()
 		-- any bush of the right landmark: it narrows the place, not the bush
 		local candidates = {}
 		for _, bush in bushes do
-			if bush.landmark == landmark then
+			if bush.hunt == hunt.id and bush.step == run.step and bush.landmark == landmark then
 				table.insert(candidates, bush)
 			end
 		end
