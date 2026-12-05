@@ -598,7 +598,8 @@ There is no Garden panel; each piece sits where it is used.
   the own square under the mouse (the cursor turns into a pointing hand), else the square the character stands on
   (always so on touch), never the selected one (brackets, not an outline, so they never look like a reach border). *Seeds:* a seed is
   selected at once (the last picked while any is left, else the first held; when it runs out, the next at once), outlined in the
-  seed picker, which also offers **Put away**. Each tap on empty open soil plants the selected seed. *Basket:* each tap harvests one
+  seed picker. Choosing a seed equips it. Closing the picker with **X** leaves the hand empty so the next tap inspects a square.
+  With seeds equipped, each tap on empty open soil plants the selected seed. *Basket:* each tap harvests one
   ripe square. Tap the basket again to put it away. Harvest-all is reserved for the planned Wheelbarrow (D2).
   *Pets:* a tap on a placed pet takes it in hand (its reach tinted; on touch a first tap
   on a free square shows the reach, a second drops); an occupied destination keeps the held pet; a free square with nothing in hand opens

@@ -10,7 +10,7 @@
 --   * a placed pet's reach is tinted for REACH_SECONDS (GardenView.ShowReach), as is the reach of a row hovered in the pet picker;
 --   * hand bar (U3b, shown in tap range): a Seeds / Basket row above the jump button on touch or at the bottom right on desktop.
 --     Seeds selects the last seed picked while any is left, then the first available. Tap empty squares to plant it. The hand
---     seed picker changes the seed or puts it away. Basket picks one crop or fruit per tap and switches off when pressed again.
+--     seed picker equips the chosen seed; its X leaves the hand empty. Basket picks one crop or fruit per tap and switches off when pressed again.
 --     Move takes a resident in hand. Its reach follows the mouse or the first touch on a free square; click or tap again there
 --     to drop. The placement strip's Cancel and tapping the resident's own square both cancel.
 --     Keys 1–4 select Seeds, Basket, Pets, Look (not while typing or with a panel open). The Pets shortcut lets a tap on a
@@ -30,7 +30,7 @@
 -- FieldHandGui attributes: Select = square selects it as a tap would (test hook, cleared after use); HoldPet = uid takes that
 -- pet in hand in Pets mode (the pet page's "Place on field", cleared after use); HandShown (set here) = whether the bar shows.
 -- Buttons: Card.Body.CropGroup.Content.Buttons.<Plant|Harvest>, .PetsGroup.Content.Buttons.<PlacePet|MovePet>,
--- .PetsGroup.Content.Resident.TakeBack, hand seed picker .Body.Buttons.PutAway;
+-- .PetsGroup.Content.Resident.TakeBack;
 -- locked square .Body.Buttons.Buy; Card.Close (fixed beside Card.TitleLabel);
 -- pet picker .Body.List.Pet_<uid>.PlacePet; HandBar.<Seeds|Basket>; Placement.<Hint|Cancel>.
 
@@ -844,11 +844,12 @@ end
 -- the seed picker: the seeds held (the seed stall's grow time and sale line, the count); without seeds a hint to the plaza's
 -- seed stall. With `square` nil it picks the seed of the hand's Seeds mode and marks the selected one.
 local function renderSeeds(square: number?)
-	header(if square then Locale.T("field.picker.title") else Locale.T("field.hand.pickSeed"), if square then back else closeCard)
-	if not square then
-		buttonRow(1, { { name = "PutAway", color = COLOR_OFF, text = Locale.T("field.hand.putAway"), action = function()
+	if square then
+		header(Locale.T("field.picker.title"), back)
+	else
+		header(Locale.T("field.hand.pickSeed"), function()
 			setMode("look")
-		end } })
+		end)
 	end
 	local list = pickerList(2)
 	local rows = 0

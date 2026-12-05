@@ -506,12 +506,11 @@ field.card.helpGuard,"Square card, Pets group: the second indicator chip next to
 field.card.buy,Square card button on an overgrown square: buy it,Buy square,Koupit políčko,new,h712d511b
 field.card.moving,"Placement strip above the hand bar, real field remains visible; {pet} = pet name/kind, nominative after colon in Czech",Moving {pet} · Choose a spot,Přesun: {pet} · Vyber místo,new,h0150f5a2
 field.hand.pickSeed,Title of the square card when it picks the seed for the hand bar's Seeds mode (not for one square),Choose a seed,Vyber semínko,new,h96e894c2
-field.hand.putAway,Hand seed picker button to put the seeds away and inspect squares,Put away,Schovat semínka,new,hb87f46a1
 field.hand.lookPlacePet,First field pet hint pointing to the Place pet button on a square,"Tap a square, then Place pet",Klepni na políčko a pak na „Umístit mazlíčka“,new,h862d4a90
 field.prompt.plant.action,"Action text of the (E) prompt over the empty square of the player's own crop field nearest to them, while they hold seeds: plants the seed in hand there; imperative, short",Plant,Zasadit,new,h56269bbe
 field.prompt.plant.object,"Object text of that prompt: the player's own crop field (nominative, no emoji)",Field,Pole,new,h683511d4
 field.prompt.harvest.action,"Action text of the (E) prompt over the ripe square of the player's own crop field nearest to them (its object text is the crop's name): harvests that square; imperative, short",Harvest,Sklidit,new,h2c69834b
-field.hand.seedsPlacePet,First pet hint while carrying seeds. Seeds opens the hand seed picker,Open Seeds and choose Put away,Otevři semínka a zvol „Schovat semínka“,new,h261bd2b3
+field.hand.seedsPlacePet,First pet hint while carrying seeds. X closes the hand seed picker and frees the hand,Open Seeds and tap X,Otevři semínka a klepni na X,new,ha12c66e0
 field.hand.basketPlacePet,First pet hint while carrying the basket. Tapping the active basket frees the hand,Tap the basket to put it away,Klepnutím na košík ho odložíš,new,hcaee635b
 field.hand.seeds,Hint line above the field's hand bar in Seeds mode: every tap on an empty square plants this seed; {crop} = crop icon + name (nominative; hence the colon in Czech),Tap empty squares to plant {crop},Klepej na prázdná políčka a sázej: {crop},new,hf4316ba7
 field.hand.basket,Hint line above the field's hand bar in Basket mode: every tap on a ripe square harvests it,Tap ripe crops to harvest them,Klepej na zralou úrodu a sklízej ji,new,h2f3d357a
