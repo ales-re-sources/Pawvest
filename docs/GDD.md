@@ -149,8 +149,9 @@ Medal rules:
 - A finish slower than the Bronze threshold earns no medal and no medal or repeat Coins (the time still counts as a personal best); the
   first finish of a stage still pays the first-finish payout (§5) and every finish pays pet XP (§7.4).
 - A player's medal on a stage is the highest tier ever reached; it is never revoked, also not when thresholds are retuned.
-- After every finish a results popup shows: time, personal best (or "New record!"), the medal of this run, Coins paid (medal payout,
-  first-finish payout and repeat reward), and the threshold of the next medal not yet earned.
+- After every finish the results popup shows the time, personal best (or "New record!"), and the run's medal with its stars. The rewards
+  line combines all Coins paid and shows pet XP when pets gained it. The next medal goal shows its time limit. The first Gold shows
+  "All medals earned!".
 
 Limits are visible before and during a run:
 - **Score panel** (on arriving at a stage): all three limits, e.g. `★ 1:52  ★★ 1:17  ★★★ 0:56`; tiers already earned are gold. It shows
@@ -752,7 +753,8 @@ There is no Garden panel; each piece sits where it is used.
   finish gives 1 (once per UTC day); a rare-seed meter per stage (Bronze 1 / Silver 2 / Gold 3 points, doubled for the day's first finish
   there; 150 points = a seed in World 1, 300 in Worlds 2 and 3). The **seed pouch**: the day's first medal finish on each stage gives 1 / 2 / 3 seeds of the common crop
   planted last, up to the barn. **Scouting** (equipped pets): 15 min of aptitude XP per medal finish; the scouts' bonus (up to +50 %)
-  multiplies the meter points and at +50 % adds 1 pouch seed. The results popup lists every seed and the meter.
+  multiplies the meter points and at +50 % adds 1 pouch seed. The results popup lists the seed drops and shows the current progress
+  toward the stage's next rare seed as one percentage.
 - **Crows.** From the Garlic unlock. The UTC day has four 6-hour blocks, a quarter of them crow blocks on a fixed schedule, shown as a
   forecast in the barn panel (and the summary bubble within an hour). On the join settle, after Tending, every ripe common crop whose
   ripe time overlaps a crow block is rolled once (30 %); a lost roll eats it unless the strongest guard reaching the square wins its

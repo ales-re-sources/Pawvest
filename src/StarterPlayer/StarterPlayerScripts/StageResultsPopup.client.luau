@@ -1,6 +1,5 @@
--- Results popup after a finished run (docs/GDD.md §4–5): time, record, medal of the run, medal payout, first-finish
--- payout, repeat reward,
--- pet XP (§7.4), free egg of the first Gold (§7.2), rare seeds and the stage's rare-seed meter (E2a, players with the field), next goal,
+-- Results popup after a finished run (docs/GDD.md §4–5): time, personal best, medal of the run, total Coins and pet XP,
+-- free egg of the first Gold, seed drops and progress toward the next rare seed, next medal goal or first Gold celebration,
 -- and, on world stages, the rating row 👍 / 👎 (FB2: the same vote as the stage's rating sign, FeedbackRemotes.Rate; shown from the
 -- player attribute StageRatings; a tap restarts the popup's timer, the panel's tap-to-close skips it).
 -- Driven by the finish message StageTimerUpdate(-1, final, result); the GUI is built here, not in Studio.
@@ -26,6 +25,8 @@ local DIM = "#5A5A5A"
 local COLOR_THUMB = Color3.fromRGB(70, 70, 70)
 local COLOR_UP = StudStyle.Colors.Green
 local COLOR_DOWN = StudStyle.Colors.Red
+local COIN_HEX = StudStyle.Text.Ok:ToHex()
+local PET_XP_HEX = "B496FF"
 
 local popup = HudPopup.new("StageResults", {
 	displayOrder = 5,
@@ -39,21 +40,17 @@ local addLine = popup.Line
 local titleLabel = addLine("Title", 1, 20)
 local timeLabel = addLine("Time", 2, 40)
 local recordLabel = addLine("Record", 3, 18)
-local starsLabel = addLine("Stars", 4, 36)
-local medalLabel = addLine("Medal", 5, 18)
-local coinsLabel = addLine("Coins", 6, 22)
-local finishLabel = addLine("FirstFinish", 7, 18)
-local runLabel = addLine("RunReward", 8, 18)
-local petLabel = addLine("PetXp", 9, 16)
-local eggLabel = addLine("FreeEgg", 10, 16)
-local seedsLabel = addLine("RareSeeds", 11, 16)
-local meterLabel = addLine("Meter", 12, 14)
-local nextLabel = addLine("Next", 13, 16)
+local medalLabel = addLine("Medal", 4, 18)
+local rewardsLabel = addLine("Rewards", 5, 16)
+local eggLabel = addLine("FreeEgg", 6, 16)
+local seedsLabel = addLine("RareSeeds", 7, 16)
+local meterLabel = addLine("Meter", 8, 14)
+local nextLabel = addLine("Next", 9, 16)
 
 -- FB2: "Did you like it?" 👍 / 👎 (FeedbackRemotes.Rate); buttons on the panel take the tap, so it does not close the popup
 local rateRow = UiKit.Create("Frame", {
 	Name = "Rate",
-	LayoutOrder = 14,
+	LayoutOrder = 10,
 	Size = UDim2.new(1, -24, 0, 40),
 	BackgroundTransparency = 1,
 	Parent = popup.panel,
@@ -109,10 +106,6 @@ local function ratingOf(stageKey: string): number?
 	end)
 	return if ok and type(ratings) == "table" then ratings[stageKey] else nil
 end
-coinsLabel.TextColor3 = StudStyle.Text.Ok
-finishLabel.TextColor3 = StudStyle.Text.Ok
-runLabel.TextColor3 = StudStyle.Text.Ok
-petLabel.TextColor3 = Color3.fromRGB(180, 150, 255)
 eggLabel.TextColor3 = Color3.fromRGB(255, 215, 90)
 seedsLabel.TextColor3 = StudStyle.Text.Rare
 meterLabel.TextColor3 = Color3.fromRGB(230, 200, 140)
@@ -125,21 +118,21 @@ local function render(result)
 	recordLabel.Text = if result.newBest
 		then string.format('<font color="%s">%s</font>', MedalText.Gold, Locale.T("results.newRecord"))
 		else Locale.T("results.record", { time = TimeFormat.Format(result.best) })
-	starsLabel.Text = MedalText.Stars(result.medal, DIM)
-	medalLabel.Text = if result.medal > 0
+	local medalText = if result.medal > 0
 		then Locale.T("medal.label." .. StageConfig.Medals[result.medal].name)
 		else Locale.T("results.noMedal")
-	coinsLabel.Visible = result.coins > 0
-	coinsLabel.Text = Locale.T("results.coins", { count = result.coins })
-	local finishCoins = result.finishCoins or 0
-	finishLabel.Visible = finishCoins > 0
-	finishLabel.Text = Locale.T("results.firstFinish", { count = finishCoins })
-	local runCoins = result.runCoins or 0
-	runLabel.Visible = runCoins > 0
-	runLabel.Text = Locale.T("results.runReward", { count = runCoins, run = result.runsToday or 1 })
+	medalLabel.Text = string.format('<font size="24">%s</font>  %s', MedalText.Stars(result.medal, DIM), medalText)
+	local coins = (result.coins or 0) + (result.finishCoins or 0) + (result.runCoins or 0)
 	local petXp = result.petXp or 0
-	petLabel.Visible = petXp > 0 and (result.petsLeveled or 0) > 0
-	petLabel.Text = Locale.T("results.petXp", { xp = petXp, move = result.moveXp or 0 })
+	local rewards = {}
+	if coins > 0 then
+		table.insert(rewards, string.format('<font color="#%s">%s</font>', COIN_HEX, Locale.T("results.coins", { count = coins })))
+	end
+	if petXp > 0 and (result.petsLeveled or 0) > 0 then
+		table.insert(rewards, string.format('<font color="#%s">%s</font>', PET_XP_HEX, Locale.T("results.petXp", { xp = petXp })))
+	end
+	rewardsLabel.Visible = #rewards > 0
+	rewardsLabel.Text = table.concat(rewards, " · ")
 	local freeEgg = PetConfig.Eggs[result.freeEgg or ""]
 	eggLabel.Visible = freeEgg ~= nil
 	eggLabel.Text = if freeEgg then Locale.T("results.freeEgg", { egg = Locale.EggName(freeEgg) }) else ""
@@ -171,15 +164,13 @@ local function render(result)
 	end
 	seedsLabel.Visible = #lines > 0
 	seedsLabel.Text = table.concat(lines, "\n")
-	local meter = type(obby) == "table" and obby.meter
+	local meter = if type(obby) == "table" then obby.meter else nil
 	local meterCrop = meter and CropConfig.ById[meter.crop]
 	meterLabel.Visible = meterCrop ~= nil
-	local scout = type(obby) == "table" and type(obby.scout) == "number" and obby.scout or 0
 	meterLabel.Text = if meterCrop
-		then Locale.T(if scout > 0 then "results.meterScout" else "results.meter", {
+		then Locale.T("results.meter", {
 			icon = meterCrop.icon,
 			pct = math.floor(meter.points / meter.size * 100),
-			bonus = math.round(scout * 100),
 		})
 		else ""
 	if result.nextMedal and result.nextThreshold then
@@ -187,11 +178,12 @@ local function render(result)
 			medal = Locale.MedalName(StageConfig.Medals[result.nextMedal]),
 			time = TimeFormat.Format(result.nextThreshold),
 		})
-	elseif result.nextMedal then
-		nextLabel.Text = ""
-	else
+	elseif result.newMedal and result.medal == StageConfig.MedalIndex.Gold then
 		nextLabel.Text = Locale.T("results.allMedals")
+	else
+		nextLabel.Text = ""
 	end
+	nextLabel.Visible = nextLabel.Text ~= ""
 	rateRow.Visible = FeedbackConfig.Rated(stage) -- world stages only, like the signs
 	local rating = ratingOf(result.stageKey)
 	rateLabel.Text = Locale.T(if thanked then "results.rate.thanks" else "results.rate.prompt")

@@ -43,7 +43,7 @@ end
 
 -- Records a finished run that covered `studs` horizontal studs (RunDistance) and returns the result for the results
 -- popup, or nil if the profile is not loaded:
--- { stageKey, displayName, time, best, newBest, medal (this run), bestMedal, coins (medal payout), finishCoins
+-- { stageKey, displayName, time, best, newBest, medal (this run), newMedal (beat the stored tier), bestMedal, coins (medal payout), finishCoins
 --   (first-finish payout), runCoins (repeat reward), runsToday (medal finishes of this stage today, this one included),
 --   freeEgg? (egg id granted for the first Gold), petXp (XP each equipped pet received: medal or finish + movement),
 --   moveXp, petsLeveled (pets that
@@ -78,15 +78,16 @@ function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: nu
 	-- each tier pays once: only tiers above the best medal so far are paid
 	local medal = StageConfig.EvaluateMedal(stage, elapsed)
 	local previousMedal = profile.Medals[stageKey] or 0
+	local newMedal = medal > previousMedal
 	local coins = 0
-	if medal > previousMedal then
+	if newMedal then
 		profile.Medals[stageKey] = medal
 		player:SetAttribute(StageConfig.MedalAttribute(stage), medal)
 		coins = CoinRewards.Grant(player, StageConfig.Payout(stage, previousMedal, medal), "medal") or 0
 	end
 	-- medals are never revoked (except by the admin reset), so the first Gold happens once per stage
 	local freeEgg = nil
-	if medal == GOLD and previousMedal < GOLD and PetService.GrantFreeEgg(player, GOLD_EGG) then
+	if newMedal and medal == GOLD and PetService.GrantFreeEgg(player, GOLD_EGG) then
 		freeEgg = GOLD_EGG
 	end
 
@@ -103,11 +104,11 @@ function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: nu
 	local petXp = (PetConfig.MedalXp[medal] or PetConfig.FinishXp) + moveXp
 	local petsLeveled = PetService.AddXP(player, petXp, "obby")
 
-	if medal > previousMedal or firstFinish then
+	if newMedal or firstFinish then
 		-- a new medal (and its free egg) or the first-finish payout is saved at once; run counts follow later
 		task.spawn(PlayerProfile.Save, player)
 	end
-	if medal > previousMedal then
+	if newMedal then
 		task.spawn(StarBoard.Sync, player) -- the hub "most stars" ranking follows the medals
 	end
 
@@ -120,6 +121,7 @@ function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: nu
 		best = profile.BestTimes[stageKey],
 		newBest = newBest,
 		medal = medal,
+		newMedal = newMedal,
 		bestMedal = bestMedal,
 		coins = coins,
 		finishCoins = finishCoins,
