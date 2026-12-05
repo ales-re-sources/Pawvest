@@ -24,6 +24,9 @@ local TweenService = game:GetService("TweenService")
 
 local CropConfig = require(ReplicatedStorage:WaitForChild("CropConfig"))
 local HuntConfig = require(ReplicatedStorage:WaitForChild("HuntConfig"))
+if not require(ReplicatedStorage:WaitForChild("ReleaseConfig")).On("BushHunt") then
+	return -- not released: HuntService hides the scene and makes no remotes
+end
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
 local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
 local StudStyle = require(ReplicatedStorage:WaitForChild("StudStyle"))

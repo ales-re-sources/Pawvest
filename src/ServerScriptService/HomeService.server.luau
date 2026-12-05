@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local StageConfig = require(ReplicatedStorage.StageConfig)
+local ReleaseConfig = require(ReplicatedStorage.ReleaseConfig)
 local GardenPlots = require(ServerScriptService.GardenPlots)
 local Remotes = require(ServerScriptService.Remotes)
 local RateLimit = require(ServerScriptService.RateLimit)
@@ -69,7 +70,7 @@ goHomeEvent.OnServerEvent:Connect(function(player)
 end)
 
 goStageEvent.OnServerEvent:Connect(function(player, stageKey)
-	if type(stageKey) ~= "string" then
+	if type(stageKey) ~= "string" or not ReleaseConfig.On("StagePanel") then
 		return
 	end
 	local stage = StageConfig.ByKey[stageKey]

@@ -26,8 +26,29 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local HuntConfig = require(ReplicatedStorage.HuntConfig)
+local ReleaseConfig = require(ReplicatedStorage.ReleaseConfig)
+
+-- Not released (ReleaseConfig.BushHunt): the hunts' scene and the hub signs go to ServerStorage, so no player sees or reaches them,
+-- and no remotes are made (HuntClient stops by the same switch).
+if not ReleaseConfig.On("BushHunt") then
+	local function hide(parent: Instance?, name: string?)
+		local instance = parent and name and parent:FindFirstChild(name)
+		if instance then
+			instance.Parent = ServerStorage
+		end
+	end
+	local start = workspace:FindFirstChild("StartLocation")
+	hide(start, "ObbySign")
+	for _, hunt in HuntConfig.Hunts do
+		hide(workspace, hunt.folder)
+		hide(start, hunt.hubPortal)
+	end
+	return
+end
+
 local Locale = require(ReplicatedStorage.Locale)
 local Num = require(ReplicatedStorage.Num)
 local PetConfig = require(ReplicatedStorage.PetConfig)

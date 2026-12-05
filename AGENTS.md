@@ -35,6 +35,7 @@ a vault part), `tools/kit_coplanar_audit.luau` (z-fighting audit, STAGES.md → 
 
 **Workflow:** milestone by milestone per ROADMAP (design check → scope with hard acceptance checks → implement → Studio validation → status +
 commit). Status levels (Implemented / Studio-validated / Live-validated) change only after validation.
+Player-facing content that must not ship yet goes behind a `ReleaseConfig` switch (off when published, on in Studio; ROADMAP → Release switches).
 
 **Keeping docs small** (this file loads into every session): AGENTS.md holds only rules that apply to most tasks. Docs hold the design as
 built and the *why* of decisions, not history: no dated change logs, validation logs or iteration stories (git keeps those). A finished
