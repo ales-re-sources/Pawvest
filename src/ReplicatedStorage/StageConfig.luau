@@ -567,7 +567,7 @@ end
 -- (tools/stage_thumbs.luau); SPT<n> replaces one with its curated shot. Sources: docs/art/stages/.
 StageConfig.Thumbs = {
 	Stage1 = "rbxassetid://100862564463386",
-	Stage2 = "rbxassetid://115952317165490",
+	Stage2 = "rbxassetid://128863250796003",
 	Stage3 = "rbxassetid://74262318719137",
 	Stage4 = "rbxassetid://127092810850010",
 	Stage5 = "rbxassetid://99870805121143",

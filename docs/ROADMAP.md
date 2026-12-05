@@ -168,11 +168,11 @@ pre-FM3 publish (the user, 2026-12-05: `ReleaseConfig` `StagePanel` on).
   `tools/thumb_art.ps1 -Mode compose -Frame <jpg> [-Crop x,y,w,h] -Out docs/art/stages/stage<n>.jpg -Size 640x360` (shooting from
   further back and cropping is a zoom: a close wide-angle camera cuts the nearest part off); serve `docs/art/stages` on localhost
   (`python -m http.server`) and MCP `upload_image` the URLs. SP0 hand-set Stage 10, 11 and 14 (the auto camera saw a blank wall or
-  stood too close). Done: Stage 1 (the conveyors, the course climbing to the Finish behind).
+  stood too close). Done: Stage 1 (the conveyors, the course climbing to the Finish behind), Stage 2 (the three choice bays).
 
 | Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Thumb | curated | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto |
+| Thumb | curated | curated | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto | auto |
 
 ### PL — Field pet life (client only; started 2026-11-27, the user)
 Target: a pet placed on the field looks alive instead of a static model, and later shows what its job is doing. Constraints: field pets
