@@ -82,7 +82,7 @@ return {
 	["results.runRewards"] = "Odměny za dokončení",
 	["results.freeEgg"] = "🎁 {egg} → do inkubátoru",
 	["results.seedDrop"] = { "{icon} {crop} · +{count} semínko", "{icon} {crop} · +{count} semínka", "{icon} {crop} · +{count} semínek" },
-	["results.meter"] = "{icon} Další vzácné semínko · {world} · {pct} %",
+	["results.meter"] = "{icon} Další vzácné semínko · {pct} %",
 	["results.pouchFull"] = "Stodola je plná · Některá semínka se nevešla",
 	["results.next"] = "Další cíl: {medal} pod {time}",
 	["results.rate.prompt"] = "Bavilo tě to?",

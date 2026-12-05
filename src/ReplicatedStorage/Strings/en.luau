@@ -82,7 +82,7 @@ return {
 	["results.runRewards"] = "Run rewards",
 	["results.freeEgg"] = "🎁 {egg} → Incubator",
 	["results.seedDrop"] = { "{icon} {crop} · +{count} seed", "{icon} {crop} · +{count} seeds" },
-	["results.meter"] = "{icon} Next {world} rare seed · {pct}%",
+	["results.meter"] = "{icon} Next rare seed · {pct}%",
 	["results.pouchFull"] = "Barn full · Some seeds didn’t fit",
 	["results.next"] = "Next: {medal} under {time}",
 	["results.rate.prompt"] = "Did you like it?",
