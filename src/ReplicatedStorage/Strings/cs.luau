@@ -247,7 +247,7 @@ return {
 	["hatchery.reveal.ok"] = "Super!",
 	["hatchery.reveal.hatching"] = "Líhne se…",
 	["hatchery.reveal.skip"] = "Přeskočit »",
-	["hatchery.reveal.perk.Cuteness"] = "{bonus} mincí při doprovodu",
+	["hatchery.reveal.perk.Cuteness"] = "Když tě doprovází, získáváš víc mincí",
 	["hatchery.reveal.perk.Tending"] = "Sklízí a znovu sází, když ho dáš na pole",
 	["hatchery.reveal.perk.PestControl"] = "Na poli plaší vrány, když jsi pryč",
 	["hatchery.reveal.perk.Scouting"] = "Když tě doprovází, pomáhá ti rychleji získat vzácná semínka",

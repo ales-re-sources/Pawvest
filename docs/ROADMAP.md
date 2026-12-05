@@ -119,7 +119,7 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   25 %). Built and Studio-validated before 2026-12-10, **published only after the FM3 campaigns end**. Acceptance: BUSH_HUNT §9.
   **Difficulty labels on the hub (the user, 2026-12-02):** each game's portal says how hard it is: **Obby · Hard** as the obby's
   route sign (the Tutorial portal keeps its own name, so the gentle Tutorial does not read as hard), **Bush Hunt · Easy**; the **Medium** game is planned as Hunt 3, Shifting Hedges (BUSH_HUNT §11). The Water Garden
-  (`Hunt2`, BUSH_HUNT §10) prototype is built (one switch, two water channels, one crossing each; entry from Level 1's walled garden) and
+  (`Hunt2`, BUSH_HUNT §10) prototype is built (one switch, two water channels, one crossing each; walked into through Level 1's back gate, which opens with its chest) and
   desktop-validated. **Next:** the phone emulator, then watch phone players after the first press. A later FM3-style ad test may add a hunt image.
 - **Ad lessons:** an ad image must show what a new player reaches in the first minutes. A2 (Stage 14 at night) got the most clicks but
   the fewest plays per impression (click → play 3.8 % against 10–13 % for the garden images); high contrast wins clicks. Ads Manager

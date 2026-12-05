@@ -247,7 +247,7 @@ return {
 	["hatchery.reveal.ok"] = "[!! Gřěáť! ~~ !!]",
 	["hatchery.reveal.hatching"] = "[!! Háťčhíňg… ~~~~ !!]",
 	["hatchery.reveal.skip"] = "[!! Škíp » ~~ !!]",
-	["hatchery.reveal.perk.Cuteness"] = "[!! {bonus} Čöíňš whílě íť föllöwš ýöů ~~~~~~~~~~~ !!]",
+	["hatchery.reveal.perk.Cuteness"] = "[!! Ěářň möřě Čöíňš whílě íť föllöwš ýöů ~~~~~~~~~~~~~~ !!]",
 	["hatchery.reveal.perk.Tending"] = "[!! Hářvěšťš áňď řěpláňťš whěň pláčěď öň ýöůř fíělď ~~~~~~~~~~~~~~~~~~~ !!]",
 	["hatchery.reveal.perk.PestControl"] = "[!! Öň ýöůř fíělď íť ščářěš öff čřöwš whílě ýöů’řě áwáý ~~~~~~~~~~~~~~~~~~~~ !!]",
 	["hatchery.reveal.perk.Scouting"] = "[!! Hělpš ýöů ěářň řářě šěěďš fášťěř whílě föllöwíňg ýöů ~~~~~~~~~~~~~~~~~~~~~ !!]",

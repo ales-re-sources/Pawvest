@@ -11,10 +11,12 @@
 --                    "search" { bush, right } | "press" { step } | "open" { kind = "first" | "daily" | "none", coins, seeds? = { crop, count } };
 --                    reasons: "far" (too far from the bush / switch / chest), "state" (no run, wrong phase, profile not loaded),
 --                    "unknown" (not a bush of the hunt)
--- A run starts at the hunt's portal (Hunt1: the hub's HuntPortal.Portal; Hunt2: WaterPortal in Hunt1's walled garden, only after a
--- Hunt1 clear; via StageScripts.Portal): the character lands on the hunt's Arrival and the server rolls one spot per step (never the
--- previous run's spot of that step; a `byGroup` step rolls its group first). It ends with a reason for telemetry (Telemetry.HuntRun):
---   "found" the chest was opened (the run stays as phase "done" while the player is on the island, so the gate stays open)
+-- A run starts at the hunt's hub portal (Hunt1: HuntPortal.Portal, via StageScripts.Portal; the character lands on the Arrival) or, for
+-- a hunt with `after` (Hunt2), when the character walks into its Area: from the earlier hunt's back gate once that run's chest is open
+-- (the run is handed over), or without a run after a clear of the earlier hunt. The server rolls one spot per step (never the previous
+-- run's spot of that step; a `byGroup` step rolls its group first). It ends with a reason for telemetry (Telemetry.HuntRun):
+--   "found" the chest was opened (the run stays as phase "done" while the player is on the island, so the gates stay open; walking
+--           on into the next hunt replaces it, already logged)
 --   "exit"  the ExitPortal (behind the chest) or the LeavePortal (behind the arrival) took the player back to the hub    "home" the character is outside HuntConfig.InArea (Home button,
 --   respawn, a fall) for a 1 s sample    "quit" the player left the game
 -- Rewards: profile Hunts[huntId] = { Clears, LastDay (UTC day) }: the first clear pays HuntConfig firstClear (Coins + seeds), the first
@@ -228,6 +230,20 @@ local function chestBase(hunt): BasePart?
 	return if base and base:IsA("BasePart") then base else nil
 end
 
+-- Whether the player has cleared hunt `huntId` at least once (the profile is loaded).
+local function hasCleared(player: Player, huntId: string): boolean
+	local profile = PlayerProfile.Get(player)
+	local entry = profile and type(profile.Hunts) == "table" and profile.Hunts[huntId]
+	return type(entry) == "table" and Num.Whole(entry.Clears, 1e9) and entry.Clears > 0
+end
+
+-- A run starts on the island: a running stage timer is cancelled (like leaving a stage), the score panel shows the hunt
+local function enterHunt(player: Player, hunt)
+	TimerHandler.ResetTimer(player)
+	startRun(player, hunt)
+	TimerHandler.UpdateScorePanel(player, PANEL_KEY)
+end
+
 -- Remotes ---------------------------------------------------------------------------------------------------------------------
 
 remotes.Search.OnServerEvent:Connect(function(player: Player, bushId: any)
@@ -385,11 +401,36 @@ local function checkCrossed(player: Player, run: Run, root: BasePart)
 	end
 end
 
--- Once a second: a player whose character is outside the island's Area (Home button, respawn, a fall) or has been gone for a few
--- seconds has left; the run ends "home".
+-- The hunt with `after` whose Area the character has walked into, if that starts its run: a run of the earlier hunt whose chest is
+-- open (came through the back gate), or no run and a clear of the earlier hunt (walked back and in again).
+local function walkedInto(player: Player, run: Run?, position: Vector3): any?
+	for _, hunt in HuntConfig.Hunts do
+		if hunt.after and not (run and run.hunt == hunt) and HuntConfig.InArea(hunt, position) then
+			if run then
+				if run.hunt.id == hunt.after.hunt and run.phase == "done" then
+					return hunt
+				end
+			elseif hasCleared(player, hunt.after.hunt) then
+				return hunt
+			end
+		end
+	end
+	return nil
+end
+
+-- Once a second: a character that walked into a hunt with `after` starts its run; a player whose character is outside the run's
+-- island Area (Home button, respawn, a fall) or has been gone for a few seconds has left: the run ends "home".
 task.spawn(function()
 	while true do
 		task.wait(SAMPLE_INTERVAL)
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local walked = root and root:IsA("BasePart") and walkedInto(player, runs[player], root.Position)
+			if walked then
+				enterHunt(player, walked)
+			end
+		end
 		for player, run in runs do
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -462,10 +503,10 @@ local function setUpSigns(hunt)
 		writeSign(waitPath(workspace, { hunt.folder, "Sign", "Board", "Gui" }), hunt.titleKey, hunt.difficultyKey)
 	end)
 	if hunt.after then
-		-- the arch over the portal in the earlier hunt's walled garden
+		-- the board over the back gate in the earlier hunt's walled garden
 		local earlier = HuntConfig.Hunts[hunt.after.hunt]
 		task.spawn(function()
-			writeSign(waitPath(workspace, { earlier.folder, hunt.after.portal, "Gui" }), hunt.titleKey, hunt.difficultyKey)
+			writeSign(waitPath(workspace, { earlier.folder, hunt.after.gate, "Board", "Gui" }), hunt.titleKey, hunt.difficultyKey)
 		end)
 	end
 	if not hunt.hubPortal then
@@ -481,53 +522,34 @@ local function setUpSigns(hunt)
 	end)
 end
 
--- Whether the player has cleared hunt `huntId` at least once (the profile is loaded).
-local function hasCleared(player: Player, huntId: string): boolean
-	local profile = PlayerProfile.Get(player)
-	local entry = profile and type(profile.Hunts) == "table" and profile.Hunts[huntId]
-	return type(entry) == "table" and Num.Whole(entry.Clears, 1e9) and entry.Clears > 0
-end
-
--- The hunt's portal starts the run (the character lands on Arrival): the hub portal, or (`after`) a portal in the earlier hunt's
--- walled garden that opens after a clear of it; the ExitPortal / LeavePortal end it and return to the hub (in front of the Bush
--- Hunt's hub portal).
+-- The hub portal starts a run of a hunt without `after` (the character lands on Arrival; a hunt with `after` is walked into);
+-- the ExitPortal / LeavePortal (the latter only where there is an Arrival) end it and return to the hub (in front of the Bush Hunt's
+-- hub portal).
 local function setUpPortals(hunt)
 	local start = workspace:WaitForChild("StartLocation", SCENE_WAIT)
 	local hubPortal = start and waitPath(start, { HuntConfig.Default.hubPortal, "Portal" })
 	if not (hubPortal and hubPortal:IsA("BasePart")) then
 		return
 	end
-	local entry: Instance? = hubPortal
-	local allow = nil
-	if hunt.after then
-		entry = waitPath(workspace, { HuntConfig.Hunts[hunt.after.hunt].folder, hunt.after.portal })
-		allow = function(player: Player): boolean
-			return hasCleared(player, hunt.after.hunt)
-		end
+	if not hunt.after then
+		StageScripts.Portal(hubPortal, {
+			destination = function()
+				local folder = workspace:FindFirstChild(hunt.folder)
+				local arrival = folder and folder:FindFirstChild("Arrival")
+				if not (arrival and arrival:IsA("BasePart")) then
+					warn("HuntService: Workspace." .. hunt.folder .. ".Arrival is missing")
+					return nil
+				end
+				return arrival.CFrame + Vector3.new(0, 4, 0)
+			end,
+			onTeleport = function(player)
+				enterHunt(player, hunt)
+			end,
+		})
 	end
-	if not (entry and entry:IsA("BasePart")) then
-		return
-	end
-	StageScripts.Portal(entry, {
-		allow = allow,
-		destination = function()
-			local folder = workspace:FindFirstChild(hunt.folder)
-			local arrival = folder and folder:FindFirstChild("Arrival")
-			if not (arrival and arrival:IsA("BasePart")) then
-				warn("HuntService: Workspace." .. hunt.folder .. ".Arrival is missing")
-				return nil
-			end
-			return arrival.CFrame + Vector3.new(0, 4, 0)
-		end,
-		onTeleport = function(player)
-			TimerHandler.ResetTimer(player) -- a running stage timer is cancelled, like leaving a stage
-			startRun(player, hunt)
-			TimerHandler.UpdateScorePanel(player, PANEL_KEY)
-		end,
-	})
 
-	-- ExitPortal behind the chest, LeavePortal behind the arrival (gives up a run that is still going)
-	for _, name in { "ExitPortal", "LeavePortal" } do
+	-- ExitPortal beside the chest, LeavePortal behind the arrival (gives up a run that is still going)
+	for _, name in if hunt.after then { "ExitPortal" } else { "ExitPortal", "LeavePortal" } do
 		task.spawn(function()
 			local exitPortal = waitPath(workspace, { hunt.folder, name })
 			if not (exitPortal and exitPortal:IsA("BasePart")) then

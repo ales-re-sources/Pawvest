@@ -1,6 +1,6 @@
 -- WorldGatePanel (docs/GDD.md §3 "World gate stage panel"; ROADMAP → SP): walking up to a hub world gate slides a panel in from
--- the right edge; walking away slides it out. No buttons and no input sink: a look into the world and one reason per stage to
--- play it again. One row per stage of the world (same parts and sizes in every state): thumbnail (lock / own Top-10 rank tag),
+-- the right edge; walking away slides it out. A look into the world and one reason per stage to play it again; clicking a row
+-- travels to that stage's gate (remote GoStage, HomeService) once the world is open, else the rows do not react. One row per stage of the world (same parts and sizes in every state): thumbnail (lock / own Top-10 rank tag),
 -- name with medal stars, a facts line (own best, record) and one goal line, the first that applies: locked → how it opens;
 -- never finished → the Bronze time; below Gold → the next medal and the gap; Gold, not in the Top 10 → the #10 time and the
 -- gap (or a free place); in the Top 10 → the gap to the next place up; #1 → the record is yours.
@@ -22,6 +22,7 @@ local ChallengeCoinConfig = require(ReplicatedStorage:WaitForChild("ChallengeCoi
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
 
 local player = Players.LocalPlayer
+local goStageEvent = ReplicatedStorage:WaitForChild("GoStage")
 local create = UiKit.Create
 
 local OPEN_RADIUS = 14 -- studs from a gate's portal (the gates stand ~23 studs apart on the hub's arc)
@@ -29,6 +30,8 @@ local CLOSE_RADIUS = 18
 local CHECK_SECONDS = 0.2
 local SLIDE = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local COLOR = StudStyle.Colors.Blue
+local ROW_COLOR = StudStyle.Shade(COLOR, 0.6)
+local ROW_HOVER = StudStyle.Shade(COLOR, 0.85)
 local UNEARNED = "#5A6270"
 local SEP = "  ·  "
 
@@ -56,7 +59,7 @@ local gui = create("ScreenGui", {
 
 local panel = create("Frame", {
 	Name = "Panel",
-	AnchorPoint = Vector2.new(0, 0),
+	AnchorPoint = Vector2.new(1, 0), -- by the right edge: a change of the fit scale does not move it
 	Active = false,
 	Visible = false,
 }, {
@@ -84,6 +87,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 -- ---- rows (built once per world shown; the same parts in every state) ----
 local rows = {} -- list of { stage, thumb, tag, lock, name, facts, goal }
+local travelOpen = false -- the shown world is open for the player, so its rows can be clicked
 
 local function buildRows(world, size)
 	for _, row in rows do
@@ -91,8 +95,10 @@ local function buildRows(world, size)
 	end
 	rows = {}
 	for order, stage in StageConfig.StagesOfWorld(world.index) do
-		local frame = create("Frame", {
+		local frame = create("TextButton", {
 			Name = "Row_" .. stage.folder,
+			Text = "",
+			AutoButtonColor = false,
 			LayoutOrder = 10 + order,
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
@@ -105,7 +111,20 @@ local function buildRows(world, size)
 			}),
 		})
 		StudStyle.Row(frame, "WorldGatePanel")
-		frame.BackgroundColor3 = StudStyle.Shade(COLOR, 0.6)
+		frame.BackgroundColor3 = ROW_COLOR
+		frame.MouseEnter:Connect(function()
+			if travelOpen then
+				frame.BackgroundColor3 = ROW_HOVER
+			end
+		end)
+		frame.MouseLeave:Connect(function()
+			frame.BackgroundColor3 = ROW_COLOR
+		end)
+		frame.Activated:Connect(function()
+			if travelOpen then
+				goStageEvent:FireServer(stage.key)
+			end
+		end)
 
 		local thumb = create("ImageLabel", {
 			Name = "Thumb",
@@ -276,6 +295,7 @@ local function render()
 		found += f
 		total += t
 	end
+	travelOpen = StageConfig.AnyUnlocked(player, StageConfig.StagesOfWorld(world.index))
 	title.Text = Locale.WorldName(world)
 	local stars = string.format("<font color=\"%s\">★</font> %d/%d", MedalText.Gold, StageConfig.WorldStars(medals, world.index), StageConfig.MaxWorldStars(world.index))
 	summary.Text = if total > 0 then stars .. SEP .. Locale.T("faces.coinsFound", { found = found, total = total }) else stars
@@ -302,18 +322,22 @@ local slideTween = nil
 local fitScale = create("UIScale", { Name = "Fit", Parent = panel })
 local MIN_SCALE = 0.6
 local MARGIN = 10
+-- px kept free on the right of a phone: its jump button sits there, under the rows, which take taps
+local PHONE_INSET = 105
 
 local function topOffset(): number
 	return if layout.compact then 8 else 12
 end
 
 local function placements()
-	local inset = 12
-	local shown = UDim2.new(1, -(math.ceil(size.width * fitScale.Scale) + inset), 0, topOffset())
-	local hidden = UDim2.new(1, 20, shown.Y.Scale, shown.Y.Offset)
+	local inset = if layout.compact then PHONE_INSET else 12
+	local shown = UDim2.new(1, -inset, 0, topOffset())
+	local hidden = UDim2.new(1, size.width + 20, shown.Y.Scale, shown.Y.Offset)
 	return shown, hidden
 end
 
+-- Only ever shrinks: wrapped text measures differently at each scale, so growing again can flip between two scales forever
+-- (World 3 on a phone). refit() starts over from full size when the content or the screen changes as a whole.
 local function fit()
 	local current = fitScale.Scale
 	local natural = panel.AbsoluteSize.Y / current
@@ -322,17 +346,18 @@ local function fit()
 	end
 	local available = gui.AbsoluteSize.Y - topOffset() - MARGIN
 	local wanted = math.clamp(available / natural, MIN_SCALE, 1)
-	if math.abs(wanted - current) > 0.01 then
+	if wanted < current - 0.01 then
 		fitScale.Scale = wanted
-	end
-	-- the shown place depends on the scaled width; a slide in progress ends there on its own
-	if shownWorld and not (slideTween and slideTween.PlaybackState == Enum.PlaybackState.Playing) then
-		panel.Position = (placements())
 	end
 end
 panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	task.defer(fit)
 end)
+
+local function refit()
+	fitScale.Scale = 1
+	task.defer(fit) -- the height may not change, and then nothing else asks
+end
 
 local function applySize()
 	layout = HudLayout.Get(gui)
@@ -349,7 +374,7 @@ local function applySize()
 	end
 	local shown, hidden = placements()
 	panel.Position = if shownWorld then shown else hidden
-	task.defer(fit)
+	refit()
 end
 
 local function slide(open: boolean)
@@ -362,12 +387,7 @@ local function slide(open: boolean)
 	end
 	slideTween = TweenService:Create(panel, SLIDE, { Position = if open then shown else hidden })
 	slideTween.Completed:Connect(function(state)
-		if state ~= Enum.PlaybackState.Completed then
-			return
-		end
-		if open then
-			fit() -- the rows of a newly shown world may have changed the scale while sliding
-		else
+		if state == Enum.PlaybackState.Completed and not open then
 			panel.Visible = false
 		end
 	end)
@@ -383,6 +403,7 @@ local function show(world)
 	if world then
 		buildRows(world, size)
 		render()
+		refit()
 		if not wasOpen then
 			local _, hidden = placements()
 			panel.Position = hidden

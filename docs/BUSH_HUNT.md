@@ -40,11 +40,12 @@ times or restarts the player.
 - **Five landmarks**, 30–40 studs apart, each with 3–4 bushes (about 18 bushes): a crooked apple tree, an overturned wheelbarrow, a
   frog pond, a beehive, an old well. Each has its own silhouette and colour (readable on a phone from across the garden); blocky Stud
   style like the rest of the island.
-- **As built:** 128 × 208 studs (garden 116 × 136 inside the hedges, the walled garden on a terrace behind), centre (-885, -915);
-  the chest on a stepped dais under a light beam, seen over the gate from the entrance. Invisible walls above the walled garden's
-  walls and gate reach 72 studs over the ground (no way in from the apple tree with triple jump + dash); the `Area` box is 200 tall
-  so a high jump never counts as leaving. Hedges, walls and paths are offset by hundredths of a stud where they meet (no z-fighting:
-  `tools/kit_coplanar_audit.luau` with `STATIC_ROOT = "BushHunt"` says clean, bottoms on the ground aside).
+- **As built:** 128 × 208 studs (garden 116 × 136 inside the hedges, the walled garden on a terrace behind), centre (-885, -915); the
+  chest on a stepped dais under a light beam, seen over the gate from the entrance. The dais is walked up without a jump: six tiers of
+  1.2 studs with 1.5-stud treads (a 2.5-stud step needed a jump; four low tiers would hide the chest behind the front wall). Invisible
+  walls above the walled garden's walls and gate reach 72 studs over the ground (no way in from the apple tree with triple jump + dash);
+  the `Area` box is 200 tall so a high jump never counts as leaving. Hedges, walls and paths are offset by hundredths of a stud where
+  they meet (no z-fighting: `tools/kit_coplanar_audit.luau` with `STATIC_ROOT = "BushHunt"` says clean, bottoms on the ground aside).
 - **Entrance:** arrival pad, a sign with the name and **Easy**, the view across the garden to the walled garden's gate and the chest
   behind it. **Exit:** a portal back to the hub inside the walled garden, and a leave portal behind the arrival pad (gives up the run); the hub
   return lands in front of the Bush Hunt portal.
@@ -130,8 +131,8 @@ times or restarts the player.
 - `HuntRun` and `Quit` (`hunt`) logged with the right fields (`TelemetryDebug`); no errors or warnings; economy and strings checks pass.
 
 ## 10. Next: the Water Garden (`Hunt2`, prototype built)
-*Prototype: Implemented, Studio-validated on desktop (2026-12-05); the phone emulator, the three questions with players, a second client
-and the refusal without a Level 1 clear (reviewed in code; the live test profile has clears) not yet checked.*
+*Prototype: Implemented, Studio-validated on desktop (2026-12-05), the walk-on entry through Level 1's back gate included; the phone
+emulator, the three questions with players and a second client not yet checked.*
 Level 1 teaches *my pet can find something*. Level 2 gives the player a discovery of their own: *I know where to look next*. It is
 still playable by someone who has just learned to move and tap Search.
 
@@ -154,8 +155,11 @@ If so, Level 2 has earned its second discovery.
 - **Private to each player,** like the switch and gate now: one player lowers their bridge while another still solves the first
   clue. The water and the bridge are client-local parts (a scrolling texture and splash particles, not Terrain water, which cannot
   differ per player). Known artefact, as at the Key Vault gate: others may see a player cross on a bridge that is up in their view.
-- **Reached from Level 1's chest.** The chest pays at once, then offers Home, Again (the easy hunt) and the Water Garden (open
-  after one Level 1 clear). The Water Garden can lie behind Level 1's walled garden, so its back gate continues the walk.
+- **Reached by walking on from Level 1's chest.** Opening the chest pays at once and swings Level 1's **back gate** open (in this
+  player's view only, like the front gate), straight behind the chest, so the player faces it when the lid opens. Beyond it a
+  wooden bridge runs down over the sea to the Water Garden's entrance; walking in starts the Water Garden run. A portal on a side wall
+  was easy to miss; a gate that opens in front of you is not, and it never needs a refusal (it opens only with the clear). Home stays
+  one tap away (the exit portal beside the dais, the Home button). The same back-gate step can later chain more hunts (the ladder, §11).
 - Its own stored id `Hunt2` and profile entry; rewards and the daily repeat like Level 1's, a little higher (economy check when built).
 
 **Prototype scope:** one switch, two channels, one crossing per channel, the reeds; no hazards. Watch on a phone with the sound off:
@@ -168,26 +172,30 @@ If so, Level 2 has earned its second discovery.
 
 **Build (prototype scope):**
 - *Scene:* its own island `Workspace.WaterGarden` north of the Bush Hunt island, started as a copy of it (perimeter, entrance, sign,
-  leave portal, walled garden, gate, chest, exit portal) with a new middle: a meadow with three landmarks (copies of Level 1's, 3
-  bushes each) along a dry main stream; the stream runs to a fork with a waterwheel; from the fork a dry moat runs west and east across
-  the island, one channel each way, each with a folded footbridge and, beyond it, a reed bed (4 reed clumps) in front of the walled
-  garden. The water, the bridges and the wheel are authored wet / lowered (so Studio shows them); every client shows them dry / raised
-  until its own run sends the water.
-- *Entry:* a **Water Garden** portal inside Level 1's walled garden (next to the exit portal); the server refuses it without a Level 1
-  clear. No hub portal in the prototype.
+  walled garden, gate, chest, exit portal; no arrival pad or leave portal: the bridge lands at its entrance) with a new middle: a meadow
+  with three landmarks (copies of Level 1's, 3 bushes each) along a dry main stream; the stream runs to a fork with a waterwheel; from
+  the fork a dry moat runs west and east across the island, one channel each way, each with a folded footbridge and, beyond it, a reed
+  bed (4 reed clumps) in front of the walled garden. The water, the bridges and the wheel are authored wet / lowered (so Studio shows
+  them); every client shows them dry / raised until its own run sends the water.
+- *Entry:* Level 1's **back gate** (`BushHunt.NextGate`, in the walled garden's north wall behind the chest, the board over it signed
+  **Water Garden · Easy**) and a bridge (`BushHunt.NextBridge`, from the terrace down to the Water Garden's entrance plaza; Level 1's
+  `Area` reaches over it, so the walk is still in Level 1). The client swings the back gate open with the chest, like the front gate
+  with the last switch. The server hands the run over when the character enters the Water Garden's `Area`: a Level 1 run that has opened
+  its chest (already logged `found`) is replaced by a new Water Garden run; a player there without a run who has cleared Level 1 (walked
+  back and in again) also gets one. No hub portal in the prototype.
 - *Code:* a hunt is a chain of steps (Level 1 = one step): the server rolls one hiding spot per step at the start (Level 2's second step:
   a channel first, then one of its reeds); pressing a switch that is not the last starts the next step. Hints restart per step; the
   second step holds the guide back `hold` seconds.
-- *Checks (Studio, desktop and the phone emulator):* Level 1 plays as before (one step, the gate opens, the chest pays). Level 1's chest
-  garden portal opens the Water Garden after a clear and refuses without one. First switch: the water runs from the sluice down the main
-  stream, spins the wheel and fills one channel; that channel's bridge lowers; the other stays dry and up; the water keeps flowing. The
-  guide holds back ~9 s, then leads over the bridge; level 2 waits beyond the bridge, level 3 noses the right reeds. The second switch
-  opens the gate for this player only; the chest pays Hunt2's first clear once, then the daily repeat. Both channels seen over a few runs.
-  `HuntRun` for Hunt2 with the second step's fields. No errors or warnings; `loc.py` checks pass.
+- *Checks (Studio, desktop and the phone emulator):* Level 1 plays as before (one step, the gate opens, the chest pays). Opening Level
+  1's chest swings its back gate open for this player only; walking over the bridge into the Water Garden starts its run (the guide
+  follows). First switch: the water runs from the sluice down the main stream, spins the wheel and fills one channel; that channel's
+  bridge lowers; the other stays dry and up; the water keeps flowing. The guide holds back ~9 s, then leads over the bridge; level 2
+  waits beyond the bridge, level 3 noses the right reeds. The second switch opens the gate for this player only; the chest pays Hunt2's
+  first clear once, then the daily repeat. Both channels seen over a few runs. `HuntRun` for Hunt2 with the second step's fields. No
+  errors or warnings; `loc.py` checks pass.
 - *As built:* the north bank is hedges with an invisible wall above them (`Barrier.BankWall`), so the only way to the reeds is a lowered
   bridge (a raised one stands in its hedge gap). The moat is shallow (bed 1.6 below the ground): the guide finds its ground with a ray from
-  1.5 studs above its own, so it cannot climb out of anything deeper. The Water portal refuses silently (no toast): only a player who
-  opens Level 1's gate for the first time and skips the chest meets it.
+  1.5 studs above its own, so it cannot climb out of anything deeper.
 
 ## 11. Later: growing the hunt
 **Five settings.** Each new hunt changes one or two, so each adds one new idea; the pet's hint escalation stays in every hunt (the

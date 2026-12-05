@@ -247,7 +247,7 @@ return {
 	["hatchery.reveal.ok"] = "Great!",
 	["hatchery.reveal.hatching"] = "Hatching…",
 	["hatchery.reveal.skip"] = "Skip »",
-	["hatchery.reveal.perk.Cuteness"] = "{bonus} Coins while it follows you",
+	["hatchery.reveal.perk.Cuteness"] = "Earn more Coins while it follows you",
 	["hatchery.reveal.perk.Tending"] = "Harvests and replants when placed on your field",
 	["hatchery.reveal.perk.PestControl"] = "On your field it scares off crows while you’re away",
 	["hatchery.reveal.perk.Scouting"] = "Helps you earn rare seeds faster while following you",

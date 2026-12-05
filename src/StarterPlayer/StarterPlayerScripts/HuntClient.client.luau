@@ -6,12 +6,13 @@
 --     prompts go away).
 --   * Press: the switch sinks. The last step's switch swings the gate open (DoorL / DoorR around their hinge edges) and stops it
 --     colliding, in this view only (the Key Vault pattern); the chest gets an (E) Open prompt. An earlier step's switch starts the
---     next step (Water Garden: HuntWater sends the water down the next step's channel). Open: the lid tilts back, sparkles, a toast.
+--     next step (Water Garden: HuntWater sends the water down the next step's channel). Open: the lid tilts back, sparkles, a toast; a hunt
+--     with a next one (HuntConfig.Next) also swings its back gate (`after.gate`) open, the same way as the gate.
 --   * The run ending (state nil) or a new run (new `started`) puts the scene back exactly as authored.
 --   * Hint levels (HuntConfig.StepHintLevel per step, never a step back within a step) go to PetGuide (the guide pet's movement,
 --     PetFollow; held back at the start of a step with `hold`); where the guide cannot show the way (no pet, or it is not guiding) the
 --     spots rustle instead (no-pet fallback, BUSH_HUNT §5).
--- Scene names: HuntConfig header. Parts it moves: spot leaves (every BasePart of a spot model but its Core), Gate.DoorL / DoorR,
+-- Scene names: HuntConfig header. Parts it moves: spot leaves (every BasePart of a spot model but its Core), Gate / back gate DoorL / DoorR,
 -- Chest.Lid; each one's authored CFrame (and CanCollide for doors) is kept on first sight and restored on every reset. A water hunt's
 -- water, bridges and wheel: HuntWater (dry in every view until the run's own water flows).
 
@@ -166,6 +167,7 @@ local view = {
 	chestPrompt = nil :: ProximityPrompt?,
 	gateOpen = false,
 	chestOpen = false,
+	nextOpen = false, -- the back gate to the next hunt
 }
 
 local function switchOf(step: number): Switch
@@ -639,15 +641,12 @@ local function revealSwitch(bush: Bush)
 	end
 end
 
-local function openGate()
-	if view.gateOpen or not scene then
-		return
-	end
-	view.gateOpen = true
+-- Swings a gate model's DoorL / DoorR open away from the player and stops it (and its Blocker) colliding, in this view only
+local function swingGate(gate: Instance)
 	local root = rootPosition()
 	local swings = {}
 	for _, name in { "DoorL", "DoorR" } do
-		local door = scene.gate:FindFirstChild(name)
+		local door = gate:FindFirstChild(name)
 		if door then
 			local piece = capture(door)
 			for _, entry in piece.parts do
@@ -671,7 +670,7 @@ local function openGate()
 		end
 	end
 	-- the invisible wall above the doors (no jumping over the shut gate) opens with them
-	local blocker = scene.gate:FindFirstChild("Blocker")
+	local blocker = gate:FindFirstChild("Blocker")
 	if blocker then
 		for _, entry in capture(blocker).parts do
 			entry.part.CanCollide = false
@@ -683,6 +682,28 @@ local function openGate()
 			rotatePiece(swing.piece, swing.point, Vector3.yAxis, swing.angle * e)
 		end
 	end)
+end
+
+local function openGate()
+	if view.gateOpen or not scene then
+		return
+	end
+	view.gateOpen = true
+	swingGate(scene.gate)
+end
+
+-- The back gate to the next hunt (BUSH_HUNT §10), behind the chest: it opens with the chest
+local function openNextGate()
+	if view.nextOpen or not scene then
+		return
+	end
+	local nextHunt = HuntConfig.Next(hunt)
+	local gate = nextHunt and scene.folder:FindFirstChild(nextHunt.after.gate)
+	if not gate then
+		return
+	end
+	view.nextOpen = true
+	swingGate(gate)
 end
 
 -- Step `step`'s switch sinks; the last step's opens the gate (an earlier one's next step comes with the Run state: sync)
@@ -713,6 +734,7 @@ local function openChest()
 	view.chestOpen = true
 	destroyPrompt(view.chestPrompt)
 	view.chestPrompt = nil
+	openNextGate()
 	local chestBase = scene.chest:FindFirstChild("Base")
 	if chestBase and chestBase:IsA("BasePart") then
 		burst(chestBase.Position + Vector3.new(0, 2.5, 0), 28)
@@ -788,7 +810,7 @@ local function resetView()
 	end
 	view.switches = {}
 	view.chestPrompt = nil
-	view.gateOpen, view.chestOpen = false, false
+	view.gateOpen, view.chestOpen, view.nextOpen = false, false, false
 	maxLevel, maxLevelStep = 0, 0
 	lastRustle = 0
 	inactiveSeconds = 0

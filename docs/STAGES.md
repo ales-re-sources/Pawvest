@@ -674,6 +674,9 @@ milestones (S9 Wall Jump + Glide talents, S10 the stages, S11 bonus stages).
   (rules: §2.3.1).
 - A finish portal's label is on its Back face: its `LookVector` must point along the approach (last checkpoint → portal); after cloning or rotating a
   course check `portal.CFrame.LookVector:Dot(approach) > 0`.
+- Keep studs on portal arches and use a smooth teleport field. When matching portals for the same activity, use that activity's established portal
+  as the reference. Compare the field's material and variant, color, transparency and light settings in Studio, then view each portal from the
+  player's approach. If studs show through the field, check the scenery behind it before changing the portal.
 - Decorations are clones from the Studio-only `ServerStorage.DecorKit` (stud textures are MaterialVariants in `MaterialService.StudPack`, looked up by
   name: keep that folder); placed decor is Anchored with CanTouch / CanQuery off (flowers / grass also CanCollide off).
 - Challenge coins pay once per player and are hidden only on that player's client; a new coin needs a new id in `ChallengeCoinConfig` **and** the Studio

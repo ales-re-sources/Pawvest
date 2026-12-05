@@ -374,15 +374,7 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		end)
 	end
 
-	local function traitRow(trait, order: number, stored, popIn: boolean)
-		local args
-		if trait.id == "Cuteness" then
-			local rarity = rarityOf()
-			local permille = if stored then PetConfig.PetBonus(stored)
-				elseif rarity then math.floor(PetConfig.BaseBonus(rarity, 1) + 0.5)
-				else 0
-			args = { bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(permille)) }) }
-		end
+	local function traitRow(trait, order: number, popIn: boolean)
 		local row = create("Frame", {
 			Name = "Trait_" .. trait.id,
 			LayoutOrder = order,
@@ -399,7 +391,7 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		UiKit.Paragraph("Perk", {
 			TextSize = 15,
 			TextColor3 = WHITE,
-			Text = trait.icon .. "  " .. Locale.T("hatchery.reveal.perk." .. trait.id, args),
+			Text = trait.icon .. "  " .. Locale.T("hatchery.reveal.perk." .. trait.id),
 			Parent = row,
 		})
 		if popIn then
@@ -409,7 +401,7 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		return row
 	end
 
-	-- the summary's texts and rows (again on a language change or when the stored pet arrives)
+	-- the summary's texts and rows (again on a language change)
 	local function fillSummary(animated: boolean)
 		if not current then
 			return
@@ -417,7 +409,6 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 		fillToken += 1
 		local mine = fillToken
 		local color = rarityColor()
-		local stored = storedPet()
 		nameLabel.Text = Locale.PetKindName(tostring(current.kind))
 		nameLabel.TextColor3 = color
 		rarityLabel.Text = Locale.RarityName(tostring(current.rarity))
@@ -433,7 +424,7 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 					return
 				end
 				if table.find(traits, trait.id) then
-					local row = traitRow(trait, order, stored, animated)
+					local row = traitRow(trait, order, animated)
 					row.Parent = list
 					if animated then
 						task.wait(0.18)
@@ -694,13 +685,6 @@ function HatchReveal.new(parent: GuiObject, opts: { onDone: () -> (), onViewPet:
 			opts.onViewPet(current.uid)
 		end
 	end)
-	-- the stored pet may arrive after the Hatch answer: redraw the summary's numbers
-	PetClient.Changed:Connect(function()
-		if phase == "summary" and current then
-			fillSummary(false)
-		end
-	end)
-
 	return api
 end
 

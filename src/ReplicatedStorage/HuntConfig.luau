@@ -25,8 +25,12 @@
 --                                                 its LookVector points out of the portal like the Tutorial's; `Portal.Gui` on its Back face
 --                                                 with `Title` and `Difficulty`
 --   Workspace.StartLocation.ObbySign              (Model) the obby's route sign: `Board.Gui` with `Title` and `Difficulty`
--- A hunt with `after` (Hunt2) is entered through a portal Part `after.portal` in the earlier hunt's folder (its walled garden),
--- open only after a clear of that hunt; its own scene has the same parts as above but no hub portal. The Water Garden adds
+-- A hunt with `after` (Hunt2) is walked into from the earlier hunt (BUSH_HUNT §10): in the earlier hunt's folder
+--     <after.gate> Model  the back gate in the walled garden's north wall, behind the chest: `DoorL` / `DoorR` / `Blocker` like
+--                         `Gate` (the client swings it open once the chest is open), `Board.Gui` with `Title` and `Difficulty`
+--     NextBridge   Model  the bridge from the back gate to the next hunt's entrance (the earlier hunt's `Area` reaches over it)
+-- and the run starts when the character enters this hunt's `Area`. Its own scene has the parts above but no hub portal, Arrival
+-- or LeavePortal. The Water Garden adds
 -- (`water = true`; HuntClient shows it dry until the run's own water flows):
 --     Stream       Folder water Parts `Water<n>` from the sluice to the fork, n = flow order (authored visible)
 --     Wheel        Model  the waterwheel at the fork; PrimaryPart `Axle` (a Cylinder: it turns about its X axis)
@@ -62,7 +66,7 @@ HuntConfig.Hunts = {
 	Hunt2 = {
 		id = "Hunt2",
 		folder = "WaterGarden",
-		after = { hunt = "Hunt1", portal = "WaterPortal" },
+		after = { hunt = "Hunt1", gate = "NextGate" }, -- walked into through Hunt1's back gate
 		water = true,
 		firstClear = { coins = 800, seeds = 4, upTo = "Tomato" }, -- like Stage 2's first clear
 		dailyCoins = 50,
@@ -213,6 +217,16 @@ function HuntConfig.FindGroup(hunt, step: number, spotId: string): Model?
 	local name = HuntConfig.GroupOf(spotId)
 	local group = folder and name and folder:FindFirstChild(name)
 	return if group and group:IsA("Model") then group else nil
+end
+
+-- The hunt walked into from `hunt`'s back gate (its `after.hunt` is `hunt`), or nil.
+function HuntConfig.Next(hunt)
+	for _, other in HuntConfig.Hunts do
+		if other.after and other.after.hunt == hunt.id then
+			return other
+		end
+	end
+	return nil
 end
 
 -- Whether `position` lies inside the hunt's `Area` box.
