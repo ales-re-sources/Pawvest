@@ -49,7 +49,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** publish the current build before 2026-12-07 with the Bush Hunt and the stage panel switched off (Release switches); FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, validated on desktop and the phone; left: the
+**Start here:** publish the current build before 2026-12-07 with the Bush Hunt switched off and the stage panel on (Release switches); FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, validated on desktop and the phone; left: the
 off-screen guide fix on the phone (BUSH_HUNT §5, desktop-validated) and a second client; published after the campaigns; the Water Garden prototype (§10) is built and desktop-validated: next a phone check and watching players after the first press); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
@@ -75,7 +75,7 @@ publish. Studio-validated (2026-12-05: both states in a playtest, no errors or w
 | Switch | Off in the published game | Release |
 |---|---|---|
 | `BushHunt` | `BushHunt` and `WaterGarden` folders, the hub's `HuntPortal` and `ObbySign` go to ServerStorage on boot (HuntService); no `Hunt` remotes; HuntClient does not run | after the FM3 campaigns (2026-12-10) |
-| `StagePanel` | WorldGatePanel does not run; HomeService ignores `GoStage` (Best_ / Board_ replication stays: unseen data) | after the FM3 campaigns (2026-12-10) |
+| `StagePanel` | WorldGatePanel does not run; HomeService ignores `GoStage` (Best_ / Board_ replication stays: unseen data) | **on** (the user, 2026-12-05: ships with the pre-FM3 publish) |
 
 ### FM — First minute and Tutorial (from ad campaign 1, 2026-11-28/29)
 **Measured** (Sponsored Ads, $20, 260 new players, ages 16+ only; profiles + Creator Dashboard): 86 % of new players on touch (tablets
@@ -138,8 +138,8 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
 - **Next languages** by share: Portuguese 8 %, Spanish 5.7 %.
 
 ### SP — World gate stage panel (the user, 2026-12-05; design: GDD §3 "World gate stage panel")
-Shows what a world holds and what each stage still offers the player, so it is not only promotion. Player-facing: **publish only after
-the FM3 campaigns end** (2026-12-10).
+Shows what a world holds and what each stage still offers the player, so it is not only promotion. Released with the
+pre-FM3 publish (the user, 2026-12-05: `ReleaseConfig` `StagePanel` on).
 - **SP0 First version (Implemented; Studio-validated on desktop and the iPhone landscape emulator 2026-12-05):** on a phone the
   summary line is left out (the gate face shows it) and a UIScale fits the panel to the screen height (750×323: scale 0.98, all five
   rows visible; never below 0.6). Checked in play: slides in at each

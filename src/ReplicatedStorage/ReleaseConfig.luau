@@ -12,7 +12,7 @@ local ReleaseConfig = {}
 
 ReleaseConfig.Live = {
 	BushHunt = false, -- FM4: the Bush Hunt and the Water Garden, their hub portal and the obby's difficulty sign
-	StagePanel = false, -- SP: the world gate stage panel and its row travel (GoStage)
+	StagePanel = true, -- SP: the world gate stage panel and its row travel (GoStage); released 2026-12-05
 }
 
 function ReleaseConfig.On(name: string): boolean
