@@ -82,7 +82,7 @@ return {
 	["results.runRewards"] = "[!! Řůň řěwářďš ~~~~ !!]",
 	["results.freeEgg"] = "[!! 🎁 {egg} → Íňčůbáťöř ~~~~~~ !!]",
 	["results.seedDrop"] = { "[!! {icon} {crop} · +{count} šěěď ~~~~ !!]", "[!! {icon} {crop} · +{count} šěěďš ~~~~ !!]" },
-	["results.meter"] = "[!! {icon} Ňěxť řářě šěěď · {pct}% ~~~~~~~~ !!]",
+	["results.meter"] = "[!! {icon} Ňěxť {world} řářě šěěď · {pct}% ~~~~~~~~ !!]",
 	["results.pouchFull"] = "[!! Bářň fůll · Šömě šěěďš ďíďň’ť fíť ~~~~~~~~~~~~~ !!]",
 	["results.next"] = "[!! Ňěxť: {medal} ůňďěř {time} ~~~~~ !!]",
 	["results.rate.prompt"] = "[!! Ďíď ýöů líkě íť? ~~~~~~ !!]",

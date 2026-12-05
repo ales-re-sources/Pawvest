@@ -170,7 +170,8 @@ Coin sinks, crop upgrades the time sink. Ids are stored: never rename.
 **Garden tools at F2.** Sorter (size factor), Cloches (online growth only), Shears (second crop chance): three levels each, Coins only.
 **Field-pet re-run.** Field pet slots 2 400 / 14 000 / 220 000 / 11 M (slot 1 free); a profile from before the field converts once on join
 (`PetSlotsFromPens`; extra pen Coins refunded in `GardenField`).
-**Obby seeds run.** Rare seeds come only from the obby (`CropConfig.ObbySeeds`): a meter of 150 / 300 / 300 points in World 1 / 2 / 3 (Bronze / Silver / Gold 1 / 2 / 3), a daily
+**Obby seeds run.** Rare seeds come only from the obby (`CropConfig.ObbySeeds`): stages share their world's meter of 150 / 300 / 300 points
+in World 1 / 2 / 3 (Bronze / Silver / Gold 1 / 2 / 3), a daily
 seed, a first-Gold bonus and the seed pouch; Scouting adds up to +50 %.
 
 ## Decisions

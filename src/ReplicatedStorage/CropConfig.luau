@@ -45,7 +45,7 @@ CropConfig.Crops = {
 -- requests). growSeconds = the time per fruit and sale = one fruit; tree.First = growth seconds before the first fruit, tree.Cap = fruit
 -- held (at the cap the tree stops bearing). Stall trees (`stallOrder`): saplings at `seed` each, sold from the `unlockWith` crop's unlock
 -- in the stall rotation (Stall.Tree*), as many as the player wants (TR5: no cap). Rare trees: tree.MeterEvery = every n-th rare seed of
--- the world's stage meters is a sapling instead while the player has fewer than tree.Max. Trees have no rested mastery (no `step`).
+-- the world's meter is a sapling instead while the player has fewer than tree.Max. Trees have no rested mastery (no `step`).
 -- TR4: a tree takes a 2 x 2 block of squares (CropConfig.TreeBlock) and earns what 4 squares of its tier earn.
 CropConfig.Trees = {
 	{ id = "Apple", name = "Apple", treeName = "Apple tree", icon = "🍎", letter = "t", growSeconds = 300, sale = 720, seed = 9000, kg = 0.2, xp = 360, -- loc: ignore
@@ -120,8 +120,8 @@ CropConfig.LateSquarePrice = 40000000
 -- * the first Gold on a stage of world FirstGoldWorld or later: FirstGold seeds of that world's rare crop (World 1's would put the field
 --   above the obby on days 1-3);
 -- * the day's first medal finish (UTC day, any stage of a world): Daily seeds of that stage's world;
--- * every stage's meter: a medal finish adds Points[medal] (x FirstMult for the day's first medal finish on that stage); MeterSize[world]
---   points give one seed of the stage's world and the meter keeps the rest (Garden.Meters[stageKey]). World 1 fills fastest: the later
+-- * each world's shared meter: a medal finish adds Points[medal] (x FirstMult for the day's first medal finish on that stage);
+--   MeterSize[world] points give one seed of that world and the meter keeps the rest (Garden.WorldMeters[worldKey]). World 1 fills fastest: the later
 --   worlds' rare seeds are rarer.
 -- Rare seeds join Garden.Seeds even past the seed stock's limit (an earned seed is never lost).
 CropConfig.ObbySeeds = {
@@ -146,7 +146,7 @@ function CropConfig.RareOfWorld(world: number?)
 	end
 	return nil
 end
--- TR: the rare tree of obby world `world` (its saplings come from the world's stage meters), or nil.
+-- TR: the rare tree of obby world `world` (its saplings come from the world's meter), or nil.
 function CropConfig.RareTreeOf(world: number?)
 	for _, tree in CropConfig.Trees do
 		if tree.rare and tree.world == world then

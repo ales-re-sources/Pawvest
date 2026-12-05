@@ -211,11 +211,13 @@ local function render(result)
 	barnLabel.Visible = barnFull == true
 	barnLabel.Text = Locale.T("results.pouchFull")
 	local meter = if type(obby) == "table" then obby.meter else nil
-	local meterCrop = meter and CropConfig.ById[meter.crop]
+	local world = stage and StageConfig.Worlds[stage.world]
+	local meterCrop = world and meter and CropConfig.ById[meter.crop]
 	meterLabel.Visible = meterCrop ~= nil
 	meterLabel.Text = if meterCrop
 		then Locale.T("results.meter", {
 			icon = meterCrop.icon,
+			world = Locale.WorldName(world),
 			pct = math.floor(meter.points / meter.size * 100),
 		})
 		else ""

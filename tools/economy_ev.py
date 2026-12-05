@@ -175,7 +175,7 @@ CAND = {
     # (TR4 ran the crops' 0.5 / 3 / 12: a sapling in 2 of 3 hours)
     "tree_st": [0.1, 24, 1],
     # fruit trees from the obby (TR): (id, world, saplings, first growth s, fruit every s, fruits held, ladder index of value, every): every
-    # `every`-th rare seed from that world's stage meters is a sapling instead while fewer than `saplings` are held + planted; never sold,
+    # `every`-th rare seed from that world's meter is a sapling instead while fewer than `saplings` are held + planted; never sold,
     # no mastery
     "obby_trees": [("GoldenApple", 1, 3, 8 * 3600, 2700, 8, 12, 2)],
     "tree_mult": 1.0,  # fruit value per square-hour against the ladder crop of its index
@@ -553,7 +553,7 @@ class Sim:
         self.saplings = []  # obby tree ids held, planted on the next free square
         self.sap_slot = {}  # TR5: stall tree id -> (restock slot, saplings bought in it)
         self.sapling_t = []  # (t, tree id) of each obby sapling
-        self.meter_n = {}  # world -> rare seeds its stage meters gave (TR: every n-th is a sapling)
+        self.meter_n = {}  # world -> rare seeds its meter gave (TR: every n-th is a sapling)
         self.kept = {}  # crop id -> crops kept in the barn (bundles, requests)
         self.rare_seeds = {}
         self.pets = []
@@ -570,7 +570,7 @@ class Sim:
         self.runs_today = {}
         self.first_today = set()
         self.daily_seed_day = -1
-        self.meter = {}
+        self.meter = {}  # world -> progress toward the next drop
         self.requests = []
         self.req_day = -1
         self.board_day = -1  # the day the request board was last filled
@@ -1972,9 +1972,9 @@ class Sim:
         drop = False
         if w >= 1:
             size = sizes[w - 1]
-            self.meter[s["key"]] = self.meter.get(s["key"], 0.0) + pts[medal - 1] * (fmult if first else 1) * (1 + bonus)
-            while self.meter[s["key"]] >= size:
-                self.meter[s["key"]] -= size
+            self.meter[w] = self.meter.get(w, 0.0) + pts[medal - 1] * (fmult if first else 1) * (1 + bonus)
+            while self.meter[w] >= size:
+                self.meter[w] -= size
                 self.meter_n[w] = self.meter_n.get(w, 0) + 1
                 drop = True
                 tree = next((tid for tid, n, every in self.M["obby_trees"].get(w, []) if self.meter_n[w] % every == 0

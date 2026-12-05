@@ -212,7 +212,7 @@ Still to build (drop D1 unless noted):
 
 ## 8. Obby, farm stages and mini-games
 ### 8.1 Obby links
-*Built (E2, GDD §7.9): the seed pouch, a rare-seed meter per stage (no drop chance), one rare crop per world, Scouting from equipped pets
+*Built (E2, GDD §7.9): the seed pouch, a rare-seed meter shared by the stages in each world (no drop chance), one rare crop per world, Scouting from equipped pets
 (meter speed and a pouch seed, capped at +50 %). Decided, after 1.0 (EV2c / ECONOMY.md → EV): repeat runs pay Sunshine instead of Coins;
 Scouting XP = seconds of a running stage timer.*
 

@@ -93,7 +93,7 @@ results.freeEgg,Egg inside the first Gold medal box; {egg} = egg name; the arrow
 results.seedDrop[one],"Seed reward; {icon} = crop emoji, {crop} = crop name, {count} = seeds. Form for 1",{icon} {crop} · +{count} seed,{icon} {crop} · +{count} semínko,new,hd1d4681a
 results.seedDrop[few],Form for 2-4 (Czech only),,{icon} {crop} · +{count} semínka,new,hd1d4681a
 results.seedDrop[other],Form for 0 and 5+,{icon} {crop} · +{count} seeds,{icon} {crop} · +{count} semínek,new,hd1d4681a
-results.meter,"Results popup: progress toward the next rare seed after this finish; {icon} = the world's rare crop emoji, {pct} = 0-99",{icon} Next rare seed · {pct}%,{icon} Další vzácné semínko · {pct} %,new,he1d8d130
+results.meter,"Results popup: progress shared by stages in {world}, e.g. World 1; {icon} = the world's rare crop emoji, {pct} = 0-99",{icon} Next {world} rare seed · {pct}%,{icon} Další vzácné semínko · {world} · {pct} %,new,h3e498828
 results.pouchFull,Warning below run rewards when the barn had too little room for some or all of the seeds,Barn full · Some seeds didn’t fit,Stodola je plná · Některá semínka se nevešla,new,h2f1bd9d8
 results.next,"Next goal; {medal} = medal tier (medal.name.*), {time} = its time limit",Next: {medal} under {time},Další cíl: {medal} pod {time},ok,hfa6bbb41
 results.rate.prompt,"Results popup (FB2; the same vote as the stage's rating sign): before the 👍 / 👎 buttons that rate the stage just finished; short, one line with two buttons",Did you like it?,Bavilo tě to?,new,heb60ca59

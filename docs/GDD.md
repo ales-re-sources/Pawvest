@@ -749,11 +749,12 @@ There is no Garden panel; each piece sits where it is used.
   itself gives three higher hops towards the camera under a ❤️ (only the tapper sees it), besides what the tap does. A reaction wakes
   a napping pet; a shuffling one walks back first.
 - **Obby seeds (world stages only).** The first Gold on a World 2 or 3 stage gives 1 rare seed of that world; the day's first medal
-  finish gives 1 (once per UTC day); a rare-seed meter per stage (Bronze 1 / Silver 2 / Gold 3 points, doubled for the day's first finish
-  there; 150 points = a seed in World 1, 300 in Worlds 2 and 3). The **seed pouch**: the day's first medal finish on each stage gives 1 / 2 / 3 seeds of the common crop
+  finish gives 1 (once per UTC day). Stages in a world share a rare-seed meter (Bronze 1 / Silver 2 / Gold 3 points, doubled for the
+  day's first medal finish on each stage; 150 points = a seed in World 1, 300 in Worlds 2 and 3). The **seed pouch**: the day's first
+  medal finish on each stage gives 1 / 2 / 3 seeds of the common crop
   planted last, up to the barn. **Scouting** (equipped pets): 15 min of aptitude XP per medal finish; the scouts' bonus (up to +50 %)
   multiplies the meter points and at +50 % adds 1 pouch seed. The results popup lists the seed drops and shows the current progress
-  toward the stage's next rare seed as one percentage.
+  toward the world's next rare seed as one percentage.
 - **Crows.** From the Garlic unlock. The UTC day has four 6-hour blocks, a quarter of them crow blocks on a fixed schedule, shown as a
   forecast in the barn panel (and the summary bubble within an hour). On the join settle, after Tending, every ripe common crop whose
   ripe time overlaps a crow block is rolled once (30 %); a lost roll eats it unless the strongest guard reaching the square wins its

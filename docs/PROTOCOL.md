@@ -125,8 +125,9 @@ one is created at runtime by its service (`Remotes.Add` / `Remotes.Folder`). Gar
 | `Stall` | `{ Block = restock block, Bought = { [cropId] = n } }`: rotating-crop seeds bought in that block, reset when it changes (no `Version` step) |
 | `Requests` | `{ Day = UTC day last filled, Slots = { { Crop, Need, Have, At = os.time() filled, Done? } } }`, at most 3; load drops slots with a locked or unknown crop and clamps `Have` |
 | `Income` | `{ Day = UTC day, Today, Prev }`: Coins from crop sales and request bonuses, sizes new requests (no `Version` step) |
-| `Meters[stageKey]`, `RareDay`, `LastCrop` | rare-seed meter points per stage; UTC day of the last daily rare seed; the common crop planted last (seed pouch) |
-| `MeterSeeds["world"]` | rare seeds the world's stage meters gave; every `tree.MeterEvery`-th is that world's rare tree sapling (`CropConfig.RareTreeOf`) while fewer than `tree.Max` are owned |
+| `WorldMeters["world"]` | shared rare-seed meter points. Field cleanup sums legacy `Meters[stageKey]` into the corresponding worlds and removes `Meters`. Complete meters from the merge pay out on the next medal finish in that world |
+| `RareDay`, `LastCrop` | UTC day of the last daily rare seed; the common crop planted last (seed pouch) |
+| `MeterSeeds["world"]` | rare seeds the world meter gave; every `tree.MeterEvery`-th is that world's rare tree sapling (`CropConfig.RareTreeOf`) while fewer than `tree.Max` are owned |
 | `WeekBest`, `RibbonPending`, `Ribbons`, `Likes`, `Liked` | Harvest Hall / likes, below (no `Version` step) |
 | `Renown` | unused; read once by the `Version` 7 migration |
 | `Pens`, `PenCount`, `LastSeen`, `Carry` | pre-field pen data, cleared on join |

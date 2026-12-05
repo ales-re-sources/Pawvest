@@ -45,8 +45,8 @@
 -- (no plot distance: the Pets panel's detail page); at most as many as the pet needs for the max level (the last one may go past it),
 -- the average size leaves the barn as in a sale. Mastery stays (it is earned at harvest).
 -- Rare seeds from the obby (E2a): StageResults calls GardenField.ObbyFinish for every finish; CropConfig.ObbySeeds gives the rare crop of
--- the stage's world for a new Gold (World 2 on), the day's first medal finish (Garden.RareDay = that UTC day) and a full stage meter
--- (Garden.Meters[stageKey] = points). Rare crops are never sold as seeds (BuySeeds: "obby").
+-- the stage's world for a new Gold (World 2 on), the day's first medal finish (Garden.RareDay = that UTC day) and a full world meter
+-- (Garden.WorldMeters[worldKey] = points). Rare crops are never sold as seeds (BuySeeds: "obby").
 -- E2b seed pouch: the day's first medal finish on a stage also gives CropConfig.ObbySeeds.Pouch[medal] seeds of the common crop planted
 -- last (Garden.LastCrop, set by Plant), only up to the barn's limit.
 -- E2c Scouting: the equipped scouts' bonus (PetConfig.ScoutBonus) multiplies the meter points and adds a pouch seed at PouchExtraAt; each
@@ -383,17 +383,32 @@ local function fieldOf(player: Player, profile)
 		end
 	end
 	garden.Stall = { Block = if stall and type(stall.Block) == "number" then stall.Block else 0, Bought = stallBought }
-	local meters = {}
-	if type(garden.Meters) == "table" then
-		for key, points in garden.Meters do
-			if StageConfig.ByKey[key] and finite(points) and points > 0 then
-				-- the largest size, not the world's: points over a smaller size pay their seeds on the next medal finish
-				meters[key] = math.min(points, math.max(table.unpack(CropConfig.ObbySeeds.MeterSize)))
+	local meterSizes = CropConfig.ObbySeeds.MeterSize
+	local stageMeterCap = math.max(table.unpack(meterSizes))
+	local worldMeterCap = stageMeterCap * #StageConfig.Stages
+	local worldMeters = {}
+	if type(garden.WorldMeters) == "table" then
+		for world in meterSizes do
+			local key = tostring(world)
+			local points = garden.WorldMeters[key]
+			if finite(points) and points > 0 then
+				worldMeters[key] = math.min(points, worldMeterCap)
 			end
 		end
 	end
-	garden.Meters = meters
-	local meterSeeds = {} -- TR: rare seeds each world's stage meters gave ({ ["1"] = n }; every MeterEvery-th is a rare tree's sapling)
+	-- Keep all unfinished stage progress. Overflow pays through ObbyFinish on the next medal finish in that world.
+	if type(garden.Meters) == "table" then
+		for key, points in garden.Meters do
+			local stage = StageConfig.ByKey[key]
+			if stage and stage.world and meterSizes[stage.world] and finite(points) and points > 0 then
+				local worldKey = tostring(stage.world)
+				worldMeters[worldKey] = math.min((worldMeters[worldKey] or 0) + math.min(points, stageMeterCap), worldMeterCap)
+			end
+		end
+	end
+	garden.WorldMeters = worldMeters
+	garden.Meters = nil
+	local meterSeeds = {} -- rare seeds each world meter gave ({ ["1"] = n }; every MeterEvery-th can be a rare tree's sapling)
 	if type(garden.MeterSeeds) == "table" then
 		for world, n in garden.MeterSeeds do
 			if type(world) == "string" and count(n) > 0 then
@@ -1968,15 +1983,15 @@ function GardenField.ObbyFinish(player: Player, stage, medal: number, previousMe
 		garden.RareDay = today
 		table.insert(seeds, { crop = crop.id, count = rules.Daily, why = "daily" })
 	end
-	local points = (garden.Meters[stage.key] or 0) + rules.Points[medal] * (if firstOnStage then rules.FirstMult else 1) * (1 + bonus)
+	local worldKey = tostring(stage.world)
+	local points = (garden.WorldMeters[worldKey] or 0) + rules.Points[medal] * (if firstOnStage then rules.FirstMult else 1) * (1 + bonus)
 	local size = rules.MeterSize[stage.world]
 	local full = math.floor(points / size)
 	points -= full * size
-	garden.Meters[stage.key] = if points > 0 then points else nil
+	garden.WorldMeters[worldKey] = if points > 0 then points else nil
 	if full > 0 then
 		-- TR: every MeterEvery-th seed from this world's meters is its rare tree's sapling while the player has fewer than tree.Max
 		local tree = CropConfig.RareTreeOf(stage.world)
-		local worldKey = tostring(stage.world)
 		local plain, saplings = 0, 0
 		for _ = 1, full do
 			local n = (garden.MeterSeeds[worldKey] or 0) + 1
