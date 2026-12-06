@@ -230,6 +230,34 @@ local STAGING = {
 			end
 		end
 	end,
+	-- SPT11: 1.0 s into a run: crusher 1 lifting, 2 slammed down on the ridge, 3 tinted to warn, 4 up (KitMath.Piston; each rod
+	-- moves with its head); the press's near glass wall hidden (it hazes the whole shot)
+	Stage11 = function(folder, props)
+		local KitMath = require(game.ReplicatedStorage.KitMath)
+		local function copy(p, cf, color)
+			local c = Instance.new("Part")
+			c.Name = p.Name
+			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+			c.Material, c.MaterialVariant, c.Color, c.Transparency = p.Material, p.MaterialVariant, color or p.Color, p.Transparency
+			c.Size, c.CFrame = p.Size, cf
+			for _, x in p:GetChildren() do
+				if x:IsA("Texture") or x:IsA("Decal") then
+					x:Clone().Parent = c
+				end
+			end
+			c.Parent = props
+			p.LocalTransparencyModifier = 1
+		end
+		for i = 1, 4 do
+			local head, rod = folder.Movers["Crusher" .. i], folder.Movers["Rod" .. i]
+			local extension, state = KitMath.Piston(1.0, head:GetAttribute("Period"), head:GetAttribute("Duty"), head:GetAttribute("Phase"),
+				head:GetAttribute("Telegraph"), head:GetAttribute("Out"), head:GetAttribute("Back"))
+			local offset = head:GetAttribute("Axis").Unit * head:GetAttribute("Stroke") * extension
+			copy(head, head.CFrame + offset, if state == "warning" then head:GetAttribute("WarnColor") or Color3.fromRGB(255, 170, 60) else nil)
+			copy(rod, rod.CFrame + offset)
+		end
+		folder.Press.PressWallS.LocalTransparencyModifier = 1
+	end,
 }
 
 if mode == "show" then
@@ -327,8 +355,8 @@ if mode == "hide" then
 	return string.format("only %s: %d parts hidden, %d GUIs / emitters off; run (\"show\") after the shot", hideKey, hidden, off)
 end
 
--- [stageKey] = { cam = Vector3, look = Vector3, crop = { x, y, w, h }? }. SP0 set Stage11 and Stage14 by hand where the auto camera saw a
--- blank wall or stood too close (the climb; the lab: its open face looks towards Stage13); SPT1–SPT15
+-- [stageKey] = { cam = Vector3, look = Vector3, crop = { x, y, w, h }? }. SP0 set Stage14 by hand where the auto camera saw a
+-- blank wall or stood too close (its open face looks towards Stage13); SPT1–SPT15
 -- put each curated camera here. Curated shots are taken with ("hide", key).
 local CURATED = {
 	-- SPT1: the conveyors (Stage 1's new obstacle) in front, the rest of the course climbing to the Finish behind
@@ -353,7 +381,8 @@ local CURATED = {
 	-- SPT10: the clock tower against the sky from the south-east, belfry and gargoyle ring to the first door (STAGING poses the
 	-- second hands and pendulums)
 	Stage10 = { cam = Vector3.new(-190, 130, 480), look = Vector3.new(-347, 165, 686), crop = { 300, 90, 1000, 563 } },
-	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
+	-- SPT11: along the crusher ridge from its west end, the crushers mid-wave (STAGING), the summit pillars behind
+	Stage11 = { cam = Vector3.new(128, 201, -622), look = Vector3.new(178, 195, -645), crop = { 60, 170, 1420, 799 } },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
 }
 
