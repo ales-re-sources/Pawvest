@@ -369,9 +369,8 @@ if mode == "hide" then
 	return string.format("only %s: %d parts hidden, %d GUIs / emitters off; run (\"show\") after the shot", hideKey, hidden, off)
 end
 
--- [stageKey] = { cam = Vector3, look = Vector3, crop = { x, y, w, h }? }. SP0 set Stage14 by hand where the auto camera saw a
--- blank wall or stood too close (its open face looks towards Stage13); SPT1–SPT15
--- put each curated camera here. Curated shots are taken with ("hide", key).
+-- [stageKey] = { cam = Vector3, look = Vector3, crop = { x, y, w, h }? }. SPT1–SPT15 put each curated camera
+-- here. Curated shots are taken with ("hide", key).
 local CURATED = {
 	-- SPT1: the conveyors (Stage 1's new obstacle) in front, the rest of the course climbing to the Finish behind
 	Stage1 = { cam = Vector3.new(-576, 108, 264), look = Vector3.new(-672, 84, 292), crop = { 40, 198, 1227, 690 } },
@@ -401,7 +400,9 @@ local CURATED = {
 	Stage12 = { cam = Vector3.new(150, 100, -608), look = Vector3.new(90, 80, -572), crop = { 100, 280, 1350, 759 } },
 	-- SPT13: the rolling balls coming down the ramp, low from its foot against the sky, the finale axe above (STAGING)
 	Stage13 = { cam = Vector3.new(-528, 86, -614), look = Vector3.new(-600, 88, -657), crop = { 250, 299, 1339, 753 } },
-	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
+	-- SPT14: the whole Key Vault through the game's own side view (Yaw 180, Pitch 3): the key tower, the hall and the stacked
+	-- ledges, keys, gates and spikes
+	Stage14 = { cam = Vector3.new(-331, 142, -790), look = Vector3.new(-331, 132, -585), crop = { 60, 110, 1529, 860 } },
 }
 
 -- scene children that are not the course

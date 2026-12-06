@@ -579,7 +579,7 @@ StageConfig.Thumbs = {
 	Stage11 = "rbxassetid://103591658121163",
 	Stage12 = "rbxassetid://121176675280519",
 	Stage13 = "rbxassetid://103784288517566",
-	Stage14 = "rbxassetid://83662274634119",
+	Stage14 = "rbxassetid://109575066687917",
 	Stage15 = "rbxassetid://120994154964314",
 }
 
