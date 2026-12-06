@@ -383,6 +383,8 @@ local CURATED = {
 	Stage10 = { cam = Vector3.new(-190, 130, 480), look = Vector3.new(-347, 165, 686), crop = { 300, 90, 1000, 563 } },
 	-- SPT11: along the crusher ridge from its west end, the crushers mid-wave (STAGING), the summit pillars behind
 	Stage11 = { cam = Vector3.new(128, 201, -622), look = Vector3.new(178, 195, -645), crop = { 60, 170, 1420, 799 } },
+	-- SPT12: the ice plates (hop on at once: a stop slides you off) stepping on towards the ice track, from above the gap
+	Stage12 = { cam = Vector3.new(150, 100, -608), look = Vector3.new(90, 80, -572), crop = { 100, 280, 1350, 759 } },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
 }
 
