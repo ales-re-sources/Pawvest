@@ -84,8 +84,9 @@ results.noMedal,Medal line when the run earned no medal,No medal,Bez medaile,ok,
 results.coins[one],Total Coins earned on this finish; {count} = Coins. Form for 1,+{count} Coin,+{count} mince,ok,h1befc8cc
 results.coins[few],Form for 2-4 (Czech only),,+{count} mince,ok,h1befc8cc
 results.coins[other],Form for 0 and 5+,+{count} Coins,+{count} mincí,ok,h1befc8cc
-results.petGains,"Results popup after a stage run, its own line under the Coins: the XP each equipped pet really took; {list} = results.petGain items joined by "" · "" (e.g. ""Dláček +2 · Explorer +27""). Keep the emoji",🐾 Pet XP: {list},🐾 XP mazlíčků: {list},new,h3eed0439
-results.petGain,"One item of results.petGains; {pet} = the pet's name or kind (Czech: nominative), {xp} = XP it took (the XP its pet page bar counts)",{pet} +{xp},{pet} +{xp},new,h8faba964
+results.petGains,Results popup after a stage run: title of the box listing the XP each equipped pet took from the run (one line per pet under it). Keep the emoji,🐾 Pet XP,🐾 XP mazlíčků,new,hb853a137
+results.petGain,"One line of the results popup's pet XP box (results.petGains); {pet} = the pet's name or kind (Czech: nominative), {list} = results.petTrait items joined by "" · "" (e.g. ""Dláček: Cuteness +2 · Scouting +25"")",{pet}: {list},{pet}: {list},new,hb7303985
+results.petTrait,"One item of results.petGain: XP a trait of the pet took from the run (the XP its pet page bar counts); {trait} = trait name (pet.apt.*), {xp} = the XP",{trait} +{xp},{trait} +{xp},new,h4d78ff9b
 results.medalEarned.Bronze,Medal box title when the finish earns the stage's first Bronze,Bronze medal earned!,Bronzová medaile získána!,new,hd96045a7
 results.medalEarned.Silver,Medal box title when the finish earns the stage's first Silver,Silver medal earned!,Stříbrná medaile získána!,new,hcab5c0f9
 results.medalEarned.Gold,Medal box title when the finish earns the stage's first Gold,Gold medal earned!,Zlatá medaile získána!,new,h060ae9ac

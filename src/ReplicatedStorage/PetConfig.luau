@@ -617,9 +617,13 @@ end
 -- Adds `amount` care XP from `source` ("food" for food and fed crops, "obby", "time" for time with you) to the pet (mutates its
 -- Apt): CareTarget gets it up to its care limit, the rest goes on to the next target. FD: obby XP counts × ObbyAboveLimit once
 -- Cuteness is at its food limit; activity XP may be fractional (stored as is). Returns the traits trained in order
--- { { id, levels, level } } (empty when nothing could train), the XP wasted and the XP the pet really took (after ObbyAboveLimit,
--- without the waste: what the stage results show for it).
-function PetConfig.GainCareXp(pet, amount: number, source: string): ({ { id: string, levels: number, level: number } }, number, number)
+-- { { id, levels, level, xp } } (xp = the care XP that trait took; empty when nothing could train), the XP wasted and the XP the pet
+-- really took (after ObbyAboveLimit, without the waste: what the stage results show for it).
+function PetConfig.GainCareXp(
+	pet,
+	amount: number,
+	source: string
+): ({ { id: string, levels: number, level: number, xp: number } }, number, number)
 	local trained = {}
 	local left = math.max(0, amount)
 	if source == "obby" and PetConfig.AptitudeLevel(pet, "Cuteness") >= PetConfig.FoodLimit(pet.Kind) then
@@ -634,6 +638,7 @@ function PetConfig.GainCareXp(pet, amount: number, source: string): ({ { id: str
 		local entry = pet.Apt[id]
 		local before = entry.L
 		local need = PetConfig.CareNeed(pet, id, source)
+		local took = math.min(left, need)
 		if left >= need then
 			entry.L, entry.XP = PetConfig.CareLimit(pet.Kind, id, source), 0
 			left -= need
@@ -653,7 +658,7 @@ function PetConfig.GainCareXp(pet, amount: number, source: string): ({ { id: str
 			end
 			left = 0
 		end
-		table.insert(trained, { id = id, levels = entry.L - before, level = entry.L })
+		table.insert(trained, { id = id, levels = entry.L - before, level = entry.L, xp = took })
 	end
 	return trained, left, start - left
 end

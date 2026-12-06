@@ -170,9 +170,9 @@ end
 
 -- Gives `amount` care XP from `source` ("obby" or "time", PetConfig.GainCareXp) to every equipped pet (GDD §7.4: each gets the
 -- full amount; a pet with nothing left to train gains nothing). Saved by the autosave and on leave. Returns how many pets gained XP
--- (0 while the profile is not loaded or nothing is equipped) and { [uid] = XP that pet really took } (obby XP past the food limit
--- counts × ObbyAboveLimit; the stage results show it per pet). Time with you re-publishes only on a level-up (its XP is tiny).
-function PetService.AddXP(player: Player, amount: number, source: string): (number, { [string]: number })
+-- (0 while the profile is not loaded or nothing is equipped) and { [uid] = { [trait id] = care XP it took } } (obby XP past the food
+-- limit counts × ObbyAboveLimit; the stage results show it per pet). Time with you re-publishes only on a level-up (its XP is tiny).
+function PetService.AddXP(player: Player, amount: number, source: string): (number, { [string]: { [string]: number } })
 	local gains = {}
 	local profile = PlayerProfile.Get(player)
 	if not profile or type(amount) ~= "number" or not (amount > 0) then
@@ -182,10 +182,14 @@ function PetService.AddXP(player: Player, amount: number, source: string): (numb
 	for _, uid in profile.EquippedPets do
 		local pet = profile.Pets[uid]
 		if pet then
-			local trained, _, used = PetConfig.GainCareXp(pet, amount, source)
+			local trained = PetConfig.GainCareXp(pet, amount, source)
 			if #trained > 0 then
 				gaining += 1
-				gains[uid] = used
+				local took = {}
+				for _, step in trained do
+					took[step.id] = (took[step.id] or 0) + step.xp
+				end
+				gains[uid] = took
 			end
 			if PetConfig.LastLevelUp(trained) then
 				leveled = true

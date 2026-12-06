@@ -104,17 +104,27 @@ function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: nu
 	local moveXp = PetConfig.MoveXp(studs or 0)
 	local petXp = (PetConfig.MedalXp[medal] or PetConfig.FinishXp) + moveXp
 	local petsLeveled, careGains = PetService.AddXP(player, petXp, "obby")
-	-- what each equipped pet really took from this run (care XP after ObbyAboveLimit, plus Scouting's medal-finish XP), in the
-	-- pet page's units: the results popup shows one line per pet
+	-- what each equipped pet really took from this run, per trait (care XP after ObbyAboveLimit, plus Scouting's medal-finish XP), in
+	-- the pet page's units: the results popup shows one line per pet, its traits in PetConfig.Aptitudes order
 	local scoutXp = if obbySeeds then obbySeeds.scoutXp else nil
 	if obbySeeds then
 		obbySeeds.scoutXp = nil
 	end
 	local petGains = {}
 	for _, uid in profile.EquippedPets do
-		local xp = (careGains[uid] or 0) + (if scoutXp then scoutXp[uid] or 0 else 0)
-		if xp > 0 then
-			table.insert(petGains, { uid = uid, xp = math.round(xp * 10) / 10 })
+		local took = table.clone(careGains[uid] or {})
+		if scoutXp and scoutXp[uid] then
+			took.Scouting = (took.Scouting or 0) + scoutXp[uid]
+		end
+		local traits = {}
+		for _, id in PetConfig.Aptitudes do
+			local xp = math.round((took[id] or 0) * 10) / 10
+			if xp > 0 then
+				table.insert(traits, { id = id, xp = xp })
+			end
+		end
+		if #traits > 0 then
+			table.insert(petGains, { uid = uid, traits = traits })
 		end
 	end
 
