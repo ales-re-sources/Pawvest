@@ -386,10 +386,14 @@ constants in `PetFollow`.
 you"), filter chips (All n/50 · With me · On the field · Best for ▼ Coins / Tending / Pest control / Scouting: the pets with that trait,
 highest first; kept for the session), the pet list and the three equip slots. A row (`PetRow`, shared with the food stand): portrait with
 a **level badge** and a status corner icon (✓ with you, 🌾 on the field), the name in the rarity colour, one **trait chip** per working
-trait (icon + level in the trait's colour, a thin fill = progress to the next level, the same share as the pet page's bar; hover / hold
-shows the exact numbers), a ▲ on the chip food and runs train now or "✔ Trained" when nothing can train, then an **Equip / Unequip**
-brick and a **Details ›** brick. A tap on the rest of the row does nothing; selling is only on the pet page. 460 px wide, capped to the
-screen and scaled down on short screens, where the tap targets grow to stay ≥ 36 px (44 at full size).
+trait (icon + level in the trait's colour, a thin fill = progress to the next level, the same share as the pet page's bar), a ▲ on the
+chip an **equipped** pet's runs and time with you train now (none on a pet that is not with you) or "✔ Trained" when nothing can train,
+then an **Equip / Unequip** brick and a **Details ›** brick. Hover / hold on a chip shows a short tooltip: level / cap, the Coin bonus
+(Cuteness), and one line on the next level: a field pet "Working · Lv 13 in ~44 hours" (time at the speed while you play; days from 2
+days on), a scout with you "Lv 10 in 39 medal runs", otherwise a dim hint ("Trains while it works on the field", "Equip it to train
+it"); "▲ Trains while it follows you" under the ▲. The food limit ("Treats train it up to Lv X") shows only in the food stand's tooltip.
+A tap on the rest of the row does nothing; selling is only on the pet page. 460 px wide, up to 760 px tall (capped to the screen) and
+scaled down on short screens, where the tap targets grow to stay ≥ 36 px (44 at full size).
 
 **Art.** Simple, cute blocky models built from parts, one per kind, in one style, in `ReplicatedStorage.PetModels` (real art can replace
 them without code changes); rarity shows as label colour and a glow (Epic, Legendary). How a pet's look is derived (nothing about it is
@@ -504,12 +508,16 @@ servers.
 
 ### 7.8 Pet page and names
 - **Pet page.** A row's **Details ›** brick opens the pet's page: a turning portrait, name, rarity, tier stars and where the pet is; one
-  card per working trait (`PetConfig.Shown`), titled in the trait's colour and icon, the one food trains now outlined with a ▲ like the
-  row's chip: Cuteness (level / cap, Coin bonus, XP), Tending, Scouting, Pest control (level / rarity cap, effect, field hours to the
-  next level, reach, the food limit); the Feed card below them (crops, §7.9; its first line says what food trains now and up to which
-  level, or that the pet grows with you now); Equip / Unequip; Rename; at the bottom under "More" "Place on field" (§7.9) and a small
-  grey **Sell** brick (two-tap confirm: first tap orange "Sure? +N", second within 3 s sells). Built for 8–10 year olds on a phone:
-  bars, stars and icons over text.
+  card per working trait (`PetConfig.Shown`), titled "Tending 12 / 18" in the trait's colour and icon, outlined with a ▲ like the row's
+  chip when it trains with you now. A card is simple: one sentence saying what the trait does with its effect as one bold number (Coin
+  bonus, harvest chance, crow chance, rare-seed meter bonus), **one** bar ("5% to Lv 13"; "Max for its rarity" at the cap) and under it
+  how the trait trains ("Trains while it works on the field, fastest while you play", "Trains each time you finish a stage with a medal
+  while it follows you", "Equip it to train it"); Tending and Pest control add their reach, Pest control its speciality. No hours,
+  no food limit (that is the food stand's), no team totals. The Feed card below them (crops, §7.9; its first line says what food
+  trains now and up to which level, or that the pet grows with you now); Equip / Unequip, with **Remove from field** next to it for a
+  field pet (`LiftPet`, works anywhere); Rename; at the bottom under "More" "Place on field" (§7.9) and a small grey **Sell** brick
+  (two-tap confirm: first tap orange "Sure? +N", second within 3 s sells). Built for 8–10 year olds on a phone: bars, stars and icons
+  over text, few numbers.
 - **Names.** 1–20 letters, digits and spaces; clearing is free, the first name is free and every later one costs 250 Coins
   (`PetConfig.RenamePrice`); 10 s cooldown. Filtering is a Roblox rule: the server filters with `TextService` (owner, `PublicChat`),
   stores the raw text, filters again on every join, and only the filtered text leaves the server; a failed filter shows the kind name.

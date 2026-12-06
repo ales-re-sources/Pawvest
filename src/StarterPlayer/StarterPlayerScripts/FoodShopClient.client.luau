@@ -294,6 +294,7 @@ local function petRow(order: number, entry)
 		trainedTag = false, -- the tag stands where the food buttons would
 		dim = maxed,
 		tooltip = chipTooltip,
+		atStand = true, -- the chip tooltip adds the level food trains it up to
 	})
 	if maxed then
 		label("MaxTag", {

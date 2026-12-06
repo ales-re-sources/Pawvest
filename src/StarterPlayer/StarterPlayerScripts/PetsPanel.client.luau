@@ -51,7 +51,7 @@ local SLOT_KEY = "PetSlot"
 local function measure(nextLayout)
 	layout = nextLayout
 	FIT_SCALE = layout.scale
-	HEIGHT = math.min(560, math.floor(layout.height / FIT_SCALE))
+	HEIGHT = math.min(760, math.floor(layout.height / FIT_SCALE)) -- taller on desktop / tablet: the pet page needs the room
 	WIDTH = math.floor(math.min(460, layout.width / FIT_SCALE))
 	COMPACT = HEIGHT < 480
 	BRICK = math.max(44, math.ceil(44 / FIT_SCALE))

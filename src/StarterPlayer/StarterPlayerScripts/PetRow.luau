@@ -3,13 +3,16 @@
 --   Traits                        the working traits in chip order: { id, icon, color }; ByTrait[id] = the same entry
 --   Fill(row, entry, opts)        adds to `row` (a Frame ROW px high): portrait with a level badge (PetConfig.PetLevel) and a status
 --                                 corner icon (✓ with you, 🌾 on the field), the name in the rarity colour, one chip per working trait
---                                 (icon + level in the trait's colour, a thin progress fill along its bottom edge, ▲ on the trait food
---                                 and obby XP train now) and "✔ Trained" when nothing can train. opts: portrait (a PetPortrait.Cache),
---                                 panelColor, right (px kept free on the right for the caller's buttons), highlight (a trait id: its
---                                 chip gets a white outline, the food stand), trainedTag (false: no "✔ Trained" tag), dim (greyed),
---                                 tooltip (from PetRow.Tooltip: hover / hold on a chip shows its exact numbers). Returns the chips.
+--                                 (icon + level in the trait's colour, a thin progress fill along its bottom edge, ▲ on the trait an
+--                                 equipped pet's stage runs and time with you train now) and "✔ Trained" when nothing can train. opts:
+--                                 portrait (a PetPortrait.Cache), panelColor, right (px kept free on the right for the caller's buttons),
+--                                 highlight (a trait id: its chip gets a white outline, the food stand), trainedTag (false: no
+--                                 "✔ Trained" tag), dim (greyed), tooltip (from PetRow.Tooltip: hover / hold on a chip shows
+--                                 PetRow.ChipText), atStand (the food stand: the tooltip adds the food limit). Returns the chips.
 --   Progress(stored, id, kind)    share 0..1 of the trait's way to its next level (1 at the rarity cap): the pet page's bar
---   ChipText(entry, stored, id)   the chip's exact numbers (rich text, several lines)
+--   TrainsWithYou(entry, id)      the ▲: an equipped pet's activity trains this trait now
+--   NextText(entry, stored, id)   what trains the trait to its next level, in a few words, and whether it is a dim hint
+--   ChipText(entry, stored, id, atStand?)  the chip's tooltip (rich text, a few lines)
 --   Tooltip(panel, color, opts?)  one tooltip for a panel: { Attach(guiObject, textFn), ShowAt(guiObject, text?), Hide() }.
 --                                 opts: name (default "ChipTooltip"), room (a target closer than this to the panel's top gets
 --                                 the tip below it; default 120). ShowAt places it by hand (FoodShop's food buttons). Attach: mouse: shown while hovering;
@@ -21,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 
 local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
+local CropConfig = require(ReplicatedStorage:WaitForChild("CropConfig"))
 local StudStyle = require(ReplicatedStorage:WaitForChild("StudStyle"))
 local UiKit = require(ReplicatedStorage:WaitForChild("UiKit"))
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
@@ -49,6 +53,7 @@ PetRow.CHIP_GAP = 4
 local COLOR_CHIP = Color3.fromRGB(28, 28, 28)
 local COLOR_TRACK = Color3.fromRGB(60, 60, 60)
 local COLOR_CARE = Color3.fromRGB(255, 205, 60) -- ▲
+local COLOR_DIM = Color3.fromRGB(150, 150, 150) -- how a trait trains when nothing trains it now
 local COLOR_TRAINED = StudStyle.Text.Ok
 local COLOR_WITH_YOU = StudStyle.Colors.Green
 local COLOR_FIELD = StudStyle.Colors.Wood
@@ -75,46 +80,66 @@ function PetRow.Progress(stored, id: string, kind: string): number
 	return math.clamp(xp / math.max(need, 1), 0, 1)
 end
 
--- The chip's exact numbers: "💗 Cuteness · Lv 3 / 8", then the progress as the pet page words it, the Coin bonus for Cuteness, and
--- "▲ …" when obby XP (and food) train this trait now, and the level food trains it up to (FD).
-function PetRow.ChipText(entry, stored, id: string): string
+-- True when the equipped pet's stage runs and time with the player train trait `id` now (the ▲ on the chip and the pet page; an
+-- unequipped or field pet gains no activity XP, so it shows none).
+function PetRow.TrainsWithYou(entry, id: string): boolean
+	return entry.equipped and entry.care == id
+end
+
+-- What still trains trait `id` towards its next level, in a few words (nil at the rarity cap): a field pet's time to the next level
+-- at the speed while the player plays ("Working · Lv 5 in ~2 days"), a scout's medal finishes left, or how the trait trains (dim).
+function PetRow.NextText(entry, stored, id: string): (string?, boolean)
+	local level = PetConfig.AptitudeLevel(stored, id)
+	if level < 1 or level >= PetConfig.AptitudeCap(entry.kind) then
+		return nil, false
+	end
+	if id == "Cuteness" then
+		return if entry.equipped then nil else Locale.T("petRow.chip.equip"), true
+	end
+	local left = math.max(0, PetConfig.AptitudeXpToNext(level) - (stored.Apt[id].XP or 0))
+	if id == "Scouting" then
+		if not entry.equipped then
+			return Locale.T("petRow.chip.equip"), true
+		end
+		return Locale.T("petRow.chip.runs", { level = level + 1, count = math.max(1, math.ceil(left / PetConfig.Scouting.XpPerFinish)) }), false
+	end
+	if not entry.field then
+		return Locale.T("petRow.chip.field"), true
+	end
+	local hours = math.max(1, math.ceil(left / CropConfig.WorkOnlineRate / 3600))
+	if hours < 48 then
+		return Locale.T("petRow.chip.hours", { level = level + 1, count = hours }), false
+	end
+	return Locale.T("petRow.chip.days", { level = level + 1, count = math.round(hours / 24) }), false
+end
+
+-- The chip's tooltip: "💗 Cuteness · Lv 3 / 8", the Coin bonus for Cuteness, what trains it towards the next level (PetRow.NextText)
+-- or the max for its rarity, "▲ Trains while it follows you" (PetRow.TrainsWithYou); at the food stand (`atStand`) also the level
+-- food trains it up to (FD).
+function PetRow.ChipText(entry, stored, id: string, atStand: boolean?): string
 	local trait = PetRow.ByTrait[id]
 	local level = PetConfig.AptitudeLevel(stored, id)
 	local cap = PetConfig.AptitudeCap(entry.kind)
 	local lines = {
 		Locale.T("petRow.chip.head", { icon = trait.icon, trait = Locale.T("pet.apt." .. id), level = level, cap = cap }),
 	}
-	if level >= cap then
-		table.insert(lines, Locale.T("petDetail.aptMax", { rarity = Locale.RarityName(entry.rarity.id) }))
-	elseif id == "Cuteness" then
-		local need = PetConfig.CuteXpToNext(level) or 1
-		table.insert(lines, Locale.T("pet.xp", { xp = math.floor(stored.Apt.Cuteness.XP or 0), next = need }))
-	elseif id == "Scouting" then
-		local rules = PetConfig.Scouting
-		local need = PetConfig.AptitudeXpToNext(level)
-		local xp = stored.Apt[id].XP or 0
-		table.insert(lines, Locale.T("petDetail.scoutXp", {
-			done = math.floor(xp / rules.XpPerFinish),
-			need = math.ceil(need / rules.XpPerFinish),
-		}))
-	else
-		local need = PetConfig.AptitudeXpToNext(level)
-		local xp = stored.Apt[id].XP or 0
-		table.insert(lines, Locale.T("petDetail.aptXp", {
-			xp = { decimal = string.format("%.1f", xp / 3600) },
-			next = { decimal = string.format("%.1f", need / 3600) },
-		}))
-	end
 	if id == "Cuteness" then
 		local bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(entry.bonus)) })
-		table.insert(lines, Locale.T("petDetail.bonus", { bonus = bonus }))
+		table.insert(lines, Locale.T("petRow.chip.coins", { bonus = bonus }))
 	end
-	if level < cap then
-		table.insert(lines, Locale.T("petRow.chip.food", { level = PetConfig.FoodLimit(entry.kind) }))
+	if level >= cap then
+		table.insert(lines, Locale.T("petDetail.aptMax", { rarity = Locale.RarityName(entry.rarity.id) }))
+	else
+		local text, dim = PetRow.NextText(entry, stored, id)
+		if text then
+			table.insert(lines, if dim then string.format("<font color='#%s'>%s</font>", COLOR_DIM:ToHex(), text) else text)
+		end
+		if atStand and level < PetConfig.FoodLimit(entry.kind) then
+			table.insert(lines, Locale.T("petRow.chip.food", { level = PetConfig.FoodLimit(entry.kind) }))
+		end
 	end
-	if entry.care == id then
-		local key = if entry.food == id then "petRow.chip.care" else "petRow.chip.adventure"
-		table.insert(lines, string.format("<font color='#%s'>%s</font>", COLOR_CARE:ToHex(), Locale.T(key)))
+	if PetRow.TrainsWithYou(entry, id) then
+		table.insert(lines, string.format("<font color='#%s'>%s</font>", COLOR_CARE:ToHex(), Locale.T("petRow.chip.adventure")))
 	end
 	return table.concat(lines, "\n")
 end
@@ -285,7 +310,7 @@ function PetRow.Fill(row: GuiObject, entry, opts)
 					Parent = chip,
 				})
 			end
-			if entry.care == trait.id then
+			if PetRow.TrainsWithYou(entry, trait.id) then
 				label("Care", {
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.new(1, -3, 0, 2),
@@ -301,7 +326,7 @@ function PetRow.Fill(row: GuiObject, entry, opts)
 			if opts.tooltip then
 				opts.tooltip.Attach(chip, function()
 					local now = PetClient.State and PetClient.State.pets[entry.uid]
-					return if now then PetRow.ChipText(entry, now, trait.id) else nil
+					return if now then PetRow.ChipText(entry, now, trait.id, opts.atStand) else nil
 				end)
 			end
 			chips[trait.id] = chip

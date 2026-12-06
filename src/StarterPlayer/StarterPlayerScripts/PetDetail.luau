@@ -4,11 +4,12 @@
 --   Mount(panel, color, onClose)  builds the page as a child of `panel` (covers it, same size and UIScale) and returns
 --                                 { Open(uid), Close(), IsOpen() }; onClose() closes the whole Pets panel (the X)
 -- Sections: header (turning portrait, kind, rarity + tier stars, where the pet is; the level is in the title), one card per working trait
--- (the pet's level = the best of them, 1..20, PetConfig.MaxLevel; PetConfig.Shown; the one obby XP
--- and time with you train now marked ▲ like the row's chip, U1; title in the trait's colour (PetRow.Traits); Cuteness: the Coin bonus and its
--- XP; the work traits: level / rarity cap, effect bar, field hours to the next level, reach; E2c Scouting: meter bonus, medal finishes
--- to the next level, the equipped scouts' total; E4b Pest control: the chance to chase crows off, the speciality, the squares it
--- guards), Equip / Unequip, and at the bottom under "More" a small grey Sell brick (U1: two taps, orange "Sure? +N") and, while the
+-- (the pet's level = the best of them, 1..20, PetConfig.MaxLevel; PetConfig.Shown; title "Tending 4 / 16" in the trait's colour
+-- (PetRow.Traits), ▲ on the trait an equipped pet's activity trains now (PetRow.TrainsWithYou, like the row's chip, U1); first line: what
+-- it does with its effect as one bold number (Coin bonus, harvest / crow chance, meter bonus); one bar: % to the next level; under
+-- it how the trait trains (field work, medal finishes, "Equip it to train it"); Tending and Pest control: the squares it works;
+-- Pest control: the speciality), Equip / Unequip (a field pet: next to "Remove from field", GardenRemotes.LiftPet, allowed from
+-- anywhere), and at the bottom under "More" a small grey Sell brick (U1: two taps, orange "Sure? +N") and, while the
 -- field's hand bar shows (FieldHandGui attribute HandShown) for a pet with Tending or Pest control, "Place on field" (U3b:
 -- closes the Pets panel and puts the pet in hand in Pets mode through FieldHandGui's HoldPet attribute). Every player has
 -- the crop field (the user, 2026-11-06): no "for later" cards any more. Under the header the name row
@@ -118,11 +119,6 @@ local function card(name: string, order: number, color: Color3)
 		}),
 		create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
 	})
-end
-
--- weighted field seconds as hours with one decimal, in the viewer's decimal mark
-local function hours(seconds: number)
-	return { decimal = string.format("%.1f", seconds / 3600) }
 end
 
 local PetDetail = {}
@@ -264,12 +260,22 @@ function PetDetail.Mount(panel: GuiObject, color: Color3, onClose: () -> ())
 		Size = UDim2.new(1, 0, 0, BRICK),
 		TextSize = 16,
 	}, 6)
+	-- a field pet: Equip on the left half, "Remove from field" on the right (GardenRemotes.LiftPet, from anywhere)
+	local liftButton = button("Lift", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, 0, 0, 0),
+		Size = UDim2.new(0.5, -4, 0, BRICK),
+		TextSize = 16,
+		TextWrapped = true,
+		BackgroundColor3 = COLOR_SELL_IDLE,
+		Visible = false,
+	}, 6)
 	local actions = create("Frame", {
 		Name = "Actions",
 		LayoutOrder = 90,
 		Size = UDim2.new(1, -2, 0, BRICK + 4),
 		BackgroundTransparency = 1,
-	}, { equipButton })
+	}, { equipButton, liftButton })
 	actions.Parent = content
 	local messageLabel = line("Message", 91, { TextSize = 14, Text = "" })
 	messageLabel.Parent = content
@@ -387,7 +393,7 @@ function PetDetail.Mount(panel: GuiObject, color: Color3, onClose: () -> ())
 		local cap = PetConfig.AptitudeCap(owned.kind)
 		local apt = card("Apt_" .. id, order, color)
 		local trait = PetRow.ByTrait[id]
-		local training = owned.care == id -- U1: food and obby XP train this one now (▲, as the row's chip)
+		local training = PetRow.TrainsWithYou(owned, id) -- U1: ▲, as the row's chip
 		label("Name", {
 			LayoutOrder = 1,
 			Size = UDim2.new(1, 0, 0, 22),
@@ -402,57 +408,44 @@ function PetDetail.Mount(panel: GuiObject, color: Color3, onClose: () -> ())
 		if training then
 			create("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = COLOR_CARE, Thickness = 2, Parent = apt })
 		end
-		line("Desc", 2, { Text = Locale.T("petDetail.aptDesc." .. id) }).Parent = apt
-		local limit = PetConfig.CareLimit(owned.kind, id)
-		if id == "Cuteness" then
-			local bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(owned.bonus)) })
-			bar("Effect", 3, level / cap, COLOR_APT, Locale.T("petDetail.bonus", { bonus = bonus })).Parent = apt
-			if level >= cap then
-				line("Xp", 4, { Text = Locale.T("petDetail.aptMax", { rarity = Locale.RarityName(owned.rarity.id) }) }).Parent = apt
-			else
-				local need = PetConfig.CuteXpToNext(level) or 1
-				local xp = math.floor(stored.Apt.Cuteness.XP or 0)
-				bar("Xp", 4, xp / need, COLOR_XP, Locale.T("pet.xp", { xp = xp, next = need })).Parent = apt
-				line("Grow", 5, { Text = Locale.T("petDetail.cuteGrow", { level = owned.foodLimit }) }).Parent = apt
-			end
-			return apt
-		end
-		if level < limit then
-			line("Care", 8, { Text = Locale.T("petDetail.careNote", { cap = limit }) }).Parent = apt
-		end
-		local strength = PetConfig.Strength(level)
+		-- the first line says what the trait does with its effect in it (one number, bold); one bar: the way to the next level
 		local scouting = id == "Scouting" -- E2c: a with-you aptitude, its XP counts medal finishes
 		local guarding = id == "PestControl" -- E4b: chases crows off on the field
-		local rules = PetConfig.Scouting
-		if guarding then
-			local chance = PetConfig.GuardChance(level, stored.Spec, "Crows")
-			bar("Effect", 3, chance, COLOR_APT, Locale.T("petDetail.guardEffect", { pct = math.round(chance * 100) })).Parent = apt
+		local strength = PetConfig.Strength(level)
+		local args
+		if id == "Cuteness" then
+			args = { bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(owned.bonus)) }) }
+		elseif guarding then
+			args = { pct = math.round(PetConfig.GuardChance(level, stored.Spec, "Crows") * 100) }
+		elseif scouting then
+			args = { pct = math.round(PetConfig.Scouting.PerStrength * strength * 100) }
 		else
-			bar("Effect", 3, strength, COLOR_APT, if scouting
-				then Locale.T("petDetail.scoutEffect", { pct = math.round(rules.PerStrength * strength * 100) })
-				else Locale.T("petDetail.effect", { pct = math.round(strength * 100) })).Parent = apt
+			args = { pct = math.round(strength * 100) }
 		end
+		line("Desc", 2, { RichText = true, TextColor3 = Color3.new(1, 1, 1), Text = Locale.T("petDetail.aptDesc." .. id, args) }).Parent = apt
 		if level >= cap then
 			line("Xp", 4, { Text = Locale.T("petDetail.aptMax", { rarity = Locale.RarityName(owned.rarity.id) }) }).Parent = apt
 		else
-			local need = PetConfig.AptitudeXpToNext(level)
-			local xp = stored.Apt[id].XP or 0
-			bar("Xp", 4, xp / need, COLOR_XP, if scouting
-				then Locale.T("petDetail.scoutXp", { done = math.floor(xp / rules.XpPerFinish), need = math.ceil(need / rules.XpPerFinish) })
-				else Locale.T("petDetail.aptXp", { xp = hours(xp), next = hours(need) })).Parent = apt
-			line("Grow", 5, { Text = Locale.T(if scouting then "petDetail.scoutGrow" else "petDetail.aptGrow") }).Parent = apt
+			local share = PetRow.Progress(stored, id, owned.kind)
+			bar("Xp", 4, share, COLOR_XP, Locale.T("petDetail.xpBar", { pct = math.floor(share * 100), level = level + 1 })).Parent = apt
+			-- how it trains: the field jobs by field work, Scouting by medal finishes, Cuteness only while it follows you
+			local how = if id == "Cuteness" then nil
+				elseif scouting then Locale.T("petDetail.scoutGrow")
+				else Locale.T("petDetail.aptGrow")
+			if how then
+				line("Grow", 5, { Text = how }).Parent = apt
+			end
+			if training then
+				line("Care", 5, { TextColor3 = COLOR_CARE, Text = Locale.T("petRow.chip.adventure") }).Parent = apt
+			elseif not owned.equipped and (id == "Cuteness" or scouting) then
+				line("Care", 5, { TextColor3 = COLOR_DIM, Text = Locale.T("petRow.chip.equip") }).Parent = apt
+			end
+		end
+		if id == "Cuteness" then
+			return apt
 		end
 		if scouting then
-			local state = PetClient.State
-			local team = {}
-			for _, uid in (state and state.equipped or {}) do
-				table.insert(team, state.pets[uid])
-			end
-			line("Team", 6, { Text = Locale.T("petDetail.scoutTeam", {
-				pct = math.round(PetConfig.ScoutBonus(team) * 100),
-				cap = math.round(rules.Cap * 100),
-			}) }).Parent = apt
-			line("Pouch", 7, { Text = Locale.T("petDetail.scoutPouch", { pct = math.round(rules.PouchExtraAt * 100) }) }).Parent = apt
+			line("Team", 7, { Text = Locale.T("petDetail.scoutMore") }).Parent = apt
 		end
 		if guarding and type(stored.Spec) == "string" then
 			line("Spec", 7, { Text = Locale.T(if stored.Spec == "Crows" then "petDetail.guardSpec" else "petDetail.guardSpecLater", {
@@ -669,6 +662,9 @@ function PetDetail.Mount(panel: GuiObject, color: Color3, onClose: () -> ())
 		end
 
 		local busy = owned.field ~= nil
+		equipButton.Size = if busy then UDim2.new(0.5, -4, 0, BRICK) else UDim2.new(1, 0, 0, BRICK)
+		liftButton.Visible = busy
+		liftButton.Text = Locale.T("petDetail.lift")
 		equipButton.Text = Locale.T(if owned.equipped then "petDetail.unequip" else "petDetail.equip")
 		equipButton.BackgroundColor3 = if busy then COLOR_LOCKED elseif owned.equipped then COLOR_SELL_IDLE else COLOR_EQUIP
 		moreLabel.Text = Locale.T("petDetail.more")
@@ -772,6 +768,14 @@ function PetDetail.Mount(panel: GuiObject, color: Color3, onClose: () -> ())
 			message(Locale.T(REJECT_KEYS.slots), COLOR_ERROR)
 		else
 			remotes.Equip:FireServer(owned.uid)
+		end
+	end)
+
+	local liftEvent: RemoteEvent? = nil
+	liftButton.Activated:Connect(function()
+		local owned = pet()
+		if owned and owned.field and liftEvent then
+			liftEvent:FireServer(owned.uid) -- the field's toast answers; PetsChanged re-renders the page
 		end
 	end)
 
@@ -898,6 +902,7 @@ function PetDetail.Mount(panel: GuiObject, color: Color3, onClose: () -> ())
 		task.spawn(function()
 			local gardenRemotes = ReplicatedStorage:WaitForChild("GardenRemotes")
 			feedEvent = gardenRemotes:WaitForChild("FeedCrop") :: RemoteEvent
+			liftEvent = gardenRemotes:WaitForChild("LiftPet") :: RemoteEvent
 			local gotState = false
 			gardenRemotes:WaitForChild("State").OnClientEvent:Connect(function(state)
 				gotState = true

@@ -1782,7 +1782,7 @@ liftPetEvent.OnServerEvent:Connect(function(player, uid)
 	if type(uid) ~= "string" or not GardenService.Allow(player) then
 		return
 	end
-	local profile, field = usableField(player, "LiftPet")
+	local profile, field = usableField(player, "LiftPet", true) -- from anywhere: the pet page's "Remove from field"
 	if not field then
 		return
 	end
