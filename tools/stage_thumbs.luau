@@ -144,6 +144,8 @@ local CURATED = {
 	Stage3 = { cam = Vector3.new(-330, 172, 194), look = Vector3.new(-180, 96, 233), crop = { 420, 410, 860, 484 } },
 	-- SPT4: the laser curtains (STAGING lights every other one), the pistons behind them
 	Stage4 = { cam = Vector3.new(-276, 106, 262), look = Vector3.new(-188, 88, 304), crop = { 400, 330, 1100, 619 } },
+	-- SPT5: the wrap-around walls across the floor (go round each one over the void), the tightrope and the Finish behind
+	Stage5 = { cam = Vector3.new(-328, 132, 120), look = Vector3.new(-372, 90, 46), crop = { 120, 170, 1460, 821 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
