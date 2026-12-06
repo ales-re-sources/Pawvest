@@ -236,7 +236,7 @@ local function updateScorePanel(player, stageKey)
 	local medals = if profile then profile.Medals else {}
 
 	-- texts are keys, rendered in each player's language by LocalizedText.client (L1)
-	Locale.SetKey(scorePanel.StageName, "stage.name." .. stage.key)
+	Locale.SetKey(scorePanel.StageName, Locale.StageLabelKey(stage)) -- "Stage 4 · Blink"
 	local best = profile and profile.BestTimes[stage.key]
 	if best then
 		Locale.SetKey(scorePanel.StageRecord, "hud.score.record", { time = TimeFormat.Format(best) })

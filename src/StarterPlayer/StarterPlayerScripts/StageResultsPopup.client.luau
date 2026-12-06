@@ -165,7 +165,7 @@ end
 
 local function render(result)
 	local stage = StageConfig.ByKey[result.stageKey]
-	titleLabel.Text = Locale.T("results.title", { stage = if stage then Locale.StageName(stage) else result.displayName })
+	titleLabel.Text = Locale.T("results.title", { stage = if stage then Locale.StageLabel(stage) else result.displayName })
 	timeLabel.Text = TimeFormat.Format(result.time)
 	recordLabel.Text = if result.newBest
 		then string.format('<font color="%s">%s</font>', MedalText.Gold, Locale.T("results.newRecord"))

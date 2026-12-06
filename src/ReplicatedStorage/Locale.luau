@@ -229,8 +229,30 @@ local function named(key: string, fallback: string): string
 	return if english[key] then Locale.T(key) else fallback
 end
 
+-- "Stage 4": the stage's number name, the one sentences use ({stage} in texts agrees with it)
 function Locale.StageName(stage): string
 	return named("stage.name." .. stage.key, stage.displayName)
+end
+
+-- "Blink": the stage's own name (stage.title.<key>), nil for a stage without one (the Tutorial, unbuilt stages).
+-- Never inside a sentence: it is shown beside the number (StageLabel, the gate sign)
+function Locale.StageTitle(stage): string?
+	local key = "stage.title." .. stage.key
+	return if english[key] then Locale.T(key) else nil
+end
+
+-- The stage as a title, "Stage 4 · Blink" (just the number name without an own name): the key and args for
+-- Locale.SetKey / Locale.T, so the server can send it too
+function Locale.StageLabelKey(stage): (string, { [string]: any }?)
+	local titleKey = "stage.title." .. stage.key
+	if not english[titleKey] then
+		return "stage.name." .. stage.key, nil
+	end
+	return "stage.label", { stage = { key = "stage.name." .. stage.key }, title = { key = titleKey } }
+end
+
+function Locale.StageLabel(stage): string
+	return Locale.T(Locale.StageLabelKey(stage))
 end
 
 function Locale.WorldName(world): string

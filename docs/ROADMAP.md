@@ -424,6 +424,8 @@ Tagged **[1.0]** (needed before going public) or **[later]**.
 ## Done
 One line per milestone, newest first; the as-built design is in the doc named after "As built".
 
+**Stage names** — every world stage has its own name next to its number ("Stage 4 · Blink"; new: Funfair, Bounce House, Fine Line). Studio-validated (gate sign, Top 10 board, world overview, finish results, score panel; English and Czech). Open: Czech name review. As built in GDD §3.
+
 **Hatch reveal** — one short perk per trait and direct access to optional naming on the pet page. Studio-validated on desktop and a simulated phone. As built in GDD §7.6.
 
 **Garden hand controls** — Seeds and Basket share one row. The seed picker puts seeds away, and the square card places or moves pets. Studio-validated on a simulated phone and with keys 1–4. As built in GDD §7.9.

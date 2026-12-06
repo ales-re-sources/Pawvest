@@ -88,7 +88,7 @@ for _, stage in StageConfig.Stages do
 	if StageConfig.Worlds[stage.world] and stage.unlock then
 		task.spawn(function()
 			addPrompt(StageConfig.FaceTarget(stage), stage, function()
-				return Locale.StageName(stage)
+				return Locale.StageLabel(stage)
 			end, { stage })
 		end)
 	end

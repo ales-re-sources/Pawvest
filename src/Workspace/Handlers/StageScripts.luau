@@ -133,7 +133,23 @@ function StageScripts.GateSign(script: LuaSourceContainer)
 	local stage = StageConfig.ForInstance(script)
 	local gate = script.Parent :: Instance
 	local holder = gate:FindFirstChild("StartGate") or gate -- the Tutorial's LandingPad keeps its sign in StartGate
-	Locale.SetKey((holder :: any).Sign.Gui.Title, "stage.name." .. stage.key)
+	local gui = (holder :: any).Sign.Gui
+	local title = gui.Title
+	if not Locale.StageTitle(stage) then
+		Locale.SetKey(title, "stage.name." .. stage.key)
+		return
+	end
+	-- a stage with an own name: "Stage 4" small on top, "Blink" big below (above the authored START line); every
+	-- sign is the same Studio part, so its two-line layout lives here
+	local number = title:Clone()
+	number.Name = "Number"
+	number.Position = UDim2.fromScale(0.5, 0.15)
+	number.Size = UDim2.fromScale(0.4, 0.17)
+	number.Parent = gui
+	Locale.SetKey(number, "stage.name." .. stage.key)
+	title.Position = UDim2.fromScale(0.5, 0.47)
+	title.Size = UDim2.fromScale(0.8, 0.46)
+	Locale.SetKey(title, "stage.title." .. stage.key)
 end
 
 local LEADERBOARD_UPDATE = 60 -- seconds; picks up records set on other servers
@@ -144,7 +160,8 @@ function StageScripts.Top10(script: LuaSourceContainer)
 	local surface = (script.Parent :: any).Model.ScoreBlock.SurfaceGui
 
 	-- the title comes from the stage, so a copied board can never show another stage's name
-	Locale.SetKey(surface.DataLabel, "board.top10", { stage = { key = "stage.name." .. stage.key }, rows = rows })
+	local labelKey, labelArgs = Locale.StageLabelKey(stage)
+	Locale.SetKey(surface.DataLabel, "board.top10", { stage = { key = labelKey, args = labelArgs }, rows = rows })
 
 	-- draws all rows; rows without an entry are cleared, so a shorter list leaves no stale names
 	local function render(leaderboard)

@@ -75,7 +75,7 @@ StageConfig.Stages = {
 		firstClear = { coins = 600, seeds = 4, upTo = "Tomato" }, -- EV3b: first finish + its medals together, and a seed pack
 	},
 	{
-		key = "Stage2", -- the variety stage (lasers, spinners, lava, choice steps)
+		key = "Stage2", -- Funfair, the variety stage (lasers, spinners, lava, choice steps)
 		displayName = "Stage 2",
 		folder = "Stage2",
 		order = 2,
@@ -89,7 +89,7 @@ StageConfig.Stages = {
 		firstClear = { coins = 800, seeds = 4, upTo = "Tomato" }, -- EV3b: first finish + its medals together, and a seed pack
 	},
 	{
-		key = "Stage3", -- bounce corridors (swapped with Blink 2026-11-08: the easier course comes first)
+		key = "Stage3", -- Bounce House, bounce corridors (swapped with Blink 2026-11-08: the easier course comes first)
 		displayName = "Stage 3",
 		folder = "Stage3",
 		order = 3,
@@ -117,7 +117,7 @@ StageConfig.Stages = {
 		firstClear = { coins = 1250, seeds = 4, upTo = "Tomato" }, -- EV3b: first finish + its medals together, and a seed pack
 	},
 	{
-		key = "Stage5", -- the precision finale
+		key = "Stage5", -- Fine Line, the precision finale
 		displayName = "Stage 5",
 		folder = "Stage5",
 		order = 5,

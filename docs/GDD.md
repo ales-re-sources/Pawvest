@@ -32,17 +32,21 @@ the pet garden (§7.6) raises pets, and the crop field (§7.9) produces Coins ov
 The game has the **Tutorial plus 15 stages in 3 worlds of 5**; a 4th world (stages 16–20) is planned (design and reasons:
 [STAGES.md](STAGES.md)). The display number is the position in the game (`order` / `displayName` in `StageConfig`); the internal **key
 and folder equal the position** (`Stage1` … `Stage15`, `Tutorial`) and **never change** (they are DataStore keys; only a stage's
-`order`, `displayName`, bar and price may). Checkpoints take blocks of 100 numbers per stage. Shown names are positions ("Stage 1" …):
-the signs, boards, popups and panels read them; the working titles below are not shown.
+`order`, `displayName`, bar and price may). Checkpoints take blocks of 100 numbers per stage. A stage has two shown names: the
+position ("Stage 4", `stage.name.*`) and an own name ("Blink", `stage.title.*`; the Name column of the table below). Titles
+show both, "Stage 4 · Blink" (`stage.label`: score panel, world overview rows, finish results, Top 10 board, locked-gate prompt); the gate
+sign has the number small above the own name. Sentences (hints, unlock bars, warnings, rating sign) use the number only, because Czech
+texts agree with its noun (*Úroveň*). On Roblox "Stage 37" usually means a checkpoint; the own name says a stage is a whole course, and
+says what it is about. The Tutorial and unbuilt stages have no own name (one name only).
 
-| # | World | Working title | Internal key | Required talents | Unlock |
+| # | World | Name (own name, shown) | Internal key | Required talents | Unlock |
 |---|---|---|---|---|---|
-| T | – (hub) | Tutorial | `Tutorial` | – | always open |
+| T | – (hub) | Obby Intro (its only name) | `Tutorial` | – | always open |
 | 1 | 1 | Island Hop | `Stage1` | – | Bronze on Tutorial **or** 200 |
-| 2 | 1 | the variety stage | `Stage2` | – | Bronze on 1 **or** 1 000 |
-| 3 | 1 | bounce corridors | `Stage3` | – | Bronze on 2 **or** 1 500 |
+| 2 | 1 | Funfair: variety | `Stage2` | – | Bronze on 1 **or** 1 000 |
+| 3 | 1 | Bounce House: bounce corridors | `Stage3` | – | Bronze on 2 **or** 1 500 |
 | 4 | 1 | Blink ★ rhythm | `Stage4` | – | Bronze on 3 **or** 2 000 |
-| 5 | 1 | the precision finale | `Stage5` | – | Bronze on 4 **or** 2 000 |
+| 5 | 1 | Fine Line: precision finale | `Stage5` | – | Bronze on 4 **or** 2 000 |
 | 6 | 2 | Double Up | `Stage6` | Double Jump | World gate ¹ **or** 2 500 |
 | 7 | 2 | Seesaw | `Stage7` | Double Jump | Bronze on 6 **or** 3 000 |
 | 8 | 2 | Turntable | `Stage8` | Double Jump | Bronze on 7 **or** 3 000 |

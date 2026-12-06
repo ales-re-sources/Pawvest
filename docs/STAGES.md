@@ -254,10 +254,10 @@ Reward factor = `0.5 + 0.25 × order` (Tutorial 0.5).
 |---|---|---|---|---|---|---|
 | T | – | Tutorial (hub stage) | basics | jumps, first kill part | – | 30 |
 | 1 | 1 | Island Hop | stud pillars over the sea | conveyors, one slide mover | – | 52 |
-| 2 | 1 | the variety stage | variety | laser strips, spinners, lava floor, choice stage, jump pads | – | 70 |
-| 3 | 1 | bounce corridors | bounce corridors | kill-part corridors, bounce bricks | – | 100 |
+| 2 | 1 | Funfair | variety | laser strips, spinners, lava floor, choice stage, jump pads | – | 70 |
+| 3 | 1 | Bounce House | bounce corridors | kill-part corridors, bounce bricks | – | 100 |
 | 4 | 1 | Blink ★ | **blinking beams** to a metronome | disappearing plates, beam waves, pistons | – | 60 |
-| 5 | 1 | the precision finale | max-distance jumps | wrap-around, tightrope | – | 120 |
+| 5 | 1 | Fine Line | max-distance jumps | wrap-around, tightrope | – | 120 |
 | 6 | 2 | Double Up | Double Jump gaps and ledges | lifts, slide movers | Double Jump | 90 |
 | 7 | 2 | Seesaw | **tilt plates** | wind, crumbling plates | Double Jump | 80 |
 | 8 | 2 | Turntable | **rotating plates** | sweepers, flippers, windmills | Double Jump | 75 |
@@ -447,7 +447,7 @@ Course geometry is the real gate (no server check).
   `Stage1_1..7` (the talent coin sits on a 3 x 3 tower 11.5 above the finish island, Double Jump only). **Conveyors** (`KitConveyors.server.luau`): parts
   tagged `KitConveyor` with attribute `Speed` (studs/s along the part's front, negative = backwards); the server sets the anchored part's
   `AssemblyLinearVelocity` once; each is a stud belt (§2.5) on its own pillar `ConveyorBase1/2` (top y 79.5).
-- **Stage 2** (west far gate, checkpoints `1`-`9`) and **Stage 3** (bounce corridors, east far gate, `10`-`14`): the older hand-built stages; their
+- **Stage 2 Funfair** (west far gate, checkpoints `1`-`9`) and **Stage 3 Bounce House** (bounce corridors, east far gate, `10`-`14`): the older hand-built stages; their
   facts are in GDD §3 and LAYOUT. Stage 2's `Lava block` is hot coals (§2.5); its spinners are kit parts. Stage 3 needs `FallResetDepth = 70` (the
   bounce bricks lie 46-61 studs below the plates). Stage 3 and 4 swapped places so the easier course comes first.
   Stage 2 was eased after the first ad campaign (most new-player deaths were here; must stay doable without talents): `LaserStripStage`
@@ -455,7 +455,7 @@ Course geometry is the real gate (no server check).
   with two uneven gaps for rhythm: gap 1 is 4.5 (tighter) and gap 4 is 7.6 (gaps 4.5 / 6.8 / 6.8 / 7.6 / 6.8);
   `LavaFloorStage` has five invisible `SafetyDisc_n` (r 2.7, top 0.5 above the kill floor, not touchable) under the five stones, so a
   near miss lands on the disc instead of in the lava. The stones keep their size.
-- **Stage 5 precision finale** (north gate; shortest course, slowest: pure precision, no timing obstacle, doable without talents; a death costs
+- **Stage 5 Fine Line**, the precision finale (north gate; shortest course, slowest: pure precision, no timing obstacle, doable without talents; a death costs
   about 30 s of replay): (1) **max-distance jumps** (20 → 26): five gaps of 10.5 over four plates evenly spaced between the checkpoints, each 1
   higher, every landing plate with the 1-stud **lip** (§1; without talents, jumping at the edge clears it, jumping 0.5 early fails; 11-stud gaps
   fail even with the lip); (2) **wrap-around** (`level.2`, a Model literally named `level.2`): three walls fill the width of a 40-stud floor, you

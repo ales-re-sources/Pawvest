@@ -308,7 +308,7 @@ local function render()
 		local stage = row.stage
 		local facts, goal, rank, locked = rowTexts(stage)
 		local medal = medals[stage.key] or 0
-		row.name.Text = Locale.StageName(stage) .. "  " .. MedalText.Stars(medal, UNEARNED)
+		row.name.Text = Locale.StageLabel(stage) .. "  " .. MedalText.Stars(medal, UNEARNED)
 		row.facts.Text = facts
 		row.goal.Text = goal
 		row.goal.TextColor3 = if locked then StudStyle.Text.Info elseif rank == 1 then StudStyle.Text.Ok else StudStyle.Text.Rare

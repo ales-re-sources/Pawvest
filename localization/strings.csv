@@ -34,6 +34,22 @@ stage.name.Stage17,Name of stage 17. Feminine in Czech (Úroveň): texts that ta
 stage.name.Stage18,Name of stage 18. Feminine in Czech (Úroveň): texts that take {stage} agree with it,Stage 18,Úroveň 18,ok,ha4ce44d5
 stage.name.Stage19,Name of stage 19. Feminine in Czech (Úroveň): texts that take {stage} agree with it,Stage 19,Úroveň 19,ok,ha85aaae8
 stage.name.Stage20,Name of stage 20. Feminine in Czech (Úroveň): texts that take {stage} agree with it,Stage 20,Úroveň 20,ok,h7d0bc3ea
+stage.title.Stage1,"Own name of stage 1 (stud pillars over the sea). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Island Hop,Ostrůvky,new,hb714e6b4
+stage.title.Stage2,"Own name of stage 2 (a mix of attractions: laser strips, spinners, hot coals, jump pads). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Funfair,Lunapark,new,h7694aa15
+stage.title.Stage3,"Own name of stage 3 (bounce bricks in corridors; Czech: the usual word for a bouncy castle). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Bounce House,Skákací hrad,new,h6941b475
+stage.title.Stage4,"Own name of stage 4 (beams that blink to a beat). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Blink,Blikačka,new,h4305b727
+stage.title.Stage5,"Own name of stage 5 (the longest jumps and a tightrope, a hair from failing). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Fine Line,Na milimetr,new,h19ed3d59
+stage.title.Stage6,"Own name of stage 6 (the Double Jump stage). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Double Up,Dvojskok,new,ha8ed4ebc
+stage.title.Stage7,"Own name of stage 7 (tilting plates). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Seesaw,Houpačka,new,hd7acdbc8
+stage.title.Stage8,"Own name of stage 8 (rotating plates). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Turntable,Kolotoč,new,h62b19aa8
+stage.title.Stage9,"Own name of stage 9 (a shifting maze). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Labyrinth,Labyrint,new,h059c5710
+stage.title.Stage10,"Own name of stage 10 (a tower climb to a clock tick). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Clocktower,Hodinová věž,new,h2ce1bf67
+stage.title.Stage11,"Own name of stage 11 (Triple Jump ledges on mountain peaks). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Triple Peaks,Tři štíty,new,h57033d19
+stage.title.Stage12,"Own name of stage 12 (slippery ice). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Ice Rink,Kluziště,new,hc4a112cf
+stage.title.Stage13,"Own name of stage 13 (Long Dash gaps; Czech: Výpad is the Dash talent). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Dash Bridge,Výpadový most,new,hd67c67c6
+stage.title.Stage14,"Own name of stage 14 (a laser platformer). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Laser Lab,Laserová laboratoř,new,h65278c9a
+stage.title.Stage15,"Own name of stage 15 (rising lava). A title shown beside the number (stage.label, gate sign); never inside a sentence, so any gender. Short: about 12 letters",Rising Tide,Příliv,new,h6449f79b
+stage.label,"A stage as a title: {stage} = its number name (stage.name.*), {title} = its own name (stage.title.*). Score panel, world overview rows, finish results, Top 10 board, gate prompt",{stage} · {title},{stage} · {title},new,h9dd4875f
 "# Names: medals, talents, eggs",,,,,
 medal.name.Bronze,"Medal tier on its own, e.g. ""Next: {medal} under 1:20"" (results.next)",Bronze,Bronz,ok,h797b53bc
 medal.name.Silver,"Medal tier on its own, e.g. ""Next: {medal} under 1:20"" (results.next)",Silver,Stříbro,ok,heb5c6409
@@ -77,7 +93,7 @@ goals.requests.locked,"Quests panel, requests section before requests open (a ne
 hud.timer.noMedal,"After the timer when no medal is reachable any more (lower case, follows the time)",no medal,bez medaile,ok,h66387c41
 hud.needs,Talents a stage needs; {list} = coloured talent names separated by commas,Needs: {list},Vyžaduje: {list},ok,h1d4c40fc
 # Results popup (after a finish),,,,,
-results.title,"Title; {stage} = stage name (Czech: feminine, ""Úroveň 6 dokončena"")",{stage} finished,{stage} dokončena,ok,hcfea88ec
+results.title,"Title of the finish results; {stage} = the stage as a title (stage.label, ""Stage 6 · Double Up""), or the Tutorial's name. Czech word order keeps any gender",Finished: {stage},Dokončeno: {stage},new,h2b607d55
 results.newRecord,Under the time when it beats the personal best (gold),New record!,Nový rekord!,ok,h14ead05b
 results.record,Under the time otherwise; {time} = personal best,Personal best {time},Osobní rekord {time},new,hf46abddc
 results.noMedal,Medal line when the run earned no medal,No medal,Bez medaile,ok,h3614076c

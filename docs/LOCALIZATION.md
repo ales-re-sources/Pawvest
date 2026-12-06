@@ -43,7 +43,9 @@ AGENTS.md carries a compact summary of the rules; this file holds the full rule 
   when the language, the attributes or the label's `Text` change (the server's English must not win). Argument values may be keys
   (`{ key = "stage.name.Stage6" }`) or decimals (`{ decimal = "4.5" }`, shown with the viewer's mark). Studio-authored signs carry the tag and
   `LocKey` set through the MCP (so `loc.py check` notes `sign.*` as unused); panel titles authored in Studio (Skills, Settings) are set from their scripts.
-- **Names held as data** helpers (fall back to the config's English): `StageName`, `PetKindName` (`pet.kind.<Kind>`), `RarityName`,
+- **Names held as data** helpers (fall back to the config's English): `StageName` (the number, "Stage 4": the one sentences take),
+  `StageTitle` (the own name, nil without one; never inside a sentence), `StageLabel` / `StageLabelKey` ("Stage 4 · Blink" for titles;
+  the key form for `SetKey` on the server), `PetKindName` (`pet.kind.<Kind>`), `RarityName`,
   `FoodName`, `TalentEffect` (`talent.effect.<id>[.<level>]`), `PetName` ("Cat Lv 12", `pet.nameLevel`), `CropName`, `WorldName`,
   `MedalName`, `TalentName`, `EggName`. Ids are DataStore keys and never change. `MedalText` builds its rich text from keys.
 - **Plural:** a string may hold forms, `en = { one, other }`, `cs = { one, few, other }` (1 / 2-4 / else), chosen by the `count` argument.
