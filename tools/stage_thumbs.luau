@@ -43,6 +43,31 @@ local STAGING = {
 			end
 		end
 	end,
+	-- SPT6: the five sliding stones caught mid-swing (each moved Amplitude * sin(2π * Phase) along its Axis, rims included); the
+	-- real stones are hidden until ("show")
+	Stage6 = function(folder, props)
+		for _, m in folder.Movers:GetChildren() do
+			if m.Name:match("^Stone") and m:GetAttribute("Kind") == "Slide" then
+				local off = m:GetAttribute("Axis") * m:GetAttribute("Amplitude") * math.sin(2 * math.pi * m:GetAttribute("Phase"))
+				for _, p in { m, table.unpack(m:GetChildren()) } do
+					if p:IsA("BasePart") then
+						local c = Instance.new("Part")
+						c.Name = p.Name
+						c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+						c.Material, c.MaterialVariant, c.Color, c.Transparency = p.Material, p.MaterialVariant, p.Color, p.Transparency
+						c.Size, c.CFrame = p.Size, p.CFrame + off
+						for _, t in p:GetChildren() do
+							if t:IsA("Texture") or t:IsA("Decal") then
+								t:Clone().Parent = c
+							end
+						end
+						c.Parent = props
+						p.LocalTransparencyModifier = 1
+					end
+				end
+			end
+		end
+	end,
 }
 
 if mode == "show" then
@@ -146,6 +171,8 @@ local CURATED = {
 	Stage4 = { cam = Vector3.new(-276, 106, 262), look = Vector3.new(-188, 88, 304), crop = { 400, 330, 1100, 619 } },
 	-- SPT5: the wrap-around walls across the floor (go round each one over the void), the tightrope and the Finish behind
 	Stage5 = { cam = Vector3.new(-328, 132, 120), look = Vector3.new(-372, 90, 46), crop = { 120, 170, 1460, 821 } },
+	-- SPT6: the sliding stones (STAGING catches them mid-swing) from checkpoint 407 towards 408 and the Finish
+	Stage6 = { cam = Vector3.new(118, 151, 460), look = Vector3.new(192, 132, 508), crop = { 200, 380, 1240, 698 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
