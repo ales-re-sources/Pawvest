@@ -411,23 +411,29 @@ function PetDetail.Mount(panel: GuiObject, color: Color3, onClose: () -> ())
 		-- the first line says what the trait does with its effect in it (one number, bold); one bar: the way to the next level
 		local scouting = id == "Scouting" -- E2c: a with-you aptitude, its XP counts medal finishes
 		local guarding = id == "PestControl" -- E4b: chases crows off on the field
-		local strength = PetConfig.Strength(level)
-		local args
-		if id == "Cuteness" then
-			args = { bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(owned.bonus)) }) }
-		elseif guarding then
-			args = { pct = math.round(PetConfig.GuardChance(level, stored.Spec, "Crows") * 100) }
-		elseif scouting then
-			args = { pct = math.round(PetConfig.Scouting.PerStrength * strength * 100) }
-		else
-			args = { pct = math.round(strength * 100) }
-		end
-		line("Desc", 2, { RichText = true, TextColor3 = Color3.new(1, 1, 1), Text = Locale.T("petDetail.aptDesc." .. id, args) }).Parent = apt
+		line("Desc", 2, {
+			RichText = true,
+			TextColor3 = Color3.new(1, 1, 1),
+			Text = Locale.T("petDetail.aptDesc." .. id, PetRow.EffectArgs(owned, stored, id)),
+		}).Parent = apt
 		if level >= cap then
 			line("Xp", 4, { Text = Locale.T("petDetail.aptMax", { rarity = Locale.RarityName(owned.rarity.id) }) }).Parent = apt
 		else
-			local share = PetRow.Progress(stored, id, owned.kind)
-			bar("Xp", 4, share, COLOR_XP, Locale.T("petDetail.xpBar", { pct = math.floor(share * 100), level = level + 1 })).Parent = apt
+			-- "37% · 200 of 320 XP to go", in the XP the stage results name ("+50 pet XP"): Cuteness XP as stored, a work trait's
+			-- field seconds as care XP (CareSecondsPerXp; an hour of field work = 100 XP)
+			local xp, need
+			if id == "Cuteness" then
+				xp, need = math.floor(stored.Apt[id].XP or 0), PetConfig.CuteXpToNext(level) or 1
+			else
+				local rate = PetConfig.CareSecondsPerXp
+				xp, need = math.floor((stored.Apt[id].XP or 0) / rate), math.ceil(PetConfig.AptitudeXpToNext(level) / rate)
+			end
+			local share = math.clamp(xp / math.max(need, 1), 0, 1)
+			bar("Xp", 4, share, COLOR_XP, Locale.T("petDetail.xpBar", {
+				pct = math.floor(share * 100),
+				left = math.max(0, need - xp),
+				need = need,
+			})).Parent = apt
 			-- how it trains: the field jobs by field work, Scouting by medal finishes, Cuteness only while it follows you
 			local how = if id == "Cuteness" then nil
 				elseif scouting then Locale.T("petDetail.scoutGrow")

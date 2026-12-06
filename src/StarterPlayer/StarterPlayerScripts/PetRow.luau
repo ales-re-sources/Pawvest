@@ -11,8 +11,9 @@
 --                                 PetRow.ChipText), atStand (the food stand: the tooltip adds the food limit). Returns the chips.
 --   Progress(stored, id, kind)    share 0..1 of the trait's way to its next level (1 at the rarity cap): the pet page's bar
 --   TrainsWithYou(entry, id)      the ▲: an equipped pet's activity trains this trait now
---   NextText(entry, stored, id)   what trains the trait to its next level, in a few words, and whether it is a dim hint
---   ChipText(entry, stored, id, atStand?)  the chip's tooltip (rich text, a few lines)
+--   EffectArgs(entry, stored, id) the trait's effect as text args ({ bonus } / { pct }), shared with the pet page
+--   Active(entry, id)             the effect works now (with you / on the field)
+--   ChipText(entry, stored, id, atStand?)  the chip's tooltip: name + level, effect, when it works (rich text)
 --   Tooltip(panel, color, opts?)  one tooltip for a panel: { Attach(guiObject, textFn), ShowAt(guiObject, text?), Hide() }.
 --                                 opts: name (default "ChipTooltip"), room (a target closer than this to the panel's top gets
 --                                 the tip below it; default 120). ShowAt places it by hand (FoodShop's food buttons). Attach: mouse: shown while hovering;
@@ -24,7 +25,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 
 local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
-local CropConfig = require(ReplicatedStorage:WaitForChild("CropConfig"))
 local StudStyle = require(ReplicatedStorage:WaitForChild("StudStyle"))
 local UiKit = require(ReplicatedStorage:WaitForChild("UiKit"))
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
@@ -53,7 +53,7 @@ PetRow.CHIP_GAP = 4
 local COLOR_CHIP = Color3.fromRGB(28, 28, 28)
 local COLOR_TRACK = Color3.fromRGB(60, 60, 60)
 local COLOR_CARE = Color3.fromRGB(255, 205, 60) -- ▲
-local COLOR_DIM = Color3.fromRGB(150, 150, 150) -- how a trait trains when nothing trains it now
+local COLOR_DIM = Color3.fromRGB(150, 150, 150) -- "when it works" while it does not
 local COLOR_TRAINED = StudStyle.Text.Ok
 local COLOR_WITH_YOU = StudStyle.Colors.Green
 local COLOR_FIELD = StudStyle.Colors.Wood
@@ -86,60 +86,45 @@ function PetRow.TrainsWithYou(entry, id: string): boolean
 	return entry.equipped and entry.care == id
 end
 
--- What still trains trait `id` towards its next level, in a few words (nil at the rarity cap): a field pet's time to the next level
--- at the speed while the player plays ("Working · Lv 5 in ~2 days"), a scout's medal finishes left, or how the trait trains (dim).
-function PetRow.NextText(entry, stored, id: string): (string?, boolean)
+-- The effect of trait `id` at the pet's level as placeholder args for its texts: Cuteness { bonus = "+4.5%" } (the Coin bonus),
+-- Tending { pct } (chance to harvest a ripe crop), Pest control { pct } (chance to chase crows off, its speciality counted), Scouting
+-- { pct } (its rare-seed meter bonus).
+function PetRow.EffectArgs(entry, stored, id: string)
 	local level = PetConfig.AptitudeLevel(stored, id)
-	if level < 1 or level >= PetConfig.AptitudeCap(entry.kind) then
-		return nil, false
-	end
 	if id == "Cuteness" then
-		return if entry.equipped then nil else Locale.T("petRow.chip.equip"), true
+		return { bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(entry.bonus)) }) }
+	elseif id == "PestControl" then
+		return { pct = math.round(PetConfig.GuardChance(level, stored.Spec, "Crows") * 100) }
+	elseif id == "Scouting" then
+		return { pct = math.round(PetConfig.Scouting.PerStrength * PetConfig.Strength(level) * 100) }
 	end
-	local left = math.max(0, PetConfig.AptitudeXpToNext(level) - (stored.Apt[id].XP or 0))
-	if id == "Scouting" then
-		if not entry.equipped then
-			return Locale.T("petRow.chip.equip"), true
-		end
-		return Locale.T("petRow.chip.runs", { level = level + 1, count = math.max(1, math.ceil(left / PetConfig.Scouting.XpPerFinish)) }), false
-	end
-	if not entry.field then
-		return Locale.T("petRow.chip.field"), true
-	end
-	local hours = math.max(1, math.ceil(left / CropConfig.WorkOnlineRate / 3600))
-	if hours < 48 then
-		return Locale.T("petRow.chip.hours", { level = level + 1, count = hours }), false
-	end
-	return Locale.T("petRow.chip.days", { level = level + 1, count = math.round(hours / 24) }), false
+	return { pct = math.round(PetConfig.Strength(level) * 100) }
 end
 
--- The chip's tooltip: "💗 Cuteness · Lv 3 / 8", the Coin bonus for Cuteness, what trains it towards the next level (PetRow.NextText)
--- or the max for its rarity, "▲ Trains while it follows you" (PetRow.TrainsWithYou); at the food stand (`atStand`) also the level
--- food trains it up to (FD).
+-- True when the trait's effect works now: Cuteness and Scouting while the pet follows you, Tending and Pest control while it is on the
+-- field (Pest control acts while you are away; it counts as on duty).
+function PetRow.Active(entry, id: string): boolean
+	return if id == "Cuteness" or id == "Scouting" then entry.equipped else entry.field ~= nil
+end
+
+-- The chip's tooltip, three lines for every trait: "💗 Cuteness · Lv 3 / 8" (▲ when it trains with you now, PetRow.TrainsWithYou),
+-- the effect ("💰 +4.5% Coins", "🧺 Harvests ripe crops: 76% chance"), and when it works ("While it follows you"; dim while it does
+-- not, PetRow.Active); at the food stand (`atStand`) a fourth line: the level food trains it up to (FD).
 function PetRow.ChipText(entry, stored, id: string, atStand: boolean?): string
 	local trait = PetRow.ByTrait[id]
 	local level = PetConfig.AptitudeLevel(stored, id)
-	local cap = PetConfig.AptitudeCap(entry.kind)
-	local lines = {
-		Locale.T("petRow.chip.head", { icon = trait.icon, trait = Locale.T("pet.apt." .. id), level = level, cap = cap }),
-	}
-	if id == "Cuteness" then
-		local bonus = Locale.T("common.percentBonus", { pct = Locale.Decimal(PetClient.Percent(entry.bonus)) })
-		table.insert(lines, Locale.T("petRow.chip.coins", { bonus = bonus }))
-	end
-	if level >= cap then
-		table.insert(lines, Locale.T("petDetail.aptMax", { rarity = Locale.RarityName(entry.rarity.id) }))
-	else
-		local text, dim = PetRow.NextText(entry, stored, id)
-		if text then
-			table.insert(lines, if dim then string.format("<font color='#%s'>%s</font>", COLOR_DIM:ToHex(), text) else text)
-		end
-		if atStand and level < PetConfig.FoodLimit(entry.kind) then
-			table.insert(lines, Locale.T("petRow.chip.food", { level = PetConfig.FoodLimit(entry.kind) }))
-		end
-	end
+	local head = Locale.T("petRow.chip.head", { icon = trait.icon, trait = Locale.T("pet.apt." .. id), level = level, cap = PetConfig.AptitudeCap(entry.kind) })
 	if PetRow.TrainsWithYou(entry, id) then
-		table.insert(lines, string.format("<font color='#%s'>%s</font>", COLOR_CARE:ToHex(), Locale.T("petRow.chip.adventure")))
+		head ..= string.format(" <font color='#%s'>▲</font>", COLOR_CARE:ToHex())
+	end
+	local when = Locale.T("petRow.chip.when." .. id)
+	local lines = {
+		head,
+		Locale.T("petRow.chip.effect." .. id, PetRow.EffectArgs(entry, stored, id)),
+		if PetRow.Active(entry, id) then when else string.format("<font color='#%s'>%s</font>", COLOR_DIM:ToHex(), when),
+	}
+	if atStand and level < PetConfig.FoodLimit(entry.kind) then
+		table.insert(lines, Locale.T("petRow.chip.food", { level = PetConfig.FoodLimit(entry.kind) }))
 	end
 	return table.concat(lines, "\n")
 end

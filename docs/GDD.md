@@ -388,10 +388,11 @@ highest first; kept for the session), the pet list and the three equip slots. A 
 a **level badge** and a status corner icon (✓ with you, 🌾 on the field), the name in the rarity colour, one **trait chip** per working
 trait (icon + level in the trait's colour, a thin fill = progress to the next level, the same share as the pet page's bar), a ▲ on the
 chip an **equipped** pet's runs and time with you train now (none on a pet that is not with you) or "✔ Trained" when nothing can train,
-then an **Equip / Unequip** brick and a **Details ›** brick. Hover / hold on a chip shows a short tooltip: level / cap, the Coin bonus
-(Cuteness), and one line on the next level: a field pet "Working · Lv 13 in ~44 hours" (time at the speed while you play; days from 2
-days on), a scout with you "Lv 10 in 39 medal runs", otherwise a dim hint ("Trains while it works on the field", "Equip it to train
-it"); "▲ Trains while it follows you" under the ▲. The food limit ("Treats train it up to Lv X") shows only in the food stand's tooltip.
+then an **Equip / Unequip** brick and a **Details ›** brick. Hover / hold on a chip shows three lines for every trait: name · Lv level /
+cap (▲ when it trains with you now), its effect ("+17.6% Coins", "Harvests ripe crops: 76% chance", "Chases crows off: 82% chance",
+"Rare seeds come 32% faster") and when the effect works ("While it follows you", "While it works on your field", "On your field, while
+you are away", "On the stages, while it follows you"; dim while it does not). The food stand's tooltip adds the food limit ("Treats
+train it up to Lv X").
 A tap on the rest of the row does nothing; selling is only on the pet page. 460 px wide, up to 760 px tall (capped to the screen) and
 scaled down on short screens, where the tap targets grow to stay ≥ 36 px (44 at full size).
 
@@ -510,7 +511,8 @@ servers.
 - **Pet page.** A row's **Details ›** brick opens the pet's page: a turning portrait, name, rarity, tier stars and where the pet is; one
   card per working trait (`PetConfig.Shown`), titled "Tending 12 / 18" in the trait's colour and icon, outlined with a ▲ like the row's
   chip when it trains with you now. A card is simple: one sentence saying what the trait does with its effect as one bold number (Coin
-  bonus, harvest chance, crow chance, rare-seed meter bonus), **one** bar ("5% to Lv 13"; "Max for its rarity" at the cap) and under it
+  bonus, harvest chance, crow chance, rare-seed meter bonus), **one** bar like the crop card's ("67% · 182 of 559 XP to go", in the
+  XP the stage results name: a work trait's field time as care XP, an hour of field work = 100 XP; "Max for its rarity" at the cap) and under it
   how the trait trains ("Trains while it works on the field, fastest while you play", "Trains each time you finish a stage with a medal
   while it follows you", "Equip it to train it"); Tending and Pest control add their reach, Pest control its speciality. No hours,
   no food limit (that is the food stand's), no team totals. The Feed card below them (crops, §7.9; its first line says what food

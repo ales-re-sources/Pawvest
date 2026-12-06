@@ -170,7 +170,6 @@ pet.rarity.Rare,"Rarity of a pet, after its name (""Rare · +7%""); Czech mascul
 pet.rarity.Epic,"Rarity of a pet, after its name (""Rare · +7%""); Czech masculine (mazlíček)",Epic,Epický,ok,h21e553c2
 pet.rarity.Legendary,"Rarity of a pet, after its name (""Rare · +7%""); Czech masculine (mazlíček)",Legendary,Legendární,ok,h6dfca44d
 pet.nameLevel,"A pet with its level, e.g. ""Cat Lv 12"" (lists, slots, labels over pets). Czech keeps ""Lv"": ""úroveň"" is the stage name",{kind} Lv {level},{kind} Lv {level},ok,h26ab2b28
-pet.xp,Pet experience towards the next level,{xp}/{next} XP,{xp}/{next} XP,ok,h1984ac76
 pet.levelUp,Floating text over a pet that just levelled up,Level {level}!,Lv {level}!,ok,h46b2b999
 food.name.Berry,Pet food at the food stand in the garden (cheap / medium / big),Berry,Bobule,ok,hba69c030
 food.name.Cake,Pet food at the food stand in the garden (cheap / medium / big),Cake,Dort,ok,h0de9cd25
@@ -233,18 +232,15 @@ pets.filter.none,Shown instead of the pet list when the chosen filter matches no
 petRow.chip.head,"Tooltip of a trait chip in a pet row (hover / hold), first line; {icon} = trait emoji, {trait} = trait name (pet.apt.*), {level} = its level, {cap} = the rarity's highest level. Czech keeps ""Lv""",<b>{icon} {trait} · Lv {level} / {cap}</b>,<b>{icon} {trait} · Lv {level} / {cap}</b>,new,h732a5920
 petRow.chip.adventure,"Trait chip tooltip in a pet row and the trait card on the pet page, yellow line with ▲: this equipped pet's stage runs and time with the player train this trait now",▲ Trains while it follows you,"▲ Trénuje, když tě doprovází",new,h4581dedd
 petRow.chip.food,"Tooltip of a trait chip in a pet row (FD): food and fed crops train this trait only up to level {level} (the pet's food limit, half its rarity's top level); past it the pet grows with the player. Czech keeps ""Lv""",🍖 Treats train it up to Lv {level},🍖 Jídlo ho vytrénuje až na Lv {level},new,h1db8d38a
-petRow.chip.coins,"Trait chip tooltip, Cuteness: the pet's Coin bonus; {bonus} = ""+4.5%"". Keep the emoji",💰 {bonus} Coins,💰 {bonus} mincí,new,hfdd4775f
 petRow.chip.equip,Trait chip tooltip and pet page card (dim): Cuteness or Scouting of a pet that is not equipped: it trains only while it follows the player,Equip it to train it,"Nasaď ho, ať trénuje",new,h7128f102
-petRow.chip.field,Trait chip tooltip (dim): Tending or Pest control of a pet that is not on the field: it trains only by field work,Trains while it works on the field,"Trénuje, když pracuje na poli",new,h58be3aa6
-petRow.chip.hours[one],"Trait chip tooltip, Tending or Pest control of a pet on the field: time to the next level at the speed while the player plays, rounded; {level} = next level, {count} = hours (under 2 days). Czech: accusative after ""za"". Form for 1",Working · Lv {level} in ~{count} hour,Pracuje · Lv {level} za ~{count} hodinu,new,hed0ba358
-petRow.chip.hours[few],Form for 2-4 (Czech only),,Pracuje · Lv {level} za ~{count} hodiny,new,hed0ba358
-petRow.chip.hours[other],Form for 0 and 5+,Working · Lv {level} in ~{count} hours,Pracuje · Lv {level} za ~{count} hodin,new,hed0ba358
-petRow.chip.days[one],"Like petRow.chip.hours, from 2 days on; {count} = days. Form for 1",Working · Lv {level} in ~{count} day,Pracuje · Lv {level} za ~{count} den,new,he262577a
-petRow.chip.days[few],Form for 2-4 (Czech only),,Pracuje · Lv {level} za ~{count} dny,new,he262577a
-petRow.chip.days[other],Form for 0 and 5+,Working · Lv {level} in ~{count} days,Pracuje · Lv {level} za ~{count} dní,new,he262577a
-petRow.chip.runs[one],"Trait chip tooltip, Scouting of an equipped pet: stage finishes with a medal still needed for the next level; {level} = next level, {count} = finishes. Form for 1",Lv {level} in {count} medal run,Lv {level} po {count} dokončení s medailí,new,h294c9158
-petRow.chip.runs[few],Form for 2-4 (Czech only),,Lv {level} po {count} dokončeních s medailí,new,h294c9158
-petRow.chip.runs[other],Form for 0 and 5+,Lv {level} in {count} medal runs,Lv {level} po {count} dokončeních s medailí,new,h294c9158
+petRow.chip.effect.Cuteness,"Trait chip tooltip, second line: the trait's effect at this level. Cuteness: the Coin bonus; {bonus} = ""+4.5%""",{bonus} Coins,{bonus} mincí,new,hcc7f3dd5
+petRow.chip.effect.Tending,"Trait chip tooltip, second line: the trait's effect at this level. Tending: {pct} = chance in whole percent that it harvests a ripe crop",Harvests ripe crops: {pct}% chance,Sklízí zralou úrodu: šance {pct} %,new,h87b61661
+petRow.chip.effect.PestControl,"Trait chip tooltip, second line: the trait's effect at this level. Pest control: {pct} = chance in whole percent that it chases off crows",Chases crows off: {pct}% chance,Odhání vrány: šance {pct} %,new,hb2b85d35
+petRow.chip.effect.Scouting,"Trait chip tooltip, second line: the trait's effect at this level. Scouting: {pct} = extra rare-seed meter points in whole percent",Rare seeds come {pct}% faster,Vzácná semínka přibývají o {pct} % rychleji,new,h221db309
+petRow.chip.when.Cuteness,"Trait chip tooltip, third line: when the trait's effect works (dim while it does not, e.g. the pet is not with the player). Cuteness: only while the pet is equipped",While it follows you,Když tě doprovází,new,he731ed12
+petRow.chip.when.Tending,"Trait chip tooltip, third line: when the trait's effect works (dim while it does not, e.g. the pet is not with the player). Tending: while the pet is on the player's field (also while the player is away)",While it works on your field,Když pracuje na tvém poli,new,ha121023b
+petRow.chip.when.PestControl,"Trait chip tooltip, third line: when the trait's effect works (dim while it does not, e.g. the pet is not with the player). Pest control: on the player's field while the player is away","On your field, while you are away","Na tvém poli, když jsi pryč",new,hdbe899b6
+petRow.chip.when.Scouting,"Trait chip tooltip, third line: when the trait's effect works (dim while it does not, e.g. the pet is not with the player). Scouting: on the stages, only while the pet is equipped","On the stages, while it follows you","V úrovních, když tě doprovází",new,hb9d2271e
 petDetail.more,"Pet detail page: small grey heading at the bottom, over the Sell button (U1)",More,Další,new,hf2ad7075
 petDetail.placeOnField,"Pet page button under More (next to Sell), shown while the field's hand bar shows: closes the panel and puts this pet in hand to place it on the field",Place on field,Dát na pole,new,h094723df
 petDetail.lift,"Pet page button next to Equip, shown while the pet works on the field: takes it off its field square (it rests then). Short: half the page width",Remove from field,Odebrat z pole,new,ha8c3a690
@@ -635,7 +631,7 @@ petDetail.guardReach[one],"Pet detail page, Pest-control card: squares the pet g
 petDetail.guardReach[few],Form for 2-4 (Czech only),,Hlídá {count} políčka,new,h2da5c26b
 petDetail.guardReach[other],Form for 0 and 5+,Guards {count} squares,Hlídá {count} políček,new,h2da5c26b
 petDetail.scoutGrow,"Pet detail page, Scouting card, under the progress bar: how Scouting trains (every stage finished with any medal while the pet is equipped)",Trains each time you finish a stage with a medal while it follows you,"Trénuje pokaždé, když s ním dokončíš úroveň s medailí",new,h902f2220
-petDetail.xpBar,"Pet detail page, text on a trait's progress bar: share of the way to the next level; {pct} = whole percent, {level} = the next level. Czech keeps ""Lv""",{pct}% to Lv {level},{pct} % do Lv {level},new,h12f286c0
+petDetail.xpBar,"Pet detail page, text on a trait's progress bar (like the crop card's ""37% · 3 h 40 min""): {pct} = whole percent to the next level, {left} = XP still needed, {need} = XP the whole level takes (the XP the stage results name)",{pct}% · {left} of {need} XP to go,{pct} % · zbývá {left} z {need} XP,new,hd35867b7
 petDetail.scoutMore,"Pet detail page, Scouting card, last line: the bonuses of all equipped scouts add up",More scouts with you find even more,Víc průzkumníků s tebou najde ještě víc,new,heeccd3b8
 petDetail.aptGrow,"Pet detail page, Tending and Pest-control cards, under the progress bar: how the job trains (field work; half as fast while the player is away)","Trains while it works on the field, fastest while you play","Trénuje, když pracuje na poli, nejrychleji když hraješ",new,h89e5abf8
 petDetail.aptMax,Pet detail page: the aptitude is at the highest level of the pet's rarity; {rarity} = rarity name (nominative),Max for its rarity ({rarity}),Maximum pro jeho vzácnost ({rarity}),ok,h0e014f9d
