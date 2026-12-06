@@ -1,5 +1,5 @@
 -- Results popup after a finished run (docs/GDD.md §4–5): time, personal best, medal of the run with any new medal's bonuses,
--- run rewards, progress toward the next rare seed and the next medal goal,
+-- run rewards, the XP each equipped pet really took (StageResults petGains), progress toward the next rare seed and the next medal goal,
 -- and, on world stages, the rating row 👍 / 👎 (FB2: the same vote as the stage's rating sign, FeedbackRemotes.Rate; shown from the
 -- player attribute StageRatings; a tap restarts the popup's timer, the panel's tap-to-close skips it).
 -- Driven by the finish message StageTimerUpdate(-1, final, result); the GUI is built here, not in Studio.
@@ -19,6 +19,7 @@ local CropConfig = require(ReplicatedStorage:WaitForChild("CropConfig"))
 local UiKit = require(ReplicatedStorage:WaitForChild("UiKit"))
 local FeedbackConfig = require(ReplicatedStorage:WaitForChild("FeedbackConfig"))
 local HudPopup = require(script.Parent:WaitForChild("HudPopup"))
+local PetClient = require(script.Parent:WaitForChild("PetClient"))
 
 local SHOW_SECONDS = 7
 local DIM = "#5A5A5A"
@@ -26,7 +27,7 @@ local COLOR_THUMB = Color3.fromRGB(70, 70, 70)
 local COLOR_UP = StudStyle.Colors.Green
 local COLOR_DOWN = StudStyle.Colors.Red
 local COIN_HEX = StudStyle.Text.Ok:ToHex()
-local PET_XP_HEX = "B496FF"
+local PET_XP_COLOR = Color3.fromRGB(180, 150, 255)
 
 local popup = HudPopup.new("StageResults", {
 	displayOrder = 5,
@@ -61,15 +62,16 @@ local newMedalLabel = addLine("Title", 1, 18, { Parent = medalBox })
 local medalItemsLabel = addLine("Rewards", 2, 16, { Parent = medalBox, TextColor3 = StudStyle.Text.Rare })
 local rewardsHeading = addLine("RewardsHeading", 5, 14, { TextColor3 = StudStyle.Text.Grey })
 local rewardsLabel = addLine("Rewards", 6, 16)
-local seedsLabel = addLine("Seeds", 7, 16, { TextColor3 = StudStyle.Text.Info })
-local barnLabel = addLine("BarnWarning", 8, 14, { TextColor3 = StudStyle.Text.Rare })
-local meterLabel = addLine("Meter", 9, 14)
-local nextLabel = addLine("Next", 10, 16)
+local petsLabel = addLine("PetXp", 7, 14, { TextColor3 = PET_XP_COLOR })
+local seedsLabel = addLine("Seeds", 8, 16, { TextColor3 = StudStyle.Text.Info })
+local barnLabel = addLine("BarnWarning", 9, 14, { TextColor3 = StudStyle.Text.Rare })
+local meterLabel = addLine("Meter", 10, 14)
+local nextLabel = addLine("Next", 11, 16)
 
 -- FB2: "Did you like it?" 👍 / 👎 (FeedbackRemotes.Rate); buttons on the panel take the tap, so it does not close the popup
 local rateRow = UiKit.Create("Frame", {
 	Name = "Rate",
-	LayoutOrder = 11,
+	LayoutOrder = 12,
 	Size = UDim2.new(1, -24, 0, 40),
 	BackgroundTransparency = 1,
 	Parent = popup.panel,
@@ -153,16 +155,22 @@ local function render(result)
 	medalBox.Visible = newMedal
 	medalLabel.Visible = not newMedal
 	local coins = (result.coins or 0) + (result.finishCoins or 0) + (result.runCoins or 0)
-	local petXp = result.petXp or 0
-	local rewards = {}
-	if coins > 0 then
-		table.insert(rewards, string.format('<font color="#%s">%s</font>', COIN_HEX, Locale.T("results.coins", { count = coins })))
+	rewardsLabel.Visible = coins > 0
+	rewardsLabel.Text = string.format('<font color="#%s">%s</font>', COIN_HEX, Locale.T("results.coins", { count = coins }))
+	-- one line for the pets: the XP each really took ("🐾 Pet XP: Dláček +2 · Explorer +27"), the same XP its pet page bar counts
+	local gains = {}
+	for _, gain in (if type(result.petGains) == "table" then result.petGains else {}) do
+		local stored = PetClient.State and PetClient.State.pets[gain.uid]
+		local xp = tonumber(gain.xp) or 0
+		if stored and xp > 0 then
+			table.insert(gains, Locale.T("results.petGain", {
+				pet = PetClient.NameOf(gain.uid) or Locale.PetKindName(stored.Kind),
+				xp = if xp >= 10 or xp == math.floor(xp) then tostring(math.round(xp)) else { decimal = string.format("%.1f", xp) },
+			}))
+		end
 	end
-	if petXp > 0 and (result.petsLeveled or 0) > 0 then
-		table.insert(rewards, string.format('<font color="#%s">%s</font>', PET_XP_HEX, Locale.T("results.petXp", { xp = petXp })))
-	end
-	rewardsLabel.Visible = #rewards > 0
-	rewardsLabel.Text = table.concat(rewards, " · ")
+	petsLabel.Visible = #gains > 0
+	petsLabel.Text = Locale.T("results.petGains", { list = table.concat(gains, " · ") })
 	local medalItems = {}
 	local freeEgg = PetConfig.Eggs[result.freeEgg or ""]
 	if freeEgg then

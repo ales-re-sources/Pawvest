@@ -617,13 +617,15 @@ end
 -- Adds `amount` care XP from `source` ("food" for food and fed crops, "obby", "time" for time with you) to the pet (mutates its
 -- Apt): CareTarget gets it up to its care limit, the rest goes on to the next target. FD: obby XP counts × ObbyAboveLimit once
 -- Cuteness is at its food limit; activity XP may be fractional (stored as is). Returns the traits trained in order
--- { { id, levels, level } } (empty when nothing could train) and the XP wasted.
-function PetConfig.GainCareXp(pet, amount: number, source: string): ({ { id: string, levels: number, level: number } }, number)
+-- { { id, levels, level } } (empty when nothing could train), the XP wasted and the XP the pet really took (after ObbyAboveLimit,
+-- without the waste: what the stage results show for it).
+function PetConfig.GainCareXp(pet, amount: number, source: string): ({ { id: string, levels: number, level: number } }, number, number)
 	local trained = {}
 	local left = math.max(0, amount)
 	if source == "obby" and PetConfig.AptitudeLevel(pet, "Cuteness") >= PetConfig.FoodLimit(pet.Kind) then
 		left *= PetConfig.ObbyAboveLimit
 	end
+	local start = left
 	while left > 0 do
 		local id = PetConfig.CareTarget(pet, source)
 		if not id then
@@ -653,7 +655,7 @@ function PetConfig.GainCareXp(pet, amount: number, source: string): ({ { id: str
 		end
 		table.insert(trained, { id = id, levels = entry.L - before, level = entry.L })
 	end
-	return trained, left
+	return trained, left, start - left
 end
 
 -- P4 profile migration (PlayerProfile Version 4): a pet from before P4 gets Cuteness once, at its old level (1..LegacyMaxLevel) scaled

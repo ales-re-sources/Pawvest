@@ -99,7 +99,7 @@ src/
     StageTimerClientUpdater.client.luau  StageTimer label: counts locally between StageTimerUpdate start / stop
     TalentDoubleJump.client.luau      Double Jump talent: extra air jumps from Talent_DoubleJump (level 2 = Triple Jump); ignores jumps while the character carries `Dashing`
     TalentDash.client.luau            Dash talent: Q / gamepad X / touch button while Talent_Dash >= 1; flat air burst (TalentConfig.DashSpeed / DashTime), once per air time; character attribute `Dashing`; interacts with `IceAir`
-    StageResultsPopup.client.luau     results popup after a finish: times, medal, pet XP, rare-seed / pouch / scout lines, the thumbs row on world stages (code-built GUI)
+    StageResultsPopup.client.luau     results popup after a finish: times, medal, the XP each pet took, rare-seed / pouch / scout lines, the thumbs row on world stages (code-built GUI)
     GateDoors.client.luau             door gates of the world stages: door solid while locked, ghost when unlocked (local only); the unlock prompt comes from GatePrompts
     HubGateFaces.client.luau          world gate faces in the hub: stars and coins x/y on the gate's Portal face; requirement + price while shut; "Coming soon" for `soon` worlds; green ticks (StageMastery.WorldGoals)
     HallClient.client.luau            draws the Harvest Hall from ReplicatedStorage.HarvestHall.Board: pedestal plants (within 140 studs), plaques, record board, the Hall toast

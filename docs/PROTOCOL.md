@@ -9,7 +9,7 @@ one is created at runtime by its service (`Remotes.Add` / `Remotes.Folder`). Gar
 
 | Remote | Direction | Purpose |
 |---|---|---|
-| `StageTimerUpdate` | server → client | `(elapsed ≥ 0, stageKey)` run active; `(-1, final, result)` finished (`result.newMedal` is true if the run improved the stored medal tier); `(-1)` cancelled |
+| `StageTimerUpdate` | server → client | `(elapsed ≥ 0, stageKey)` run active; `(-1, final, result)` finished (`result.newMedal` is true if the run improved the stored medal tier; `result.petGains` = `{ { uid, xp } }`, the XP each equipped pet really took; fields: `StageResults.RecordFinish`); `(-1)` cancelled |
 | `StageTimerStopped` | — | unused (was the stop ack); can be deleted in Studio |
 | `ResetPlayerTimer` | client → server | admin panel "Reset Score": full reset of the caller's own progress; server checks `AdminConfig` |
 | `AdminAddCoins` | client → server, no arguments | admin panel "+Coins" (`AdminCoinsServer`): server checks `AdminConfig`, credits `AdminConfig.AddCoinsAmount` |

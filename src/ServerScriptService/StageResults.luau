@@ -45,9 +45,10 @@ end
 -- popup, or nil if the profile is not loaded:
 -- { stageKey, displayName, time, best, newBest, medal (this run), newMedal (beat the stored tier), bestMedal, coins (medal payout), finishCoins
 --   (first-finish payout), runCoins (repeat reward), runsToday (medal finishes of this stage today, this one included),
---   freeEgg? (egg id granted for the first Gold), petXp (XP each equipped pet received: medal or finish + movement),
---   moveXp, petsLeveled (pets that
---   gained it; 0 = none equipped or all maxed), nextMedal?, nextThreshold?, obbySeeds? (E2a: GardenField.ObbyFinish, the rare seeds
+--   freeEgg? (egg id granted for the first Gold), petXp (the run's pet XP before the pets' rules: medal or finish + movement),
+--   moveXp, petsLeveled (pets that gained care XP; 0 = none equipped or all maxed), petGains ({ { uid, xp } } in equip order: the
+--   XP each pet really took, care XP after ObbyAboveLimit plus Scouting's medal-finish XP, one decimal; pets that took none are left
+--   out), nextMedal?, nextThreshold?, obbySeeds? (E2a: GardenField.ObbyFinish, the rare seeds
 --   and the stage's meter; only with the field), firstSeeds? (EV3b: { crop, count } of the first clear's seed pack) }
 function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: number, studs: number?)
 	local profile = PlayerProfile.Get(player)
@@ -102,7 +103,20 @@ function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: nu
 	-- pet XP: the run's medal (not only a new one; FinishXp without one) plus movement during the run
 	local moveXp = PetConfig.MoveXp(studs or 0)
 	local petXp = (PetConfig.MedalXp[medal] or PetConfig.FinishXp) + moveXp
-	local petsLeveled = PetService.AddXP(player, petXp, "obby")
+	local petsLeveled, careGains = PetService.AddXP(player, petXp, "obby")
+	-- what each equipped pet really took from this run (care XP after ObbyAboveLimit, plus Scouting's medal-finish XP), in the
+	-- pet page's units: the results popup shows one line per pet
+	local scoutXp = if obbySeeds then obbySeeds.scoutXp else nil
+	if obbySeeds then
+		obbySeeds.scoutXp = nil
+	end
+	local petGains = {}
+	for _, uid in profile.EquippedPets do
+		local xp = (careGains[uid] or 0) + (if scoutXp then scoutXp[uid] or 0 else 0)
+		if xp > 0 then
+			table.insert(petGains, { uid = uid, xp = math.round(xp * 10) / 10 })
+		end
+	end
 
 	if newMedal or firstFinish then
 		-- a new medal (and its free egg) or the first-finish payout is saved at once; run counts follow later
@@ -132,6 +146,7 @@ function StageResults.RecordFinish(player: Player, stageKey: string, elapsed: nu
 		petXp = petXp,
 		moveXp = moveXp,
 		petsLeveled = petsLeveled,
+		petGains = petGains,
 		nextMedal = nextMedal,
 		nextThreshold = nextMedal and StageConfig.Threshold(stage, nextMedal),
 		obbySeeds = obbySeeds,

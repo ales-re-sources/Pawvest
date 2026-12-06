@@ -170,26 +170,32 @@ end
 
 -- Gives `amount` care XP from `source` ("obby" or "time", PetConfig.GainCareXp) to every equipped pet (GDD §7.4: each gets the
 -- full amount; a pet with nothing left to train gains nothing). Saved by the autosave and on leave. Returns how many pets gained XP
--- (0 while the profile is not loaded or nothing is equipped). Time with you re-publishes only on a level-up (its XP is tiny).
-function PetService.AddXP(player: Player, amount: number, source: string): number
+-- (0 while the profile is not loaded or nothing is equipped) and { [uid] = XP that pet really took } (obby XP past the food limit
+-- counts × ObbyAboveLimit; the stage results show it per pet). Time with you re-publishes only on a level-up (its XP is tiny).
+function PetService.AddXP(player: Player, amount: number, source: string): (number, { [string]: number })
+	local gains = {}
 	local profile = PlayerProfile.Get(player)
 	if not profile or type(amount) ~= "number" or not (amount > 0) then
-		return 0
+		return 0, gains
 	end
 	local gaining, leveled = 0, false
-	for _, pet in equippedPets(profile) do
-		local trained = PetConfig.GainCareXp(pet, amount, source)
-		if #trained > 0 then
-			gaining += 1
-		end
-		if PetConfig.LastLevelUp(trained) then
-			leveled = true
+	for _, uid in profile.EquippedPets do
+		local pet = profile.Pets[uid]
+		if pet then
+			local trained, _, used = PetConfig.GainCareXp(pet, amount, source)
+			if #trained > 0 then
+				gaining += 1
+				gains[uid] = used
+			end
+			if PetConfig.LastLevelUp(trained) then
+				leveled = true
+			end
 		end
 	end
 	if leveled or (gaining > 0 and source ~= "time") then
 		publish(player) -- levels feed the Coin bonus, the EquippedPets labels and the Pets panel
 	end
-	return gaining
+	return gaining, gains
 end
 
 -- FD time with you: [Player] = os.clock() of the last tick (from the moment the profile is ready).

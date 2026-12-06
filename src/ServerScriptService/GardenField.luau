@@ -1953,11 +1953,12 @@ function GardenField.ObbyFinish(player: Player, stage, medal: number, previousMe
 		return nil
 	end
 	local garden = profile.Garden
-	local scouts = {}
+	local scouts, scoutUids = {}, {}
 	for _, uid in profile.EquippedPets do
 		local pet = profile.Pets[uid]
 		if pet and PetConfig.AptitudeLevel(pet, "Scouting") > 0 then
 			table.insert(scouts, pet)
+			table.insert(scoutUids, uid)
 		end
 	end
 	local bonus = PetConfig.ScoutBonus(scouts)
@@ -2014,7 +2015,11 @@ function GardenField.ObbyFinish(player: Player, stage, medal: number, previousMe
 	end
 	GardenService.PublishAll(player)
 	local scoutLevels = 0
-	for _, pet in scouts do
+	local scoutXp = {} -- [uid] = the Scouting XP as care XP (the pet page's units), for the stage results; none at the cap
+	for index, pet in scouts do
+		if PetConfig.AptitudeLevel(pet, "Scouting") < PetConfig.AptitudeCap(pet.Kind) then
+			scoutXp[scoutUids[index]] = PetConfig.Scouting.XpPerFinish / PetConfig.CareSecondsPerXp
+		end
 		scoutLevels += PetConfig.GainAptitudeXp(pet, "Scouting", PetConfig.Scouting.XpPerFinish)
 	end
 	if #scouts > 0 then
@@ -2028,6 +2033,7 @@ function GardenField.ObbyFinish(player: Player, stage, medal: number, previousMe
 		pouch = pouch,
 		meter = { crop = crop.id, points = points, size = size },
 		scout = if bonus > 0 then bonus else nil,
+		scoutXp = scoutXp, -- server side only: StageResults folds it into petGains
 	}
 end
 
