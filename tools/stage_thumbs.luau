@@ -27,6 +27,47 @@ local function neon(props, name, cf, size, color, transparency)
 	p.CFrame, p.Size = cf, size
 	p.Parent = props
 end
+-- every Spin / Flip mover in `movers` posed as ObstacleKit draws it `t` s into a run (a Flip in its Telegraph gets WarnColor)
+local function posed(movers, props, t)
+	local KitMath = require(game.ReplicatedStorage.KitMath)
+	local function copy(p, cf, color)
+		local c = Instance.new("Part")
+		c.Name = p.Name
+		c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+		c.Shape = p:IsA("Part") and p.Shape or Enum.PartType.Block
+		c.Material, c.MaterialVariant, c.Color, c.Transparency = p.Material, p.MaterialVariant, color or p.Color, p.Transparency
+		c.Size, c.CFrame = p.Size, cf
+		for _, x in p:GetChildren() do
+			if x:IsA("Texture") or x:IsA("Decal") then
+				x:Clone().Parent = c
+			end
+		end
+		c.Parent = props
+		p.LocalTransparencyModifier = 1
+	end
+	for _, m in movers:GetChildren() do
+		local kind, cf, color = m:GetAttribute("Kind"), nil, nil
+		if kind == "Spin" then
+			local degrees = ((m:GetAttribute("Speed") or 60) * t + (m:GetAttribute("Phase") or 0)) % 360
+			cf = m.CFrame * CFrame.Angles(0, math.rad(degrees), 0)
+		elseif kind == "Flip" then
+			local degrees, state = KitMath.Flip(t, m:GetAttribute("Period"), m:GetAttribute("Phase") or 0,
+				m:GetAttribute("Turn") or 0.5, m:GetAttribute("Telegraph") or 0.8)
+			local a = math.rad(degrees)
+			cf = m.CFrame * (if (m:GetAttribute("Hinge") or "X") == "Z" then CFrame.Angles(0, 0, a) else CFrame.Angles(a, 0, 0))
+			color = if state == "warning" then m:GetAttribute("WarnColor") or Color3.fromRGB(255, 170, 60) else nil
+		end
+		if cf then
+			copy(m, cf, color)
+			for _, ch in m:GetChildren() do
+				if ch:IsA("BasePart") then
+					copy(ch, cf * m.CFrame:ToObjectSpace(ch.CFrame))
+				end
+			end
+		end
+	end
+end
+
 local STAGING = {
 	-- SPT4: every other curtain lit (as KitBeam draws an "on" beam), each with its FloorMark strip: red under a lit one, green
 	-- under a dark one
@@ -105,6 +146,10 @@ local STAGING = {
 				z.LocalTransparencyModifier = 1
 			end
 		end
+	end,
+	-- SPT8: 4.1 s into a run: in the first flipper row Flip4 is turned up on its edge, Flip1 and Flip5 tint to warn
+	Stage8 = function(folder, props)
+		posed(folder.Movers, props, 4.1)
 	end,
 }
 
@@ -213,6 +258,8 @@ local CURATED = {
 	Stage6 = { cam = Vector3.new(118, 151, 460), look = Vector3.new(192, 132, 508), crop = { 200, 380, 1240, 698 } },
 	-- SPT7: the cracked crumbling plates bridging two columns, a tipped seesaw (STAGING) in front
 	Stage7 = { cam = Vector3.new(-84, 98, 524), look = Vector3.new(-16, 80, 566), crop = { 500, 330, 1089, 613 } },
+	-- SPT8: the first flipper row (STAGING poses it mid-wave), low against the sky, the windmills behind
+	Stage8 = { cam = Vector3.new(-600, 94, 458), look = Vector3.new(-652, 84, 505), crop = { 40, 330, 1330, 748 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
