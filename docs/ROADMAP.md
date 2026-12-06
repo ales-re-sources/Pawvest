@@ -160,7 +160,7 @@ pre-FM3 publish (the user, 2026-12-05: `ReleaseConfig` `StagePanel` on).
   reviewed at the panel's real size on desktop and phone, then uploaded and swapped in `StageConfig.Thumbs`. State per stage: auto
   (SP0) → curated. **Rules (the user, 2026-12-05):** the dominant subject is the stage's new obstacle or its defining element (lava,
   the sea…); no other stage in the frame; no player characters (five rows of avatars is too much; this is not an ad); little empty
-  sea; Stage 9 (maze) and Stage 14 (Laser Lab) share one camera setup so the panel shows their difference.
+  sea; Stage 9 (maze) and Stage 14 (Laser Lab) are shown through their own fixed game camera (iso / side view) so the panel shows their difference.
   **Pipeline:** `tools/stage_thumbs.luau` (MCP `execute_luau`, Edit) returns each stage's camera and crop (auto, or its `CURATED`
   entry); `("hide", "<key>")` shows only that stage (other stages hidden unsaved, sea extended past its edge, dev GUI off; a stage in its `STAGING` gets
   stand-ins for what only the client draws, e.g. lit laser curtains) and
@@ -169,11 +169,11 @@ pre-FM3 publish (the user, 2026-12-05: `ReleaseConfig` `StagePanel` on).
   `tools/thumb_art.ps1 -Mode compose -Frame <jpg> [-Crop x,y,w,h] -Out docs/art/stages/stage<n>.jpg -Size 640x360` (shooting from
   further back and cropping is a zoom: a close wide-angle camera cuts the nearest part off); serve `docs/art/stages` on localhost
   (`python -m http.server`) and MCP `upload_image` the URLs. SP0 hand-set Stage 10, 11 and 14 (the auto camera saw a blank wall or
-  stood too close). Done: Stage 1 (the conveyors, the course climbing to the Finish behind), Stage 2 (the three choice bays), Stage 3 (the red kill-tile path, the bounce pads dropping beside it), Stage 4 (the laser curtains, lit every other one by staged props), Stage 5 (the wrap-around walls, the tightrope and the Finish behind), Stage 6 (the sliding stones caught mid-swing by staged props), Stage 7 (the crumbling plates, a seesaw tipped by staged props), Stage 8 (the flipper row mid-wave, posed as the kit draws it).
+  stood too close). Done: Stage 1 (the conveyors, the course climbing to the Finish behind), Stage 2 (the three choice bays), Stage 3 (the red kill-tile path, the bounce pads dropping beside it), Stage 4 (the laser curtains, lit every other one by staged props), Stage 5 (the wrap-around walls, the tightrope and the Finish behind), Stage 6 (the sliding stones caught mid-swing by staged props), Stage 7 (the crumbling plates, a seesaw tipped by staged props), Stage 8 (the flipper row mid-wave, posed as the kit draws it), Stage 9 (the shifting maze through its own iso camera, one second before a shift, lava burning).
 
 | Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Thumb | curated | curated | curated | curated | curated | curated | curated | curated | auto | auto | auto | auto | auto | auto | auto |
+| Thumb | curated | curated | curated | curated | curated | curated | curated | curated | curated | auto | auto | auto | auto | auto | auto |
 
 ### PL — Field pet life (client only; started 2026-11-27, the user)
 Target: a pet placed on the field looks alive instead of a static model, and later shows what its job is doing. Constraints: field pets

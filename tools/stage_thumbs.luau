@@ -151,6 +151,63 @@ local STAGING = {
 	Stage8 = function(folder, props)
 		posed(folder.Movers, props, 4.1)
 	end,
+	-- SPT9: the big maze 1 s before a shift (4.0 s into step 0, as KitMaze draws it): a wall about to sink is faded (0.6), a
+	-- wall about to rise is a gold line on the floor; the lava tiles lit, their Flames / Embers started with a burst (Edit does
+	-- not run them on its own; marked ThumbOn); the game's iso field of view (25) until ("show")
+	Stage9 = function(folder, props)
+		local CollectionService = game:GetService("CollectionService")
+		local T = 4.0
+		for _, part in CollectionService:GetTagged("KitMazeWall") do
+			if part:IsA("BasePart") and part:IsDescendantOf(folder) then
+				local pattern = {}
+				for digit in tostring(part:GetAttribute("Pattern") or "1"):gmatch("[01]") do
+					table.insert(pattern, digit == "1")
+				end
+				local period = part:GetAttribute("Period") or 6
+				local x = T / period + (part:GetAttribute("Phase") or 0)
+				local step = math.floor(x)
+				local remaining = period - (x - step) * period
+				local up, after = pattern[step % #pattern + 1], pattern[(step + 1) % #pattern + 1]
+				local soon = remaining <= (part:GetAttribute("Telegraph") or 1.5)
+				local look = if up then (if not after and soon then "flash" else "solid") elseif after and soon then "glow" else "hidden"
+				part.LocalTransparencyModifier = 1
+				if look ~= "hidden" then
+					local c = Instance.new("Part")
+					c.Name = part.Name
+					c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+					c.Material, c.MaterialVariant, c.Color, c.Transparency = part.Material, part.MaterialVariant, part.Color, part.Transparency
+					c.Size, c.CFrame = part.Size, part.CFrame
+					for _, t in part:GetChildren() do
+						if t:IsA("Texture") or t:IsA("Decal") then
+							t:Clone().Parent = c
+						end
+					end
+					if look == "glow" then
+						c.CFrame = part.CFrame - Vector3.new(0, part.Size.Y - 0.15, 0)
+						c.Material, c.Color, c.Transparency = Enum.Material.Neon, Color3.fromRGB(255, 200, 80), 0.25
+					elseif look == "flash" then
+						c.Transparency = 0.6
+					end
+					c.Parent = props
+				end
+			end
+		end
+		for _, d in folder:GetDescendants() do
+			if d:IsA("BasePart") and d.Name:match("^Lava_%d") then
+				neon(props, d.Name, d.CFrame, Vector3.new(d.Size.X, 0.2, d.Size.Z), d.Color, 0)
+				for _, e in d:GetDescendants() do
+					if e:IsA("ParticleEmitter") then
+						e:SetAttribute("ThumbOn", true)
+						e.Enabled = true
+						e:Emit(math.floor(e.Rate * e.Lifetime.Max))
+					end
+				end
+			end
+		end
+		local camera = workspace.CurrentCamera
+		camera:SetAttribute("ThumbFov", camera.FieldOfView)
+		camera.FieldOfView = 25
+	end,
 }
 
 if mode == "show" then
@@ -160,6 +217,9 @@ if mode == "show" then
 			d.Enabled = true
 			d:SetAttribute("ThumbOff", nil)
 			on += 1
+		elseif d:GetAttribute("ThumbOn") then
+			d.Enabled = false
+			d:SetAttribute("ThumbOn", nil)
 		end
 		if (d:IsA("BasePart") or d:IsA("Decal")) and d.LocalTransparencyModifier ~= 0 then
 			d.LocalTransparencyModifier = 0
@@ -174,6 +234,11 @@ if mode == "show" then
 		if m then
 			m:Destroy()
 		end
+	end
+	local camera = workspace.CurrentCamera
+	if camera:GetAttribute("ThumbFov") then
+		camera.FieldOfView = camera:GetAttribute("ThumbFov")
+		camera:SetAttribute("ThumbFov", nil)
 	end
 	game.StarterGui.ShowDevelopmentGui = true
 	return string.format("shown: %d parts, %d GUIs / emitters back on", shown, on)
@@ -260,6 +325,9 @@ local CURATED = {
 	Stage7 = { cam = Vector3.new(-84, 98, 524), look = Vector3.new(-16, 80, 566), crop = { 500, 330, 1089, 613 } },
 	-- SPT8: the first flipper row (STAGING poses it mid-wave), low against the sky, the windmills behind
 	Stage8 = { cam = Vector3.new(-600, 94, 458), look = Vector3.new(-652, 84, 505), crop = { 40, 330, 1330, 748 } },
+	-- SPT9: the shifting maze through the game's own iso camera (Yaw 90, Pitch 70, Distance 260; STAGING sets Fov 25), the
+	-- walls 1 s before a shift (STAGING), the lava tiles burning and the red guards in their lanes
+	Stage9 = { cam = Vector3.new(-616, 322, 612), look = Vector3.new(-705, 78, 612), crop = { 90, 140, 1410, 793 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
