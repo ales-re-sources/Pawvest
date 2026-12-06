@@ -68,6 +68,44 @@ local STAGING = {
 			end
 		end
 	end,
+	-- SPT7: the seesaw (KitTilt) plates tipped about their axle as a player crossing them sees them; the faint wind-zone boxes
+	-- are hidden too (in a still they read as glass panes: the game shows wind as drifting streaks)
+	Stage7 = function(folder, props)
+		local angle = { Tilt1 = 8, Chain1 = 12, Chain2 = -15, Chain3 = 18, Chain4 = -10, Rec1 = -12, Rec2 = 16, Rec3 = -14, Rec4 = 10,
+			Gaunt1 = 14, Gaunt2 = -18, Gaunt3 = 10, Gaunt4 = -16, Gaunt5 = 20, Gaunt6 = -12, Fin1 = 12, Fin2 = -16, Fin3 = 14 }
+		for _, m in folder.Plates:GetChildren() do
+			local axle = angle[m.Name] and m:FindFirstChild("Axle")
+			if axle then
+				local s = axle.Size
+				local axis = (s.X >= s.Y and s.X >= s.Z) and axle.CFrame.RightVector
+					or (s.Y >= s.Z and axle.CFrame.UpVector or axle.CFrame.LookVector)
+				local pivot = axle.Position
+				local tilt = CFrame.new(pivot) * CFrame.fromAxisAngle(axis, math.rad(angle[m.Name])) * CFrame.new(-pivot)
+				for _, p in { m, table.unpack(m:GetChildren()) } do
+					if p:IsA("BasePart") then
+						local c = Instance.new("Part")
+						c.Name = p.Name
+						c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+						c.Shape = p:IsA("Part") and p.Shape or Enum.PartType.Block
+						c.Material, c.MaterialVariant, c.Color, c.Transparency = p.Material, p.MaterialVariant, p.Color, p.Transparency
+						c.Size, c.CFrame = p.Size, tilt * p.CFrame
+						for _, t in p:GetChildren() do
+							if t:IsA("Texture") or t:IsA("Decal") then
+								t:Clone().Parent = c
+							end
+						end
+						c.Parent = props
+						p.LocalTransparencyModifier = 1
+					end
+				end
+			end
+		end
+		for _, z in folder.Zones:GetChildren() do
+			if z:IsA("BasePart") then
+				z.LocalTransparencyModifier = 1
+			end
+		end
+	end,
 }
 
 if mode == "show" then
@@ -173,6 +211,8 @@ local CURATED = {
 	Stage5 = { cam = Vector3.new(-328, 132, 120), look = Vector3.new(-372, 90, 46), crop = { 120, 170, 1460, 821 } },
 	-- SPT6: the sliding stones (STAGING catches them mid-swing) from checkpoint 407 towards 408 and the Finish
 	Stage6 = { cam = Vector3.new(118, 151, 460), look = Vector3.new(192, 132, 508), crop = { 200, 380, 1240, 698 } },
+	-- SPT7: the cracked crumbling plates bridging two columns, a tipped seesaw (STAGING) in front
+	Stage7 = { cam = Vector3.new(-84, 98, 524), look = Vector3.new(-16, 80, 566), crop = { 500, 330, 1089, 613 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
