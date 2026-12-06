@@ -580,7 +580,7 @@ StageConfig.Thumbs = {
 	Stage12 = "rbxassetid://121176675280519",
 	Stage13 = "rbxassetid://103784288517566",
 	Stage14 = "rbxassetid://109575066687917",
-	Stage15 = "rbxassetid://120994154964314",
+	Stage15 = "rbxassetid://133577627474274",
 }
 
 -- Player attribute that replicates whether the player may enter `stage` (bar met or bought).

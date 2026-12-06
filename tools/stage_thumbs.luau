@@ -272,6 +272,77 @@ local STAGING = {
 	Stage13 = function(folder, props)
 		posed(folder.Movers, props, 1.0)
 	end,
+	-- SPT15: the lava tide raised to just under the ice ridge's top (a copy of Stage15.Tide and its Crust: only the running client
+	-- moves it), the crushers 2.8 s into their cascade (1 down, 2 halfway, 3 tinted to warn; each rod and child part moves with its
+	-- head), the press's glass walls hidden (they tint the whole press salmon)
+	Stage15 = function(folder, props)
+		local KitMath = require(game.ReplicatedStorage.KitMath)
+		local tide = folder.Tide:Clone()
+		for _, d in tide:GetDescendants() do
+			for _, tag in d:GetTags() do
+				d:RemoveTag(tag)
+			end
+		end
+		for _, tag in tide:GetTags() do
+			tide:RemoveTag(tag)
+		end
+		for name in tide:GetAttributes() do
+			tide:SetAttribute(name, nil)
+		end
+		tide.Parent = props
+		local top = 99.4
+		tide.Position += Vector3.new(0, top - (tide.Position.Y + tide.Size.Y / 2), 0)
+		tide.Crust.Position = Vector3.new(tide.Crust.Position.X, top + 0.05 - tide.Crust.Size.Y / 2, tide.Crust.Position.Z)
+		local function copyTree(p, offset, color)
+			local c = p:Clone()
+			for _, d in c:GetDescendants() do
+				if d:IsA("ParticleEmitter") or d:IsA("LuaSourceContainer") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then
+					d:Destroy()
+				end
+			end
+			local parts = { c }
+			for _, d in c:GetDescendants() do
+				if d:IsA("BasePart") then
+					table.insert(parts, d)
+				end
+			end
+			local cfs = {}
+			for _, d in parts do
+				for _, tag in d:GetTags() do
+					d:RemoveTag(tag)
+				end
+				for name in d:GetAttributes() do
+					d:SetAttribute(name, nil)
+				end
+				d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = true, false, false, false
+				cfs[d] = d.CFrame
+			end
+			c.Parent = props
+			for _, d in parts do
+				d.CFrame = cfs[d] + offset
+			end
+			if color then
+				c.Color = color
+			end
+			p.LocalTransparencyModifier = 1
+			for _, d in p:GetDescendants() do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					d.LocalTransparencyModifier = 1
+				end
+			end
+		end
+		local press = folder.CrusherIce
+		for i = 1, 3 do
+			local head, rod = press["Crusher" .. i], press["Rod" .. i]
+			local extension, state = KitMath.Piston(2.8, head:GetAttribute("Period"), head:GetAttribute("Duty"), head:GetAttribute("Phase"),
+				head:GetAttribute("Telegraph"), head:GetAttribute("Out"), head:GetAttribute("Back"))
+			local offset = head:GetAttribute("Axis").Unit * head:GetAttribute("Stroke") * extension
+			copyTree(head, offset, if state == "warning" then head:GetAttribute("WarnColor") or Color3.fromRGB(255, 170, 60) else nil)
+			copyTree(rod, offset)
+		end
+		press.PressWallW.LocalTransparencyModifier = 1
+		press.PressWallE.LocalTransparencyModifier = 1
+	end,
 }
 
 if mode == "show" then
@@ -403,6 +474,9 @@ local CURATED = {
 	-- SPT14: the whole Key Vault through the game's own side view (Yaw 180, Pitch 3): the key tower, the hall and the stacked
 	-- ledges, keys, gates and spikes
 	Stage14 = { cam = Vector3.new(-331, 142, -790), look = Vector3.new(-331, 132, -585), crop = { 60, 110, 1529, 860 } },
+	-- SPT15: along the crusher press on the ice ridge from checkpoint 1302, the lava tide nearly over the ridge (STAGING), the
+	-- crushers mid-cascade
+	Stage15 = { cam = Vector3.new(-192, 150, -472), look = Vector3.new(-148, 104, -385), crop = { 40, 70, 1500, 844 } },
 }
 
 -- scene children that are not the course
