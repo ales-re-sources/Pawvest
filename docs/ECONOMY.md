@@ -78,7 +78,7 @@ paid comforts). Policies: talent-first, pets-first.
 | G11 | days 3–30: ≥ 15 % of the crop levels earned are on crops ≥ 3 steps below the newest unlocked one (every archetype) |
 | G12 | the first crop at its top level not before day 7 (Garden main); Casual has ≥ 25 % of all levels still to earn on day 60 |
 | U | a maxed crop earns net per square-hour what a fresh crop 2–3 steps up the ladder earns (best and worst way to spend the points) |
-| FD | Casual's day-7 Legendary (streak pet, always equipped) reaches Cuteness 10 within 2 days and 20 in 75–110 days (~90 for a daily player); a fed crop's XP ≤ its sale × the weakest food's XP per Coin at every level and rarity (E1a3) |
+| FD | Casual's day-7 Legendary (streak pet, always equipped) reaches Cuteness 10 within 2 days and 20 in 35–55 days (~43 for a daily player); a fed crop's XP ≤ its sale × the weakest food's XP per Coin at every level and rarity (E1a3) |
 
 ## EV — the rules as simulated
 - **Player:** sessions per archetype, the obby block in the middle of each session with garden checks every 5–10 min; between sessions the
@@ -119,15 +119,16 @@ paid comforts). Policies: talent-first, pets-first.
   Legendaries scarce while income grows ~1000×; each opens with a crop (`egg_opens`: Pumpkin, Giant melon), check EG.
 - **Pet care (FD, `fd`):** Cuteness on the 20-level scale. The food fund feeds each equipped pet, best bonus first: priced × 2.65^(b − 1) by the
   base level of the trait it trains and × `food_rarity` (Legendary 10), up to half the rarity cap (`food_limit`); Cuteness first, then work
-  traits. Past the food limit Cuteness grows to the cap from obby care XP × `obby_above` (0.04) and time with you (`with_you_xp` 0.75 per online
+  traits. Past the food limit Cuteness grows to the cap from obby care XP × `obby_above` (0.12) and time with you (`with_you_xp` 0.75 per online
   minute, every equipped pet); work traits take care XP only up to the limit, leftovers flow on to the next trait (`PetConfig.GainCareXp`).
   The model equips by current bonus; only the FD check's probe pet is always equipped. `--set fd=False` switches FD off.
 - **Obby:** first clears and medals pay their one-time Coins; repeat medal finishes pay Sunshine (16 / 24 / 32 s per Bronze / Silver / Gold,
   × 0.8^n per stage and day, floor 6 s) into a store of up to 3 h; spending it is a **time skip**: the whole store at once, every growing
   square, tree and incubator advances by the full amount (not split; what a square does not need is lost for it); the rare-seed meter, daily
   seed and pouch stay. Casual gets ~31 min of skip per obby hour.
-- **Scouting:** XP = seconds of a running stage timer while equipped (level 2 after 45 min, × 2 per level); bonus min(0.5, 0.5 × strength)
-  on Sunshine, meter and pouch.
+- **Scouting** (the model's, not built; EV2d decides): XP = seconds of a running stage timer while equipped (level 2 after 45 min, × 2 per
+  level); bonus min(0.5, 0.5 × strength) on Sunshine, meter and pouch. The game: 30 min of aptitude XP (Tending's curve) per medal finish
+  while equipped (`PetConfig.Scouting`, pinned as `pet_scouting`); bonus on the meter and pouch only.
 - **Requests** (tracked, `req_auto`; `CropConfig.Requests`): 3 slots, per-day RNG (UTC day + user); "grow N Tomatoes" counts harvests of that
   crop (crops are sold as usual) and pays a bonus of 0.6 × the sale of the count; an unfinished request stays, finished slots refill on the next
   UTC day; the board opens on the first visit with two eligible crops (day 0 included). Eligible: unlocked common crops from the 3rd on with
@@ -245,8 +246,12 @@ day 30, 55 M on day 90. The other late sinks keep the EV2a ladder (Open decision
 
 **FD — pet care.** User decisions: "Obby time is hard working. Staying with me is not."; a pet levels quickly to ~10 (food), the max takes
 ~90 days for a daily player. Built: time with you 0.75 XP per online minute (10× slower than designed), obby care XP × 0.04 past the food limit
-(with whole obby XP Casual's Legendary maxed in 7–9 days; no time rate alone fixes that). Simulated Legendary 20: Casual 88.5 days, Obby main
-29.5, Garden main 85, Binge not within 130. Food prices × 2.65^(b − 1) by the trait's base level and **× rarity** (user: "scale by rarity";
+(with whole obby XP Casual's Legendary maxed in 7–9 days; no time rate alone fixes that). **Retuned** (user, 2026-12-06: "leveling seems
+quite slow"; a casual player waited ~6 days per level past the food limit): obby care XP × **0.12** (a Gold run ~6 XP), time with you
+unchanged (doubling it too dropped G2 for Garden main to 78 % and failed G11). Simulated Legendary 20: Casual 42.5 days, Obby main 15, Garden
+main 64; the other EV checks as before (G2 by Garden main moves 79–94 % between seeds either way). Scouting
+(game, not modelled) × 2 with it: 30 min of XP per medal finish; Epic 9 → 18 = 1 079 finishes: Casual (~27 a day) ~40 days, Obby main
+(~80) ~14, Garden main (~5) ~216. The scouts' +50 % cap stays: two scouts at ~Lv 10 already reach it. Food prices × 2.65^(b − 1) by the trait's base level and **× rarity** (user: "scale by rarity";
 Legendary × 10, the rest × 1: a Legendary arrives day 3–41 and its bootstrap is 1–11 % of a day's income; the others arrive early, when Casual
 is poorest). A fed crop's XP = its level-1 XP × the weakest food's XP per Coin at the pet's level ÷ the same at level 1 (÷ 2.65^(b − 1) broke
 E1a3 by up to 3 %); a crop is refused (< 1 XP) from Potato Lv 5 … Blueberry Lv 17. The game does not show a pet's potential (its cap)

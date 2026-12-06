@@ -402,8 +402,7 @@ Tagged **[1.0]** (needed before going public) or **[later]**.
 - **[1.0] FB live check:** a feedback message with a name or a phone number is stored filtered (`PlayerFeedback`); `StageRating` / `Feedback`
   on the Creator Dashboard.
 - **[1.0] E5 leftovers (not built):** one-time markers for the mastery ★, the stall rotation and the Hall.
-- **[1.0] Not built:** the own shelf of record crops in their grown art (left SH: phone performance; revisit after MU). **FD:** the results
-  popup's "Pets +N XP" shows the run's XP, not the × 0.04 a pet past its food limit gets.
+- **[1.0] Not built:** the own shelf of record crops in their grown art (left SH: phone performance; revisit after MU).
 - **[later] Not built:** the pet page's "hatched on … from a Basic egg" line (`Born` / `Egg`); "Show on field" on the pet page (U3b); a
   "barn full" cue in the world.
 - **[1.0] Housekeeping (Studio):** delete `ReplicatedStorage.StageTimerStopped` (no script in `src/` uses it).
@@ -421,7 +420,7 @@ One line per milestone, newest first; the as-built design is in the doc named af
 
 **FX / FXP — 8-player garden, double field** (2026-11-22): ring of 8 plots (radius 112), island 390 studs, 78 squares (37–78 a flat 40 M); `GardenConfig.StripFront`, `SignZ`. As built: GDD §7.6 / §7.9, ECONOMY → FXP.
 
-**FD — food bootstraps, activity maxes** (2026-11-21): food trains only to half the rarity cap, past it Cuteness grows from obby XP × 0.04 and time with you. As built: GDD §7.4 / §7.9, ECONOMY → FD.
+**FD — food bootstraps, activity maxes** (2026-11-21): food trains only to half the rarity cap, past it Cuteness grows from obby XP × 0.12 and time with you. As built: GDD §7.4 / §7.9, ECONOMY → FD.
 
 **FL — flatter crop ladder** (2026-11-21): a price tier sets Coins per square-hour, grow time a choice inside it, longest crop 14 h. As built: GDD §7.9, ECONOMY.
 

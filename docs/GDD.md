@@ -349,7 +349,7 @@ time per XP; XP nothing can use is lost.
 
 **Food bootstraps, activity maxes:** food and fed crops train every trait only up to the **food limit**, half the rarity cap (Common 6,
 Uncommon 7, Rare 8, Epic 9, Legendary 10); a pet whose traits are all there is refused food ("grows with you now"). Past it only activity
-counts: Cuteness grows on to the cap from obby XP (counted **× 0.04** once Cuteness is at its food limit: a Gold run ~2 XP) and from
+counts: Cuteness grows on to the cap from obby XP (counted **× 0.12** once Cuteness is at its food limit: a Gold run ~6 XP) and from
 **time with you** (each equipped pet 0.75 XP per online minute; Roblox's 20-minute idle kick bounds AFK time); work traits take care XP
 only up to the food limit and grow on from their jobs: Tending / Pest control from field hours, Scouting from medal finishes (§7.9). A
 daily player takes a fresh Legendary to Cuteness 10 within two days and to 20 in ~90 (ECONOMY → Decisions (FD)). Cuteness XP from level L
@@ -767,7 +767,7 @@ There is no Garden panel; each piece sits where it is used.
   finish gives 1 (once per UTC day). Stages in a world share a rare-seed meter (Bronze 1 / Silver 2 / Gold 3 points, doubled for the
   day's first medal finish on each stage; 150 points = a seed in World 1, 300 in Worlds 2 and 3). The **seed pouch**: the day's first
   medal finish on each stage gives 1 / 2 / 3 seeds of the common crop
-  planted last, up to the barn. **Scouting** (equipped pets): 15 min of aptitude XP per medal finish; the scouts' bonus (up to +50 %)
+  planted last, up to the barn. **Scouting** (equipped pets): 30 min of aptitude XP per medal finish; the scouts' bonus (up to +50 %)
   multiplies the meter points and at +50 % adds 1 pouch seed. The results popup lists the seed drops and shows the current progress
   toward the world's next rare seed as one percentage.
 - **Crows.** From the Garlic unlock. The UTC day has four 6-hour blocks, a quarter of them crow blocks on a fixed schedule, shown as a

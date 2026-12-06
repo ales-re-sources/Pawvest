@@ -215,10 +215,11 @@ CAND = {
     # Model pass (2026-11-21, ECONOMY.md → Decisions (FD)): obby care XP is ~3x the designed time with you of a Casual (1 500 vs 450 XP a
     # day). Decided (the user, 2026-11-21): Cuteness to ~10 (where a pet contributes) quick, by food; the max not easy: ~90 days for a
     # daily player (Casual). Obby time counts more than time with you: time with you 10x slower than designed (0.75 XP per online
-    # minute), obby care XP x 0.04 past the food limit (~1.4 XP per obby minute). Casual's day-7 Legendary 10 -> 20 in ~88 days
-    # (FD_DAYS), Obby main ~30, Garden main ~85.
+    # minute), obby care XP x 0.04 past the food limit (~1.4 XP per obby minute). Casual's day-7 Legendary 10 -> 20 in ~88 days,
+    # Obby main ~30, Garden main ~85. Retuned (the user, 2026-12-06: "leveling seems quite slow"): obby care XP x 0.12 past the limit
+    # (a Gold run ~6 XP), time with you unchanged: Casual ~43 days (FD_DAYS), Obby main ~15, Garden main ~64.
     # A fed crop gives its sale x the weakest food's XP per Coin at the pet's level (crop_xp).
-    "fd": True, "food_limit": 0.5, "food_growth": 2.65, "with_you_xp": 0.75, "obby_above": 0.04,
+    "fd": True, "food_limit": 0.5, "food_growth": 2.65, "with_you_xp": 0.75, "obby_above": 0.12,
     # FD rarity factor (the user, 2026-11-21: "scale by rarity"): food prices x this by the pet's rarity, fitted to the first pet of
     # each rarity: its bootstrap to the food limit costs ~1-20 % of the 24 h income before it arrives (ECONOMY.md → Decisions (FD)).
     # Common-Epic arrive in the first two days, when Casual is poorest (x1 already 12-17 %); a Legendary arrives on day 3-41 (x1: ~1 %).
@@ -2373,9 +2374,9 @@ def food_cost(M, rarity, key="C", start=1):
     return cost[-1], buys[-1]
 
 
-# Check 6's band for Casual's Cuteness 10 -> 20: ~90 days (the user, 2026-11-21: "maximum level should not be easy ... 90 for a player
-# which is coming every day"; the signed design had >= 14). The probe runs FD_RUN_DAYS (the pet arrives on day ~6.3).
-FD_DAYS = (75, 110)
+# Check 6's band for Casual's Cuteness 10 -> 20: 35-55 days (the user, 2026-12-06, runs x 3 past the food limit; before: ~90 days, the
+# user 2026-11-21: "maximum level should not be easy"). The probe runs FD_RUN_DAYS (the pet arrives on day ~6.3).
+FD_DAYS = (35, 55)
 FD_RUN_DAYS = 130
 
 

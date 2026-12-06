@@ -93,7 +93,7 @@ one is created at runtime by its service (`Remotes.Add` / `Remotes.Folder`). Gar
 | `CollectedCoins[coinId]` | `true` per collected challenge coin |
 | `Talents[talentId]` | level |
 | `RunsToday` | `{ Day = UTC day, [stageKey] = medal finishes }`, drives the diminishing repeat reward (`StageConfig.RunReward`) |
-| `Pets[uid]` | `{ Kind, Apt = { [aptitudeId] = { L, XP } }, Spec, Name (raw), Renamed }`; Cuteness XP in points, work traits in weighted field seconds, XP may be fractional (obby XP × 0.04 and time with you). `Level` / `XP` exist only on pets from before the traits rework: frozen, read only by the `Version` 4 migration |
+| `Pets[uid]` | `{ Kind, Apt = { [aptitudeId] = { L, XP } }, Spec, Name (raw), Renamed }`; Cuteness XP in points, work traits in weighted field seconds, XP may be fractional (obby XP × 0.12 and time with you). `Level` / `XP` exist only on pets from before the traits rework: frozen, read only by the `Version` 4 migration |
 | `EquippedPets`, `PetSlots`, `NextPetUid` | equipped uids in equip order (at most `PetSlots`), equip slots owned, next uid (never reused) |
 | `FreeEggs[eggId]`, `LaunchEgg` | free eggs waiting to be opened; the launch free egg was granted |
 | `SeenKinds[kind]` | `true` for every kind ever owned (egg odds portraits); `PetService` rebuilds it on join from itself + `Pets` (no `Version` step) |

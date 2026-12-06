@@ -310,14 +310,14 @@ PetConfig.CuteChance = { Common = 0.35, Uncommon = 0.4, Rare = 0.5, Epic = 0.6, 
 -- takes Cuteness on to the cap, work traits stop at the food limit (they grow on from their jobs). Past the food limit obby care XP
 -- counts × ObbyAboveLimit; each equipped pet gains WithYouXp care XP per online minute (time with you).
 PetConfig.FoodLimitShare = 0.5
-PetConfig.ObbyAboveLimit = 0.04
+PetConfig.ObbyAboveLimit = 0.12 -- a Gold run ~6 XP (ECONOMY.md → Decisions (FD): Casual's Legendary 10 -> 20 in ~43 days)
 PetConfig.WithYouXp = 0.75
 PetConfig.CareLevelCap = 5 -- before FD the work traits' care cap (base level); only tools/economy.py's E0 model still reads it
 PetConfig.CareSecondsPerXp = 36
 -- Scouting (E2c, a with-you aptitude): every medal finish on a world stage gives each equipped pet with Scouting XpPerFinish seconds of
 -- aptitude XP (same curve as Tending); the equipped scouts together add min(Cap, sum of PerStrength x Strength) to the stage's rare-seed
 -- meter points, and at PouchExtraAt or more the seed pouch drops 1 seed more
-PetConfig.Scouting = { XpPerFinish = 15 * 60, PerStrength = 0.5, Cap = 0.5, PouchExtraAt = 0.5 }
+PetConfig.Scouting = { XpPerFinish = 30 * 60, PerStrength = 0.5, Cap = 0.5, PouchExtraAt = 0.5 }
 PetConfig.Specs = { "Crows", "Moles", "Slugs", "Raccoons" }
 -- chance of Tending by rarity (the model's: aptitudes at birth / 5), independent of the kind so the economy model holds
 PetConfig.TendingChance = { Common = 0.2, Uncommon = 0.22, Rare = 0.4, Epic = 0.5, Legendary = 0.6 }
