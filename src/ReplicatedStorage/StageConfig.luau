@@ -564,23 +564,24 @@ function StageConfig.BoardAttribute(stage): string
 end
 
 -- Thumbnail (image asset) of each world stage for the world gate stage panel (GDD §3; ROADMAP → SP). SP0 shots are auto-pilot
--- (tools/stage_thumbs.luau); SPT<n> replaces one with its curated shot. Sources: docs/art/stages/.
+-- (tools/stage_thumbs.luau); SPT<n> replaces one with its curated shot. Sources: docs/art/stages/ (640×360 masters);
+-- uploaded at 320×180 (the panel draws 120×68 on desktop, so this stays sharp up to about 2.6× display scale).
 StageConfig.Thumbs = {
-	Stage1 = "rbxassetid://100862564463386",
-	Stage2 = "rbxassetid://128863250796003",
-	Stage3 = "rbxassetid://100610185238962",
-	Stage4 = "rbxassetid://96841984677660",
-	Stage5 = "rbxassetid://115152917425068",
-	Stage6 = "rbxassetid://130634061580797",
-	Stage7 = "rbxassetid://130505635432590",
-	Stage8 = "rbxassetid://108690226122168",
-	Stage9 = "rbxassetid://128950134208283",
-	Stage10 = "rbxassetid://92918722139118",
-	Stage11 = "rbxassetid://103591658121163",
-	Stage12 = "rbxassetid://121176675280519",
-	Stage13 = "rbxassetid://103784288517566",
-	Stage14 = "rbxassetid://109575066687917",
-	Stage15 = "rbxassetid://133577627474274",
+	Stage1 = "rbxassetid://115267766192884",
+	Stage2 = "rbxassetid://110171284420249",
+	Stage3 = "rbxassetid://76523152133684",
+	Stage4 = "rbxassetid://77188328745108",
+	Stage5 = "rbxassetid://114552544694014",
+	Stage6 = "rbxassetid://116593305796257",
+	Stage7 = "rbxassetid://139783066501408",
+	Stage8 = "rbxassetid://121672003565486",
+	Stage9 = "rbxassetid://120216409849331",
+	Stage10 = "rbxassetid://87116108552625",
+	Stage11 = "rbxassetid://90401524527307",
+	Stage12 = "rbxassetid://88258488995092",
+	Stage13 = "rbxassetid://82687041673218",
+	Stage14 = "rbxassetid://85073530602303",
+	Stage15 = "rbxassetid://122228160626492",
 }
 
 -- Player attribute that replicates whether the player may enter `stage` (bar met or bought).

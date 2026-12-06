@@ -167,7 +167,9 @@ pre-FM3 publish (the user, 2026-12-05: `ReleaseConfig` `StagePanel` on).
   `("show")` undoes it: run it right after the shot, before any save or playtest. MCP `screen_capture` with the camera (a ~1589×1080
   JPG under the session's tool-results; while the user playtests it captures the game view instead);
   `tools/thumb_art.ps1 -Mode compose -Frame <jpg> [-Crop x,y,w,h] -Out docs/art/stages/stage<n>.jpg -Size 640x360` (shooting from
-  further back and cropping is a zoom: a close wide-angle camera cuts the nearest part off); serve `docs/art/stages` on localhost
+  further back and cropping is a zoom: a close wide-angle camera cuts the nearest part off). That 640×360 file is the master; the
+  upload is a 320×180 copy (`compose -Frame docs/art/stages/stage<n>.jpg -Size 320x180`, about 15 KB instead of 54: the panel draws
+  120×68 on desktop, so it stays sharp up to about 2.6× display scale): serve the copies' folder on localhost
   (`python -m http.server`) and MCP `upload_image` the URLs. SP0 hand-set Stage 10, 11 and 14 (the auto camera saw a blank wall or
   stood too close). Done: Stage 1 (the conveyors, the course climbing to the Finish behind), Stage 2 (the three choice bays), Stage 3 (the red kill-tile path, the bounce pads dropping beside it), Stage 4 (the laser curtains, lit every other one by staged props), Stage 5 (the wrap-around walls, the tightrope and the Finish behind), Stage 6 (the sliding stones caught mid-swing by staged props), Stage 7 (the crumbling plates, a seesaw tipped by staged props), Stage 8 (the flipper row mid-wave, posed as the kit draws it), Stage 9 (the shifting maze through its own iso camera, one second before a shift, lava burning), Stage 10 (the clock tower against the sky, second hands and pendulums posed by staged props), Stage 11 (the crusher wave along the ridge, posed by staged props), Stage 12 (the ice plates stepping on to the ice track), Stage 13 (the rolling balls coming down the ramp, posed by staged props), Stage 14 (the whole Key Vault through its own side view), Stage 15 (the crusher press with the lava tide raised nearly over the ice ridge, both posed by staged props).
 
