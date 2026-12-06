@@ -5,7 +5,8 @@
 --                                             LocalTransparencyModifier 1 (never saved with the place; a playtest resets it),
 --                                             every other SurfaceGui / ParticleEmitter is switched off (marked ThumbOff), the
 --                                             sea is ringed by eight ThumbSea tiles (its hard edge vanishes into the haze) and
---                                             the dev GUI is hidden
+--                                             the dev GUI is hidden; a stage in STAGING also gets its ThumbProps (stand-ins
+--                                             for what only the client draws in a run, e.g. lit laser curtains)
 --   loadstring(<this file>)("show")          → undoes all of it; run it right after the shot, before any save or playtest
 -- then `screen_capture` with the stage's camera. A curated `crop` is the rectangle of the ~1589×1080 capture that becomes the
 -- thumbnail (`thumb_art.ps1 compose -Crop`): shooting from further back and cropping is a zoom, so the nearest part of the course
@@ -16,6 +17,33 @@ local HttpService = game:GetService("HttpService")
 local StageConfig = require(game.ReplicatedStorage.StageConfig)
 
 local mode, hideKey = ...
+
+-- [stageKey] = function(stageFolder, props): plain parts (no tags, no attributes) put into the ThumbProps model for the shot
+local function neon(props, name, cf, size, color, transparency)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Material, p.Color, p.Transparency = Enum.Material.Neon, color, transparency
+	p.CFrame, p.Size = cf, size
+	p.Parent = props
+end
+local STAGING = {
+	-- SPT4: every other curtain lit (as KitBeam draws an "on" beam), each with its FloorMark strip: red under a lit one, green
+	-- under a dark one
+	Stage4 = function(folder, props)
+		local lit = { B1 = true, B3 = true, D1B1 = true, D1B3 = true, D1B5 = true, D2B1 = true, D2B3 = true, D2B5 = true }
+		for _, b in folder.Beams:GetChildren() do
+			if b:IsA("BasePart") then
+				local on = lit[b.Name] == true
+				if on then
+					neon(props, b.Name, b.CFrame, b.Size, b.Color, 0.15)
+				end
+				neon(props, b.Name .. "Mark", b.CFrame * CFrame.new(0, -b.Size.Y / 2 + 0.1, 0), Vector3.new(b.Size.X + 2, 0.2, b.Size.Z),
+					on and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(80, 220, 110), 0)
+			end
+		end
+	end,
+}
 
 if mode == "show" then
 	local on, shown = 0, 0
@@ -33,9 +61,11 @@ if mode == "show" then
 			task.wait()
 		end
 	end
-	local sea = workspace:FindFirstChild("ThumbSea")
-	if sea then
-		sea:Destroy()
+	for _, name in { "ThumbSea", "ThumbProps" } do
+		local m = workspace:FindFirstChild(name)
+		if m then
+			m:Destroy()
+		end
 	end
 	game.StarterGui.ShowDevelopmentGui = true
 	return string.format("shown: %d parts, %d GUIs / emitters back on", shown, on)
@@ -67,7 +97,14 @@ if mode == "hide" then
 		end
 		sea.Parent = workspace
 	end
-	local keep = { folder, base, sea }
+	local props = workspace:FindFirstChild("ThumbProps")
+	if not props and STAGING[hideKey] then
+		props = Instance.new("Model")
+		props.Name = "ThumbProps"
+		STAGING[hideKey](folder, props)
+		props.Parent = workspace
+	end
+	local keep = { folder, base, sea, props }
 	local hidden, off = 0, 0
 	for i, d in workspace:GetDescendants() do
 		local inside = false
@@ -105,6 +142,8 @@ local CURATED = {
 	Stage2 = { cam = Vector3.new(-968, 124, 202), look = Vector3.new(-855, 80, 243), crop = { 370, 380, 860, 484 } },
 	-- SPT3: the red kill-tile path on its column, the pink bounce pads stepping down beside it
 	Stage3 = { cam = Vector3.new(-330, 172, 194), look = Vector3.new(-180, 96, 233), crop = { 420, 410, 860, 484 } },
+	-- SPT4: the laser curtains (STAGING lights every other one), the pistons behind them
+	Stage4 = { cam = Vector3.new(-276, 106, 262), look = Vector3.new(-188, 88, 304), crop = { 400, 330, 1100, 619 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
