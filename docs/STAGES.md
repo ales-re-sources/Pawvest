@@ -450,6 +450,11 @@ Course geometry is the real gate (no server check).
 - **Stage 2** (west far gate, checkpoints `1`-`9`) and **Stage 3** (bounce corridors, east far gate, `10`-`14`): the older hand-built stages; their
   facts are in GDD §3 and LAYOUT. Stage 2's `Lava block` is hot coals (§2.5); its spinners are kit parts. Stage 3 needs `FallResetDepth = 70` (the
   bounce bricks lie 46-61 studs below the plates). Stage 3 and 4 swapped places so the easier course comes first.
+  Stage 2 was eased after the first ad campaign (most new-player deaths were here; must stay doable without talents): `LaserStripStage`
+  has 6 strips, mostly 6.8 studs apart (one base jump, 8.2 studs, lands between two strips; the old 5-stud spacing had no clean landing),
+  with two uneven gaps for rhythm: gap 1 is 4.5 (tighter) and gap 4 is 7.6 (gaps 4.5 / 6.8 / 6.8 / 7.6 / 6.8);
+  `LavaFloorStage` has five invisible `SafetyDisc_n` (r 2.7, top 0.5 above the kill floor, not touchable) under the five stones, so a
+  near miss lands on the disc instead of in the lava. The stones keep their size.
 - **Stage 5 precision finale** (north gate; shortest course, slowest: pure precision, no timing obstacle, doable without talents; a death costs
   about 30 s of replay): (1) **max-distance jumps** (20 → 26): five gaps of 10.5 over four plates evenly spaced between the checkpoints, each 1
   higher, every landing plate with the 1-stud **lip** (§1; without talents, jumping at the edge clears it, jumping 0.5 early fails; 11-stud gaps
