@@ -1,16 +1,16 @@
 # Pawvest — Bush Hunt (FM4)
 
-*Status: Implemented, Studio-validated on desktop and the phone (2026-12-05); a second client not yet checked. Milestone row:
-ROADMAP → FM4. Do not publish it before the FM3 campaigns end (2026-12-10). As built: GDD §3 (Bush Hunt), LAYOUT (HuntConfig,
-HuntService, HuntClient, PetGuide, the BushHunt scene).*
+*Status: Implemented, Studio-validated on desktop, the phone and two clients (the Water Garden's water / bridge per player not checked with two). Milestone row:
+ROADMAP → FM4. Released with the pre-FM3 publish (the user, 2026-12-06), with the FM3 arrow split (ROADMAP → FM3). As built: GDD §3 (Bush Hunt), LAYOUT (HuntConfig,
+HuntService, HuntClient, PetGuide, the BushHunt scene). Next: the wild garden (§11, ROADMAP → FM5); the ladder (§12) waits for it.*
 
 ## 1. Why
 The obby is the only road to progression (world stars, rare crops: EXPANSION §8.1). Ad campaign 1 showed new players stopping at the
 obby (the Tutorial finished by 25 %, nobody reached World 2), and every skill wall became a call to ease it. The Bush Hunt is a second
 kind of adventure: low-stress, completion-gated (EXPANSION §8.3), phone first, leading to the same kind of rewards, so the obby can stay
 the skill path. On the hub its portal is signed **Bush Hunt · Easy** and the obby's route **Obby · Hard**: the rating names the obby,
-while the Tutorial portal keeps its own name, so nobody reads the (gentle) Tutorial as hard. A **Medium** game is still to choose
-(ROADMAP → FM4).
+while the Tutorial portal keeps its own name, so nobody reads the (gentle) Tutorial as hard. A **Medium** game waits for the wild
+garden (§11, §12).
 
 **The question the prototype answers:** "How did you know which bush to try?" If players find the switch because the pet showed them,
 the idea works. If they search every bush, even a 100 % finish rate says: fix the pet cue before building another hunt. Telemetry
@@ -34,7 +34,7 @@ times or restarts the player.
 
 ## 3. Layout (one garden, one switch)
 - **One garden, one switch per run.** One discovery teaches the trick and opens the gate at once; a second garden can bring a
-  genuinely different puzzle later (§10, §11).
+  genuinely different puzzle later (§10, §12).
 - **Size for 1–2 minutes** without making it a walk: about 150 × 110 studs (WalkSpeed 16: ~10 s to cross), the paths winding between
   hedges so the chest is seen early but reached only round the garden. Length comes from places to look, not distance.
 - **Five landmarks**, 30–40 studs apart, each with 3–4 bushes (about 18 bushes): a crooked apple tree, an overturned wheelbarrow, a
@@ -113,7 +113,7 @@ times or restarts the player.
   Hints (GDD §11): no new marker; the next-stage marker is unchanged.
 
 ## 8. Telemetry
-- `HuntRun` (`LogCustomEvent`, value = run seconds): CF01 hunt id (`Hunt1`) · CF02 end (`found` / `exit` / `home` / `quit`) · CF03
+- `HuntRun` (`LogCustomEvent`, value = run seconds): CF01 hunt id and player (`Hunt1/new`, `Hunt1/returning`) · CF02 end (`found` / `exit` / `home` / `quit`) · CF03
   how it was found: `w<wrong searches, capped 5>h<hint level 1-3>p<guide's pet level, 0 = no pet>` (`w0h1p3` = a level-3 pet's
   scent was enough).
 - `Quit` area `hunt` (Telemetry `idleArea`); `RunEnd` is for stages only.
@@ -130,7 +130,7 @@ times or restarts the player.
 - The server refuses a search away from the bush and a Press / Open out of order. Leaving mid-run and rejoining starts a new run.
 - `HuntRun` and `Quit` (`hunt`) logged with the right fields (`TelemetryDebug`); no errors or warnings; economy and strings checks pass.
 
-## 10. Next: the Water Garden (`Hunt2`, prototype built)
+## 10. The Water Garden (`Hunt2`, prototype built; a later encounter of the wild garden, §11)
 *Prototype: Implemented, Studio-validated on desktop (2026-12-05), the walk-on entry through Level 1's back gate included; the phone
 emulator, the three questions with players and a second client not yet checked.*
 Level 1 teaches *my pet can find something*. Level 2 gives the player a discovery of their own: *I know where to look next*. It is
@@ -159,7 +159,7 @@ If so, Level 2 has earned its second discovery.
   player's view only, like the front gate), straight behind the chest, so the player faces it when the lid opens. Beyond it a
   wooden bridge runs down over the sea to the Water Garden's entrance; walking in starts the Water Garden run. A portal on a side wall
   was easy to miss; a gate that opens in front of you is not, and it never needs a refusal (it opens only with the clear). Home stays
-  one tap away (the exit portal beside the dais, the Home button). The same back-gate step can later chain more hunts (the ladder, §11).
+  one tap away (the exit portal beside the dais, the Home button). The same back-gate step can later chain more hunts (the ladder, §12).
 - Its own stored id `Hunt2` and profile entry; rewards and the daily repeat like Level 1's, a little higher (economy check when built).
 
 **Prototype scope:** one switch, two channels, one crossing per channel, the reeds; no hazards. Watch on a phone with the sound off:
@@ -197,7 +197,88 @@ If so, Level 2 has earned its second discovery.
   bridge (a raised one stands in its hedge gap). The moat is shallow (bed 1.6 below the ground): the guide finds its ground with a ray from
   1.5 studs above its own, so it cannot climb out of anything deeper.
 
-## 11. Later: growing the hunt
+## 11. Next: the wild garden (FM5)
+*Design (the user, 2026-12-06); not built. Milestone row: ROADMAP → FM5. Comes after FM4's publish, which answers §1's question (can a
+new phone player read their pet?); the ladder (§12) waits for it.*
+
+**Why.** As built, a hunt teaches the player to read their pet once. A repeat run only moves the bush: nothing to decide, and Coins the
+field pays better. It is reached only from the hub, while a new player spends the first minutes in their own garden. **The question FM5
+answers:** can something that happens in the wild make a player curious about their next harvest? Not by filling waiting time: a
+Potato ripens in ~10 s online, so a new player's field is ready before any hunt; the hunt gives the next harvest something to look
+forward to. Later, with slower crops, an outing can serve a goal the player already has (a personal best, seeds to replant).
+
+**The first outing (the feel to build for).**
+1. After the first planting a bumblebee lifts off the patch and the pet watches it fly away. An optional (E) **Follow the bee** prompt
+   by the field (the Tutorial arrow stays) takes the player to the hunt garden's entrance; the hub portal still leads there too.
+2. At the hive a bee rests on a branch, heavy with yellow pollen. The player shakes the branch; the pet sneezes and comes away with a
+   yellow nose.
+3. Right there, if crops are ripe at home: "Your potatoes are ready" with a **Home** button, landing at the own field. The note comes
+   at a find, never mid-chase.
+4. The player plants; the pet pats pollen onto the mound. The crop comes up **Big** (now and then Giant) and its weight goes onto the
+   crop's record: the player grew the result of the hunt themselves.
+5. A **bee house** appears beside the field (on no planting square): the souvenir of the first pollen trip.
+
+**The moment to watch:** what the player does once the first Big potato is out: sells it, feeds it, plants again, opens the record or
+heads back out. All of these are good. A player who forages and never works the field means we built a foraging game, not FM5.
+
+**Encounters, not bushes.** The garden holds a few encounters that each play differently and read from afar; the player walks towards
+the one they noticed (no board, no menu). Six bushes with one Search prompt would teach a fixed lap.
+- **The pet helps with the player's choice.** Walking towards an encounter, the guide investigates it with them; it leads (the hint
+  levels of §5, per encounter) only when the player stands still or wanders. A beginner can follow the pet all the way; a returning
+  player spots the clue first. No timer, no fail state.
+- **The bee: pollen.** Bees round the hive; one rests heavy with pollen on a branch, a different branch each time. Shaking it gives
+  **pollen**, carried by the pet (its yellow nose) until used: the owner's next **hand** planting of a common crop rolls its size inside
+  the Big band (the top 20 % of the size roll, GDD §7.9; about 1 in 7 of those Giant). One planting per pollen; a Tending pet's replant
+  leaves it. Every pet can carry it; without a pet the player carries it (a yellow puff on the hand).
+- **The rabbit: next-crop seeds.** A rabbit carries a seed pouch towards its burrow, past a decoy burrow; fresh earth and dropped husks
+  show the way. Digging at the right burrow finds its stash: 2 seeds of the next common crop the player has not unlocked (seeds held can
+  always be planted, GDD §7.9), or of the newest crop once all are open. The decoy only gives up loose earth.
+- **The switch, gate and chest** (§2–§4) stay as an optional daily discovery; the chest pays §6's first clear and daily Coins. A player
+  who came for pollen can leave the moment the pet's nose turns yellow.
+- Later encounters come from §12's settings: the Water Garden's water (press, see where it flows, get there before the pet), a frog …
+
+**Coming back.**
+- Each encounter refills on server time, per player (faster online, capped away). The two refill apart, so a second outing straight
+  after the first always has a worthwhile encounter left: never two empty landmarks and a countdown.
+- The bee house is also a clue: a bee resting on its roof means the hive has pollen again.
+
+**Rewards are garden items whose value shows when planting or harvesting:** a Big crop, next-crop seeds. Not the obby's rare-seed meter:
+the hunt has its own identity. Coins stay with the chest. The refill time bounds the income, not the barn (finds are sold or planted);
+`economy.py` models pollinated plantings and rabbit seeds per hour before the numbers are set.
+
+**Stored:** the carried pollen, each encounter's refill time and the bee house, in the profile's `Hunts` entry (PROTOCOL when built).
+Encounter ids (`Bee`, `Rabbit`) are stored and never renamed. The server picks the branch and the burrow, checks every action by distance
+and refill, applies the pollen at planting and pays the seeds; the owner's client learns the branch and burrow (the guide needs them;
+accepted as in §5).
+
+**Prototype scope:** the prompt from the plot after planting, the two encounters in the Bush Hunt garden (at its hive and well
+landmarks), pollen on one planting, the bee house, Home at the find. Art and motion: the bee and the pollen branch; the pet's sneeze,
+yellow nose and pat on the mound (PetRoutine poses); the rabbit with its path, the decoy burrow. Behind the `BushHunt` release switch.
+
+**Measure.** Split new players by UserId: half get the garden prompt and the bee, half do not (the hub portal stays for both); compare
+the share still playing at 5 and 15 min and day-1 return. Not hunters against players who stay home: they choose themselves. Within
+the prompted half: first planting → bee followed; pollen → the Big crop harvested; then another garden action (sell, feed, plant,
+record opened) or a second outing without a prompt. A $10 cohort (~130 new players, ~65 a half) shows only large differences: run the
+split over more than one campaign.
+
+**Acceptance checks** (Studio, fresh test profile; desktop and the phone emulator):
+- After the first planting the bee lifts off and the prompt shows; it takes the player to the hunt entrance. Walking to the hive, the
+  guide investigates with the player; standing still or wandering, it leads to the pollen branch.
+- The right branch gives pollen (the yellow nose; still carried after a rejoin); another branch only shakes. The ripe note with Home
+  shows at the find, not before. The next hand planting gets the pat and rolls in the Big band (server test over many plantings: every
+  factor in the band; plantings without pollen keep the normal roll); a Tending replant leaves the pollen.
+- The rabbit walks past the decoy; the decoy gives nothing; the right burrow gives 2 next-crop seeds (a full barn refuses and the stash
+  stays).
+- A second outing straight after the first finds the other encounter ready; a used one refills on time, also across a rejoin; the bee
+  on the bee house roof shows exactly while the hive has pollen.
+- The switch stays optional; the chest pays the first clear once, then the daily Coins.
+- Only the prompted half sees the prompt; telemetry logs the half. The server refuses an action out of reach or on an empty encounter.
+- `economy.py check` and `loc.py` checks pass; no errors or warnings.
+
+## 12. Later: growing the hunt
+*On hold (the user, 2026-12-06) until the wild garden (§11) shows players coming back: the Medium game (Shifting Hedges), the Daily
+Trail, hazards and new worlds. New encounters of the wild garden come from here.*
+
 **Five settings.** Each new hunt changes one or two, so each adds one new idea; the pet's hint escalation stays in every hunt (the
 daily included), so a first pet can finish all of them.
 
@@ -215,7 +296,7 @@ down) combined per run. No generator: every variant is built and checked once.
 
 **The ladder:**
 1. **Bush Hunt · Easy** (built): learn to read the pet. Always available. Repeat runs could start with fainter hints (head turns only).
-2. **Water Garden** (§10): follow a change you caused.
+2. **Water Garden** (§10; its water a later wild-garden encounter): follow a change you caused.
 3. **Shifting Hedges · Medium:** read the garden from a lookout, then choose a route. Pressing a switch opens a gap in a hedge (the player
    can watch it move first), showing a familiar landmark from a new side. A few hand-built arrangements, one rolled per run. The first
    hazard can come here, on a side path that can be avoided.
@@ -242,5 +323,5 @@ none appear in levels 1–2.
 | Night | pots, lanterns | lanterns lighting a path | fireflies |
 
 **Other:** a paw rating per run (3 paws = found on the first hint) as a bonus on top of the clear; a rare crop owned by a hunt from
-Level 3 (EXPANSION §8.2); the hunt in onboarding as an alternative to the stage step; co-op hunts (two pets together) once hunts
+Level 3 (EXPANSION §8.2); co-op hunts (two pets together) once hunts
 have private routes.

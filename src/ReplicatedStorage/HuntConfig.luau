@@ -82,6 +82,25 @@ HuntConfig.Hunts = {
 }
 HuntConfig.Default = HuntConfig.Hunts.Hunt1
 
+-- FM3 arrow split (ROADMAP → FM3): by UserId, so a player stays in one group every session. "hunt" (odd UserIds): until the
+-- first started hunt run (player attribute TriedAttribute), the next-stage marker in the hub and the garden points at the Bush
+-- Hunt's hub portal instead; "obby" (even): the marker as before. Nil while the hunt is not released (no split).
+-- Studio: the Workspace attribute `ArrowGroup` = "hunt" / "obby" forces a group (remove it afterwards).
+HuntConfig.TriedAttribute = "HuntTried"
+
+function HuntConfig.ArrowGroup(player: Player): string?
+	if not require(script.Parent.ReleaseConfig).On("BushHunt") then
+		return nil
+	end
+	if game:GetService("RunService"):IsStudio() then
+		local forced = workspace:GetAttribute("ArrowGroup")
+		if forced == "hunt" or forced == "obby" then
+			return forced
+		end
+	end
+	return if player.UserId % 2 == 1 then "hunt" else "obby"
+end
+
 -- Where a player whose character is within this many studs (flat) of the second step's group Center counts as having crossed
 -- (telemetry: crossed before the step's second hint)
 HuntConfig.CrossRadius = 10

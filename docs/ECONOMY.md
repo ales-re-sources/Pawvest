@@ -284,6 +284,11 @@ failed G2 for Garden main on 2 of 4 seeds; 6 h passes. A 2 h stall tree (was 4 h
 **OG2 / OG2b — crop timing** (section above). **E0 decisions still valid:** online beats offline; the field for everyone (FA); pet Cuteness
 bonus saturates at 1.49 (pinned); crows start with the Garlic unlock, rare crops are safe.
 
+**FM5 — the wild garden** (the user, 2026-12-06; BUSH_HUNT §11; numbers when built). Encounters pay garden items, not Coins: pollen
+(the next hand planting of a common crop rolls inside the Big band, the top 20 % of the size roll: about 1.8× one crop's sale; the normal
+roll and its mean of 1 are unchanged) and 2 seeds of the next locked crop. The refill time bounds the income, not the barn (finds are sold
+or planted): model pollinated plantings and rabbit seeds per hour before setting it. The hunts' chest keeps its Coins.
+
 ## Constraints that must hold after every rebalance
 - `python tools/economy.py check` runs; the only failures are the known G8 / G11 (and single-seed RNG near-misses). Pin only after review.
 - No regret: prices never go down after launch; nothing sold is later handed out free in bulk; sinks are priced on the square ladder; every
@@ -300,3 +305,5 @@ bonus saturates at 1.49 (pinned); crows start with the Garlic unlock, rare crops
 3. **Late sinks on the old ladder:** Growth 4, Sorter 3, Shears 3 keep the EV2a anchors; re-anchor if G8 or the Spender's late purchases need it.
 4. **Endgame** (nothing needed now): drops (Weekly, Variants, Kitchen), a soft Replant if the queue empties, harvest boards.
 5. **EV bands** stay provisional until the user confirms them; the single-seed near-misses (R, B, B2, G1, G3, G4, G5, G9) are accepted.
+6. **The hunt and rare seeds** (FM5, BUSH_HUNT §11): the hunt stays off the obby's rare-seed meter (Constraints: the obby is the only
+   rare-seed source); EXPANSION §8.1 would allow completion-gated adventures to supply rare items later.

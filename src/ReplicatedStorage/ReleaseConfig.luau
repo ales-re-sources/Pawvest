@@ -11,7 +11,7 @@ local RunService = game:GetService("RunService")
 local ReleaseConfig = {}
 
 ReleaseConfig.Live = {
-	BushHunt = false, -- FM4: the Bush Hunt and the Water Garden, their hub portal and the obby's difficulty sign
+	BushHunt = true, -- FM4: the Bush Hunt and the Water Garden, their hub portal and the obby's difficulty sign; released 2026-12-06
 	StagePanel = true, -- SP: the world gate stage panel and its row travel (GoStage); released 2026-12-05
 }
 

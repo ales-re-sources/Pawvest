@@ -9,7 +9,7 @@ return {
 	["settings.language.auto"] = "Automaticky ({name})",
 	["settings.feedback"] = "✉ Napiš nám",
 	["hub.name"] = "Centrální ostrov",
-	["stage.name.Tutorial"] = "Výuka",
+	["stage.name.Tutorial"] = "Obby rozcvička",
 	["world.name.1"] = "1. svět",
 	["world.name.2"] = "2. svět",
 	["world.name.3"] = "3. svět",

@@ -119,7 +119,7 @@ The facts line of an unlocked stage is the own best and the record (or "Not fini
 A world marked `soon` gets the panel later (thumbnails with "Coming soon").
 
 **Bush Hunt (FM4; design and rules: BUSH_HUNT.md).** A second, low-stress adventure on its own island, reached through the hub's
-`HuntPortal` (face: "Bush Hunt" / "Easy"); the obby's route sign on the hub says "Obby" / "Hard" (the Tutorial portal keeps its name).
+`HuntPortal` (face: "Bush Hunt" / "Easy"); the obby's route sign on the hub says "Obby" / "Hard" (the Tutorial portal keeps its own name, shown as "Obby Intro").
 One paw switch per run hides in one of 18 bushes around five landmarks; (E) Search / Press / Open prompts; pressing the switch swings the
 walled garden's gate open for that player only; the chest pays the first clear like Stage 1 (600 Coins + 4 seeds up to Tomato), then
 40 Coins for the first clear of each UTC day, nothing more that day (`HuntConfig`). The highest-level equipped pet guides by hint level
@@ -931,6 +931,9 @@ starts at the own plot, so there is no "go to the garden" step. Players who had 
   back to the hub while the player is in another courtyard or the Tutorial. It hides within 25 studs of its target, so the player who lands in front of a gate after a finish without a medal is not
   pointed at the gate behind them. The garden's own markers (ready egg, plant step) hide only within 8 studs: a join lands within 25
   studs of both.
+- **Bush Hunt split (FM3):** for odd UserIds (`HuntConfig.ArrowGroup`), until the player has started a hunt run (`HuntTried`), the
+  next-stage marker in the hub and the garden stands above the Bush Hunt's hub portal instead (label: the hunt's name); the obby is one
+  step away again after one run. Even UserIds keep the marker above. Only while the Bush Hunt is released.
 - **Stuck fallback** (a young player kept retrying Stage 5 because the marker kept sending him there): after 3 runs of the next stage
   that ended without a medal (given up or too slow; runs under 10 s do not count, walking out through a gate starts and ends a ghost
   run; a run of another stage started without ending this one also counts) or 12 deaths during its runs (Quick Respawn fall resets

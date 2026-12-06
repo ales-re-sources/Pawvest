@@ -7,6 +7,7 @@
 --     event + TalentBought per talent purchase (TalentService), TalentGranted per world reward (TalentService, K1),
 --     ArrivalWithoutTalent (PlayerTimerHandler's arrival check);
 --   * SessionTime: minutes per area (garden / stage / tutorial / hunt / hub), sampled every AREA_INTERVAL, sent on leave;
+--     ArrowSplit: the session's minutes per FM3 arrow split group (HuntConfig.ArrowGroup), also on the GardenStart funnel steps;
 --   * Coin economy events per item (CoinFlow: CoinRewards.Grant's source, PlayerProfile.TrySpend's item, pet sales), summed
 --     per player and item and flushed with the fails (talent purchases keep their own unsummed event).
 -- Hooks: PlayerTimerHandler calls RunStarted / RunEnded, CheckpointTouchHandler calls Checkpoint, the kill scripts call
@@ -19,6 +20,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local HuntConfig = require(ReplicatedStorage.HuntConfig)
 local Locale = require(ReplicatedStorage.Locale)
 local StageConfig = require(ReplicatedStorage.StageConfig)
 local TalentConfig = require(ReplicatedStorage.TalentConfig)
@@ -401,7 +403,8 @@ function Telemetry.RunEnded(player: Player, reason: string, result: { medal: num
 end
 
 -- HuntService (FM4): a Bush Hunt run ended after `seconds` with `endReason` ("found" / "exit" / "home" / "quit"); `wrong` wrong
--- searches (capped at 5 in the field), the hint level 1-3 reached and the guide pet's level (0 = no pet)
+-- searches (capped at 5 in the field), the hint level 1-3 reached and the guide pet's level (0 = no pet). CF01 is
+-- "<huntId>/new" or "<huntId>/returning" (BUSH_HUNT §8 reads the hunt for new players).
 function Telemetry.HuntRun(
 	player: Player,
 	huntId: string,
@@ -413,7 +416,8 @@ function Telemetry.HuntRun(
 	later: string? -- the later steps' "/w<wrong>h<hint>x<crossed>" (Hunt2), "" or nil for one step
 )
 	local how = string.format("w%dh%dp%d", math.min(wrong, 5), hintLevel, petLevel) .. (later or "")
-	send("LogCustomEvent", player, "HuntRun", round(seconds, 0.1), fields(huntId, endReason, how))
+	local who = if PlayerProfile.IsNew(player) then "new" else "returning"
+	send("LogCustomEvent", player, "HuntRun", round(seconds, 0.1), fields(huntId .. "/" .. who, endReason, how))
 end
 
 -- TalentService bought level `level` of talent `talentId` for `cost` Coins, leaving `balance`
@@ -456,8 +460,9 @@ end
 -- `coins`, leaving `balance` (an economy source event, transaction type Gameplay, SKU "request")
 -- E5c: step `step` of the GardenStart funnel (OnboardConfig.Funnel; OnboardService logs them in order, once each). One funnel
 -- session per player ("u" .. UserId): the funnel spans sessions.
+-- CF01 = the FM3 arrow split group (HuntConfig.ArrowGroup; none while the Bush Hunt is not released).
 function Telemetry.GardenStep(player: Player, step: number, name: string)
-	send("LogFunnelStepEvent", player, "GardenStart", "u" .. player.UserId, step, name)
+	send("LogFunnelStepEvent", player, "GardenStart", "u" .. player.UserId, step, name, fields(HuntConfig.ArrowGroup(player)))
 end
 
 -- (its Coins are an economy event through CoinRewards.Grant → CoinFlow, item "request")
@@ -724,6 +729,16 @@ PlayerProfile.OnLeaving(function(player: Player, profile)
 			local platform = s.platform or "unknown"
 			send("LogCustomEvent", player, "SessionTime", round(seconds / 60, 0.1), fields(name, if isNew then "new" else "returning", platform))
 		end
+	end
+	-- FM3 arrow split: the session's minutes (all areas) per group, new / returning, whether a hunt run was ever started
+	local group = HuntConfig.ArrowGroup(player)
+	if group then
+		local total = 0
+		for _, seconds in s.time do
+			total += seconds
+		end
+		local tried = if player:GetAttribute(HuntConfig.TriedAttribute) == true then "tried" else "untried"
+		send("LogCustomEvent", player, "ArrowSplit", round(total / 60, 0.1), fields(group, if isNew then "new" else "returning", tried))
 	end
 	flush(player)
 	if profile then

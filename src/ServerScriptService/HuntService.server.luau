@@ -225,6 +225,21 @@ local function startRun(player: Player, hunt)
 	}
 	runs[player] = run
 	sendRun(player, run)
+	-- Hunts[id].Runs: runs started (the FM3 arrow split's "tried" mirror; payOut keeps the field)
+	local profile = PlayerProfile.Get(player)
+	if profile then
+		if type(profile.Hunts) ~= "table" then
+			profile.Hunts = {}
+		end
+		local entry = profile.Hunts[hunt.id]
+		if type(entry) ~= "table" then
+			entry = {}
+			profile.Hunts[hunt.id] = entry
+		end
+		entry.Runs = (if Num.Whole(entry.Runs, 1e9) then entry.Runs else 0) + 1
+		PlayerProfile.Save(player)
+	end
+	player:SetAttribute(HuntConfig.TriedAttribute, true)
 end
 
 -- The character is alive and within prompt distance (+ slack) of `part`, horizontally, and a sane vertical distance.
@@ -485,6 +500,17 @@ local function quit(player: Player)
 end
 
 PlayerProfile.OnLeaving(quit)
+
+-- HuntTried (FM3 arrow split): any hunt entry in the profile = a run was started (or a chest opened before Runs was counted)
+PlayerProfile.OnReady(function(player: Player, profile)
+	local tried = false
+	if type(profile.Hunts) == "table" then
+		for _, entry in profile.Hunts do
+			tried = tried or type(entry) == "table"
+		end
+	end
+	player:SetAttribute(HuntConfig.TriedAttribute, tried)
+end)
 
 Players.PlayerRemoving:Connect(function(player)
 	quit(player)

@@ -9,7 +9,7 @@ return {
 	["settings.language.auto"] = "Automatic ({name})",
 	["settings.feedback"] = "✉ Send feedback",
 	["hub.name"] = "Central Island",
-	["stage.name.Tutorial"] = "Tutorial",
+	["stage.name.Tutorial"] = "Obby Intro",
 	["world.name.1"] = "World 1",
 	["world.name.2"] = "World 2",
 	["world.name.3"] = "World 3",

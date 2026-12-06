@@ -236,6 +236,8 @@ completion, never speed or skill ceiling**, so a garden-first player cannot get 
 replayable afterwards for a small daily reward. Uses: a restoration bundle input (§12; old mill: Coins + wheat + a Crafting pet + clear the
 Gear Puzzle), a one-time unlock (a puzzle room opens a seed tier or a station), a repeatable source (fishing at the Pond after its
 restoration, a harvest rush; short, counts as online time). Each mini-game is 1–3 minutes (GDD pillar 1) and passes the mobile check (ROADMAP → MU).
+The hunts are the **garden's wild side** (BUSH_HUNT §11, FM5): started from the plot, their encounters bring home things whose value
+shows in the field (pollen for a Big crop, next-crop seeds), not Coins; they refill on server time instead of a daily cap.
 
 ## 9. Weather and live events
 ### 9.1 Weather

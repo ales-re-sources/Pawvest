@@ -5,6 +5,8 @@
 --     is shown there or the onboarding hatch step is open; nowhere while Onboarding's seed stall marker is set; FM1), above the portal
 --     back to the hub in any other courtyard or the Tutorial. When every open stage has a medal and a world's star bar shuts
 --     the next stage: the same marker on the stage of that world with the lowest medal, labelled with the medal to reach.
+--     FM3 arrow split (HuntConfig.ArrowGroup): in the "hunt" group, until the first started hunt run, the marker in the hub and
+--     the garden stands above the Bush Hunt's hub portal instead.
 --     Stuck (K1): after STUCK_RUNS failed runs or STUCK_DEATHS deaths (Quick Respawn fall resets included) on the next stage
 --     in this session, the marker moves to the stage of the same world with the lowest medal instead (the stars that can
 --     still open the next world); never to another world, so a player with World 2 open is still sent there.
@@ -21,6 +23,7 @@ local StageConfig = require(ReplicatedStorage:WaitForChild("StageConfig"))
 local StageMastery = require(ReplicatedStorage:WaitForChild("StageMastery"))
 local TalentConfig = require(ReplicatedStorage:WaitForChild("TalentConfig"))
 local GardenConfig = require(ReplicatedStorage:WaitForChild("GardenConfig"))
+local HuntConfig = require(ReplicatedStorage:WaitForChild("HuntConfig"))
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
 local Hints = require(script.Parent:WaitForChild("Hints"))
 local GardenView = require(script.Parent:WaitForChild("GardenView"))
@@ -33,6 +36,7 @@ local player = Players.LocalPlayer
 local GATE_MARKER_HEIGHT = 6 -- studs above a gate sign (where GateMastery's badge would be; a "next" stage is never mastered)
 local PORTAL_MARKER_HEIGHT = 9 -- studs above the Tutorial's hub portal
 local WORLD_MARKER_HEIGHT = 11 -- studs above a hub world gate's portal
+local HUNT_MARKER_HEIGHT = 9 -- studs above the Bush Hunt's hub portal (FM3 arrow split)
 local INCUBATOR_MARKER_GAP = 5 -- studs above the top of an incubator model
 local FIELD_MARKER_HEIGHT = 5 -- studs above the own field's front row plate (plant step)
 local GARDEN_MARKER_HIDE = 8 -- studs: the egg and plant markers stay until the player is at them (spawn is within 25 of both)
@@ -273,7 +277,32 @@ local function stageLabel(stage, goal: number?): () -> string
 	end
 end
 
+-- FM3 arrow split: the Bush Hunt's hub portal while the player is in the "hunt" group and has not started a hunt run yet
+local huntPortal: BasePart? = nil
+local arrowGroup = HuntConfig.ArrowGroup(player)
+if arrowGroup == "hunt" then
+	task.spawn(function()
+		local start = workspace:WaitForChild("StartLocation", 30)
+		local model = start and start:WaitForChild(HuntConfig.Default.hubPortal, 30)
+		local portal = model and model:WaitForChild("Portal", 30)
+		huntPortal = if portal and portal:IsA("BasePart") then portal else nil
+	end)
+end
+
+local function huntLabel(): string
+	return Locale.T("hunt.name")
+end
+
 local function updateNext(area: string?, gardenFirst: boolean)
+	if
+		huntPortal
+		and (area == "hub" or area == "garden")
+		and not gardenFirst
+		and player:GetAttribute(HuntConfig.TriedAttribute) == false
+	then
+		Hints.SetMarker("next", huntPortal, huntLabel, HUNT_MARKER_HEIGHT)
+		return
+	end
 	local stage, goal = nextStage()
 	local part, height = nil, nil
 	if stage and area and not (area == "garden" and gardenFirst) then

@@ -679,6 +679,8 @@ milestones (S9 Wall Jump + Glide talents, S10 the stages, S11 bonus stages).
   (rules: §2.3.1).
 - A finish portal's label is on its Back face: its `LookVector` must point along the approach (last checkpoint → portal); after cloning or rotating a
   course check `portal.CFrame.LookVector:Dot(approach) > 0`.
+- A name label on a portal or sign face is `TextScaled` with a `UITextSizeConstraint` (Max 72), never a fixed `TextSize`: a longer or
+  translated name ("Obby Intro") otherwise wraps onto a second line outside the label and shows only its first word.
 - Keep studs on portal arches and use a smooth teleport field. When matching portals for the same activity, use that activity's established portal
   as the reference. Compare the field's material and variant, color, transparency and light settings in Studio, then view each portal from the
   player's approach. If studs show through the field, check the scenery behind it before changing the portal.

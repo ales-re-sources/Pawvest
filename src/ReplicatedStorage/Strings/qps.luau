@@ -9,7 +9,7 @@ return {
 	["settings.language.auto"] = "[!! Áůťömáťíč ({name}) ~~~~~ !!]",
 	["settings.feedback"] = "[!! ✉ Šěňď fěěďbáčk ~~~~~~ !!]",
 	["hub.name"] = "[!! Čěňťřál Íšláňď ~~~~~~ !!]",
-	["stage.name.Tutorial"] = "[!! Ťůťöříál ~~~ !!]",
+	["stage.name.Tutorial"] = "[!! Öbbý Íňťřö ~~~~ !!]",
 	["world.name.1"] = "[!! Wöřlď 1 ~~~ !!]",
 	["world.name.2"] = "[!! Wöřlď 2 ~~~ !!]",
 	["world.name.3"] = "[!! Wöřlď 3 ~~~ !!]",

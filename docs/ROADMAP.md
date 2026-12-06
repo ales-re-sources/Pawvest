@@ -49,8 +49,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** publish the current build before 2026-12-07 with the Bush Hunt switched off and the stage panel on (Release switches); FM3 (ad test; FM1 and FM2 are Studio-validated and wait for its new players) and the FM4 Bush Hunt (built, validated on desktop and the phone; left: the
-off-screen guide fix on the phone (BUSH_HUNT §5, desktop-validated) and a second client; published after the campaigns; the Water Garden prototype (§10) is built and desktop-validated: next a phone check and watching players after the first press); then the release gates below, MU first.
+**Start here:** publish the current build before 2026-12-07 with the Bush Hunt, the FM3 arrow split and the stage panel on (Release switches); FM3 (ad test; FM1, FM2 and the arrow split are Studio-validated and wait for its new players; the FM4 Bush Hunt ships with it, the Water Garden's per-player water and bridge not checked with two clients); then **FM5 the wild garden** (BUSH_HUNT §11: the bee and rabbit prototype, split-tested on the next new-player cohorts); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -74,7 +73,7 @@ publish. Studio-validated (2026-12-05: both states in a playtest, no errors or w
 
 | Switch | Off in the published game | Release |
 |---|---|---|
-| `BushHunt` | `BushHunt` and `WaterGarden` folders, the hub's `HuntPortal` and `ObbySign` go to ServerStorage on boot (HuntService); no `Hunt` remotes; HuntClient does not run | after the FM3 campaigns (2026-12-10) |
+| `BushHunt` | `BushHunt` and `WaterGarden` folders, the hub's `HuntPortal` and `ObbySign` go to ServerStorage on boot (HuntService); no `Hunt` remotes; HuntClient does not run; no FM3 arrow split | **on** (the user, 2026-12-06: ships with the pre-FM3 publish, with the arrow split) |
 | `StagePanel` | WorldGatePanel does not run; HomeService ignores `GoStage` (Best_ / Board_ replication stays: unseen data) | **on** (the user, 2026-12-05: ships with the pre-FM3 publish) |
 
 ### FM — First minute and Tutorial (from ad campaign 1, 2026-11-28/29)
@@ -120,17 +119,32 @@ platformer game. The store category (now Obby & Platformer; Simulator possible a
   cannot be split by campaign; compare by join date), both on weekdays: 2026-12-07/08 and 2026-12-09/10, three images each. Publish
   FM1 / FM2 before the first; **publish nothing player-facing from then until the second ends** (both must see the same game). Campaign 1
   ran on a weekend: day-1 return and session length compare to it only loosely.
-- **FM4 Bush Hunt (Implemented, Studio-validated on desktop and the phone 2026-12-05; open: the off-screen guide fix (BUSH_HUNT §5; desktop-validated) on the phone, and a second client; design: [BUSH_HUNT.md](BUSH_HUNT.md)):** a second, low-stress adventure next to the
+  **Arrow split (the user, 2026-12-06; Studio-validated):** the Bush Hunt ships before the campaigns, so new players are split by UserId
+  (`HuntConfig.ArrowGroup`): odd = after planting the hub / garden marker points at the Bush Hunt's portal until the first started hunt run
+  (`HuntTried`), then as before; even = as before (the FM1 / FM2 baseline). Measured by `ArrowSplit` and the `GardenStart` funnel's CF01
+  (TELEMETRY.md); ~130 new players per half show only a large difference. The Tutorial's display name is now **Obby Intro** (Czech "Obby
+  rozcvička", the user); the stage key stays `Tutorial`.
+- **FM4 Bush Hunt (Implemented, Studio-validated on desktop, the phone and two clients 2026-12-06 (the off-screen guide fix included; the Water Garden's water / bridge per player not checked with two); design: [BUSH_HUNT.md](BUSH_HUNT.md)):** a second, low-stress adventure next to the
   obby, completion-gated (EXPANSION §8.3), so the obby can stay the skill path; no more obby easing past FM2 meanwhile. One garden
   (~150 × 110 studs, five landmarks, ~18 bushes, 1–2 min), one paw switch per run rolled by the server; (E) Search / Press / Open
   prompts; the highest-level equipped pet guides (trots ahead, stops, looks back) with hint levels that grow if the player wanders,
   sooner with a higher pet level (no new trait); first clear
   pays like Stage 1, then a small daily repeat. Measured by `HuntRun` (wrong searches, hint level) against the Tutorial (finished by
-  25 %). Built and Studio-validated before 2026-12-10, **published only after the FM3 campaigns end**. Acceptance: BUSH_HUNT §9.
+  25 %). Built and Studio-validated; **released with the pre-FM3 publish** (the user, 2026-12-06), with the FM3 arrow split. Acceptance: BUSH_HUNT §9.
   **Difficulty labels on the hub (the user, 2026-12-02):** each game's portal says how hard it is: **Obby · Hard** as the obby's
-  route sign (the Tutorial portal keeps its own name, so the gentle Tutorial does not read as hard), **Bush Hunt · Easy**; the **Medium** game is planned as Hunt 3, Shifting Hedges (BUSH_HUNT §11). The Water Garden
+  route sign (the Tutorial portal keeps its own name, so the gentle Tutorial does not read as hard), **Bush Hunt · Easy**; the **Medium** game (Hunt 3, Shifting Hedges, BUSH_HUNT §12) is on hold until FM5 shows players coming back
+  (the user, 2026-12-06). The Water Garden
   (`Hunt2`, BUSH_HUNT §10) prototype is built (one switch, two water channels, one crossing each; walked into through Level 1's back gate, which opens with its chest) and
-  desktop-validated. **Next:** the phone emulator, then watch phone players after the first press. A later FM3-style ad test may add a hunt image.
+  desktop-validated; its water becomes a later FM5 encounter. **Next:** the phone emulator. A later FM3-style ad test may add a hunt image.
+- **FM5 Wild garden (design: [BUSH_HUNT §11](BUSH_HUNT.md); the user, 2026-12-06; not built):** FM4 teaches reading the pet once, then
+  leaves nothing to decide or bring home, and is reached only from the hub. FM5 asks whether something in the wild makes a player curious
+  about their next harvest. After the first planting a bee lifts off the patch (optional prompt: Follow the bee). In the hunt garden,
+  encounters that play differently, chosen by walking towards them, the pet helping with the choice (leading only when the player is
+  lost): **the bee** (shake its branch: pollen on the pet's nose; the next hand planting rolls in the Big size band) and **the rabbit**
+  (track it past a decoy burrow: 2 seeds of the next locked crop). Home from the find when crops are ripe; a **bee house** at the field
+  (souvenir, and a bee on its roof when the hive has pollen again); encounters refill on server time, a second outing never finds both
+  empty; the switch and chest stay an optional daily discovery. Garden items, not Coins. Measured by a UserId split (prompt or not: 5 / 15
+  min, D1) and, within it, planting → bee → Big crop → another garden action or a second outing. Acceptance: BUSH_HUNT §11.
 - **Ad lessons:** an ad image must show what a new player reaches in the first minutes. A2 (Stage 14 at night) got the most clicks but
   the fewest plays per impression (click → play 3.8 % against 10–13 % for the garden images); high contrast wins clicks. Ads Manager
   credits fewer plays (88) than Analytics → Acquisition counts new users from Sponsored Ads (260).

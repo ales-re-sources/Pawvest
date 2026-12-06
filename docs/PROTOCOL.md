@@ -102,7 +102,7 @@ one is created at runtime by its service (`Remotes.Add` / `Remotes.Folder`). Gar
 | `Language` | `""` = automatic, `"en"`, `"cs"` |
 | `StageRatings[stageKey]` | `{ R = 1 / -1, F = the stage was finished when rated }` (missing = not rated; other shapes are dropped on join) |
 | `FeedbackToday` | `{ Day = UTC day, Count }` |
-| `Hunts[huntId]` | `{ Clears, LastDay = UTC day }` (FM4 hunts, `HuntService`; `HuntConfig.Hunts` ids, `Hunt1` Bush Hunt, `Hunt2` Water Garden): chests opened, and the UTC day of the last one (first clear pays the first-clear reward, the first of a later UTC day `dailyCoins`); no `Version` step |
+| `Hunts[huntId]` | `{ Runs, Clears, LastDay = UTC day }` (FM4 hunts, `HuntService`; `HuntConfig.Hunts` ids, `Hunt1` Bush Hunt, `Hunt2` Water Garden): runs started, chests opened, and the UTC day of the last one (first clear pays the first-clear reward, the first of a later UTC day `dailyCoins`); any entry = the player has tried the hunts (`HuntTried`); no `Version` step |
 | `Onboard` | bit mask of `OnboardConfig.Funnel` steps done (bit k − 1 = step k); set on the first join after it existed: all bits when `Garden.Crops` or `Garden.BestSize` has an entry, else 0 (no `Version` step) |
 | `OnboardLog`, `OnboardDay` | `GardenStart` funnel steps logged, in order; UTC day of that first join (a later day sets `return`) |
 
@@ -156,6 +156,7 @@ Player attributes (server-set unless noted):
 | `Best_<stage folder>` | the best time (seconds, tenths; absent before the first finish): mirror of `PlayerProfile.BestTimes` (`StageResults` on join / reset / new best); the world gate stage panel reads it |
 | `Talent_<talentId>` | the talent's level (`TalentService`, also on profile reset) |
 | `StageRatings` | JSON `{ [stageKey] = 1 \| -1 }` mirror of the profile's ratings (`FeedbackService` on join / reset / change): `RatingSigns` lights the chosen thumb |
+| `HuntTried` | true once the profile has any `Hunts` entry (a run started; `HuntService`, join and run start): the FM3 arrow split's hunt group stops pointing at the Bush Hunt (`HuntConfig.ArrowGroup`) |
 | `Onboard` | the profile's `Onboard` mask (`OnboardService`): the `Onboarding` client module derives the current path step (`OnboardConfig.Current`) from it |
 | `HudStage` | the stage key while the player is on a stage (`PlayerTimerHandler.UpdateScorePanel` on arrival, cleared on the hub, a world island or the garden): the score panel shows only then, the tracker line (`GoalsClient`) otherwise |
 | `EquippedPets` | `"Kind:Level:uid,…"` (Level = pet level = the highest shown trait level; empty when none; `PetConfig.DecodeEquipped` also reads the old `Kind:Level` form); `PetFollow` renders them on every client |
