@@ -27,8 +27,8 @@ local function neon(props, name, cf, size, color, transparency)
 	p.CFrame, p.Size = cf, size
 	p.Parent = props
 end
--- every Spin (ticking ones too) / Swing / Flip mover in `movers` posed as ObstacleKit draws it `t` s into a run (a Flip in its
--- Telegraph gets WarnColor)
+-- every Spin (ticking ones too) / Swing / Flip / Roll mover in `movers` posed as ObstacleKit draws it `t` s into a run (a Flip
+-- in its Telegraph gets WarnColor; a ball fading in or out is left out)
 local function posed(movers, props, t)
 	local KitMath = require(game.ReplicatedStorage.KitMath)
 	local function copy(p, cf, color)
@@ -58,6 +58,16 @@ local function posed(movers, props, t)
 			local a = math.rad(KitMath.Swing(t, m:GetAttribute("Period") or 6, m:GetAttribute("Phase") or 0, m:GetAttribute("Angle") or 45))
 			local r = if (m:GetAttribute("Hinge") or "Z") == "X" then CFrame.Angles(a, 0, 0) else CFrame.Angles(0, 0, a)
 			cf = m.CFrame * CFrame.new(pivot) * r * CFrame.new(-pivot)
+		elseif kind == "Roll" then
+			local axis = m:GetAttribute("Axis").Unit
+			local progress, visible = KitMath.Roll(t, m:GetAttribute("Period") or 6, m:GetAttribute("Phase") or 0, m:GetAttribute("Fade") or 0.4)
+			local distance = (m:GetAttribute("Distance") or 40) * progress
+			local spin = CFrame.fromAxisAngle(axis:Cross(Vector3.yAxis).Unit, -(distance / math.max(m.Size.Y / 2, 0.1)) % (2 * math.pi))
+			if visible >= 1 then
+				cf = (m.CFrame + axis * distance) * spin
+			else
+				m.LocalTransparencyModifier = 1
+			end
 		elseif kind == "Flip" then
 			local degrees, state = KitMath.Flip(t, m:GetAttribute("Period"), m:GetAttribute("Phase") or 0,
 				m:GetAttribute("Turn") or 0.5, m:GetAttribute("Telegraph") or 0.8)
@@ -258,6 +268,10 @@ local STAGING = {
 		end
 		folder.Press.PressWallS.LocalTransparencyModifier = 1
 	end,
+	-- SPT13: 1.0 s into a run: the four balls a quarter of the ramp apart down both lanes, the axes mid-swing
+	Stage13 = function(folder, props)
+		posed(folder.Movers, props, 1.0)
+	end,
 }
 
 if mode == "show" then
@@ -385,6 +399,8 @@ local CURATED = {
 	Stage11 = { cam = Vector3.new(128, 201, -622), look = Vector3.new(178, 195, -645), crop = { 60, 170, 1420, 799 } },
 	-- SPT12: the ice plates (hop on at once: a stop slides you off) stepping on towards the ice track, from above the gap
 	Stage12 = { cam = Vector3.new(150, 100, -608), look = Vector3.new(90, 80, -572), crop = { 100, 280, 1350, 759 } },
+	-- SPT13: the rolling balls coming down the ramp, low from its foot against the sky, the finale axe above (STAGING)
+	Stage13 = { cam = Vector3.new(-528, 86, -614), look = Vector3.new(-600, 88, -657), crop = { 250, 299, 1339, 753 } },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
 }
 
