@@ -103,6 +103,8 @@ local CURATED = {
 	Stage1 = { cam = Vector3.new(-576, 108, 264), look = Vector3.new(-672, 84, 292), crop = { 40, 198, 1227, 690 } },
 	-- SPT2: the three choice bays (pick one of three coloured lanes, three times), looking back along the course
 	Stage2 = { cam = Vector3.new(-968, 124, 202), look = Vector3.new(-855, 80, 243), crop = { 370, 380, 860, 484 } },
+	-- SPT3: the red kill-tile path on its column, the pink bounce pads stepping down beside it
+	Stage3 = { cam = Vector3.new(-330, 172, 194), look = Vector3.new(-180, 96, 233), crop = { 420, 410, 860, 484 } },
 	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
