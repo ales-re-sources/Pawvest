@@ -50,6 +50,7 @@ return {
 	["stage.title.Stage14"] = "Laserová laboratoř",
 	["stage.title.Stage15"] = "Příliv",
 	["stage.label"] = "{stage} · {title}",
+	["stage.sign"] = "#{n} · {title}",
 	["medal.name.Bronze"] = "Bronz",
 	["medal.name.Silver"] = "Stříbro",
 	["medal.name.Gold"] = "Zlato",

@@ -50,6 +50,7 @@ return {
 	["stage.title.Stage14"] = "Laser Lab",
 	["stage.title.Stage15"] = "Rising Tide",
 	["stage.label"] = "{stage} · {title}",
+	["stage.sign"] = "#{n} · {title}",
 	["medal.name.Bronze"] = "Bronze",
 	["medal.name.Silver"] = "Silver",
 	["medal.name.Gold"] = "Gold",

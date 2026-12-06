@@ -50,6 +50,7 @@ return {
 	["stage.title.Stage14"] = "[!! Lášěř Láb ~~~~ !!]",
 	["stage.title.Stage15"] = "[!! Říšíňg Ťíďě ~~~~ !!]",
 	["stage.label"] = "[!! {stage} · {title} ~~ !!]",
+	["stage.sign"] = "[!! #{n} · {title} ~~ !!]",
 	["medal.name.Bronze"] = "[!! Břöňžě ~~ !!]",
 	["medal.name.Silver"] = "[!! Šílvěř ~~ !!]",
 	["medal.name.Gold"] = "[!! Gölď ~~ !!]",

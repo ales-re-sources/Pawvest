@@ -35,7 +35,7 @@ and folder equal the position** (`Stage1` … `Stage15`, `Tutorial`) and **never
 `order`, `displayName`, bar and price may). Checkpoints take blocks of 100 numbers per stage. A stage has two shown names: the
 position ("Stage 4", `stage.name.*`) and an own name ("Blink", `stage.title.*`; the Name column of the table below). Titles
 show both, "Stage 4 · Blink" (`stage.label`: score panel, world overview rows, finish results, Top 10 board, locked-gate prompt); the gate
-sign has the number small above the own name. Sentences (hints, unlock bars, warnings, rating sign) use the number only, because Czech
+sign has one line, "#4 · Blink" (`stage.sign`). Sentences (hints, unlock bars, warnings, rating sign) use the number only, because Czech
 texts agree with its noun (*Úroveň*). On Roblox "Stage 37" usually means a checkpoint; the own name says a stage is a whole course, and
 says what it is about. The Tutorial and unbuilt stages have no own name (one name only).
 

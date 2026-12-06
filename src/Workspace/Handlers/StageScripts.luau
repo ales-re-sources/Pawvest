@@ -139,17 +139,10 @@ function StageScripts.GateSign(script: LuaSourceContainer)
 		Locale.SetKey(title, "stage.name." .. stage.key)
 		return
 	end
-	-- a stage with an own name: "Stage 4" small on top, "Blink" big below (above the authored START line); every
-	-- sign is the same Studio part, so its two-line layout lives here
-	local number = title:Clone()
-	number.Name = "Number"
-	number.Position = UDim2.fromScale(0.5, 0.15)
-	number.Size = UDim2.fromScale(0.4, 0.17)
-	number.Parent = gui
-	Locale.SetKey(number, "stage.name." .. stage.key)
-	title.Position = UDim2.fromScale(0.5, 0.47)
-	title.Size = UDim2.fromScale(0.8, 0.46)
-	Locale.SetKey(title, "stage.title." .. stage.key)
+	-- a stage with an own name: one line "#4 · Blink" above the authored START line. The authored title box is
+	-- narrow for "Stage N"; every sign is the same Studio part, so the wider box is set here
+	title.Size = UDim2.fromScale(0.8, 0.56)
+	Locale.SetKey(title, "stage.sign", { n = stage.order, title = { key = "stage.title." .. stage.key } })
 end
 
 local LEADERBOARD_UPDATE = 60 -- seconds; picks up records set on other servers
