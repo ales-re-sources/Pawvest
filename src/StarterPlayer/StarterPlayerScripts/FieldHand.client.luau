@@ -49,6 +49,7 @@ local CropConfig = require(ReplicatedStorage:WaitForChild("CropConfig"))
 local PetConfig = require(ReplicatedStorage:WaitForChild("PetConfig"))
 local StudStyle = require(ReplicatedStorage:WaitForChild("StudStyle"))
 local UiKit = require(ReplicatedStorage:WaitForChild("UiKit"))
+local HudLayout = require(ReplicatedStorage:WaitForChild("HudLayout"))
 local ConfirmTap = require(ReplicatedStorage:WaitForChild("ConfirmTap"))
 local Locale = require(ReplicatedStorage:WaitForChild("Locale"))
 local UiSounds = require(ReplicatedStorage:WaitForChild("UiSounds"))
@@ -1206,18 +1207,9 @@ local function jumpCorner(viewport: Vector2): Vector2?
 	if not UserInputService.TouchEnabled then
 		return nil
 	end
-	local touchGui = player.PlayerGui:FindFirstChild("TouchGui")
-	if touchGui and touchGui:IsA("ScreenGui") and touchGui.Enabled then
-		local jump = touchGui:FindFirstChild("JumpButton", true)
-		if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
-			local ancestor: Instance? = jump
-			while ancestor and ancestor:IsA("GuiObject") and ancestor.Visible do
-				ancestor = ancestor.Parent
-			end
-			if ancestor == touchGui then
-				return Vector2.new(jump.AbsolutePosition.X + jump.AbsoluteSize.X, jump.AbsolutePosition.Y)
-			end
-		end
+	local jump = HudLayout.JumpButton()
+	if jump then
+		return Vector2.new(jump.AbsolutePosition.X + jump.AbsoluteSize.X, jump.AbsolutePosition.Y)
 	end
 	if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch and UserInputService.KeyboardEnabled then
 		return nil

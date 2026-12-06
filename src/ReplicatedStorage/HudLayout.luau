@@ -26,6 +26,26 @@ function HudLayout.Get(gui: ScreenGui?)
 	}
 end
 
+-- The touch jump button while it is on screen (TouchGui enabled, the button and all its ancestors visible), else nil: none on
+-- desktop, and none on a touch screen while its controls are hidden (keyboard / gamepad input, Studio's emulator driven by mouse).
+function HudLayout.JumpButton(): GuiObject?
+	local player = game:GetService("Players").LocalPlayer
+	local playerGui = player and player:FindFirstChildOfClass("PlayerGui")
+	local touchGui = playerGui and playerGui:FindFirstChild("TouchGui")
+	if not (UserInputService.TouchEnabled and touchGui and touchGui:IsA("ScreenGui") and touchGui.Enabled) then
+		return nil
+	end
+	local jump = touchGui:FindFirstChild("JumpButton", true)
+	if not (jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0) then
+		return nil
+	end
+	local ancestor: Instance? = jump
+	while ancestor and ancestor:IsA("GuiObject") and ancestor.Visible do
+		ancestor = ancestor.Parent
+	end
+	return if ancestor == touchGui then jump else nil
+end
+
 function HudLayout.Watch(gui: ScreenGui, update)
 	local queued = false
 	local alive = true

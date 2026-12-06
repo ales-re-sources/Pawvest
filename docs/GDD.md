@@ -104,7 +104,7 @@ Open: showing the personal best time on the mastered door (needs a replicated be
 away slides it out. Nothing to close: it is a look into the world and a reason to play a stage again. **Clicking a row travels to
 that stage's gate** (its `Arrival` marker, where finish and Home land, but facing the gate), locked stages included (their gate
 offers the unlock there). While the whole world is shut the rows do not highlight or react: the server never lets the panel skip a
-shut world gate. On a phone the panel stands left of the jump button. It
+shut world gate. It stands by the right edge, or left of the touch jump button while one shows (`HudLayout.JumpButton`). It
 reads the numbers again each time it opens. Header: the world's name, its stars `x/15` and coins found. Then one row per stage, the
 same parts and sizes in every state: a 16:9 **thumbnail** (locked stages too, in full colour, a lock tag on it; the own Top-10 rank as
 a tag when there is one), the stage's number and name with the medal stars, a facts line and **one goal line**, the first that applies:

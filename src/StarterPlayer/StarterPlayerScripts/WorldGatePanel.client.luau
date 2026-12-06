@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 if not require(ReplicatedStorage:WaitForChild("ReleaseConfig")).On("StagePanel") then
 	return -- not released (HomeService ignores GoStage by the same switch)
@@ -325,15 +326,26 @@ local slideTween = nil
 local fitScale = create("UIScale", { Name = "Fit", Parent = panel })
 local MIN_SCALE = 0.6
 local MARGIN = 10
--- px kept free on the right of a phone: its jump button sits there, under the rows, which take taps
-local PHONE_INSET = 105
+local JUMP_GAP = 8 -- px between the panel and a touch jump button left free on its right
 
 local function topOffset(): number
 	return if layout.compact then 8 else 12
 end
 
+-- px from the right edge: by the edge, or left of the touch jump button while one shows (the rows reach down beside it and
+-- take taps); read again on every slide in
+local function rightInset(): number
+	local edge = if layout.compact then 8 else 12
+	local jump = HudLayout.JumpButton()
+	if not jump then
+		return edge
+	end
+	local guiRight = gui.AbsolutePosition.X + gui.AbsoluteSize.X
+	return math.max(edge, guiRight - jump.AbsolutePosition.X + JUMP_GAP)
+end
+
 local function placements()
-	local inset = if layout.compact then PHONE_INSET else 12
+	local inset = rightInset()
 	local shown = UDim2.new(1, -inset, 0, topOffset())
 	local hidden = UDim2.new(1, size.width + 20, shown.Y.Scale, shown.Y.Offset)
 	return shown, hidden
@@ -418,6 +430,14 @@ local function show(world)
 end
 
 HudLayout.Watch(gui, applySize)
+-- the touch controls show and hide with the input in use: an open panel moves beside the jump button or back to the edge
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+	task.delay(0.1, function() -- after the control module has shown / hidden its buttons
+		if shownWorld then
+			slide(true)
+		end
+	end)
+end)
 
 -- ---- proximity ----
 local function nearestGate(): (any, number)
