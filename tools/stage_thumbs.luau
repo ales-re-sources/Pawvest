@@ -27,7 +27,8 @@ local function neon(props, name, cf, size, color, transparency)
 	p.CFrame, p.Size = cf, size
 	p.Parent = props
 end
--- every Spin / Flip mover in `movers` posed as ObstacleKit draws it `t` s into a run (a Flip in its Telegraph gets WarnColor)
+-- every Spin (ticking ones too) / Swing / Flip mover in `movers` posed as ObstacleKit draws it `t` s into a run (a Flip in its
+-- Telegraph gets WarnColor)
 local function posed(movers, props, t)
 	local KitMath = require(game.ReplicatedStorage.KitMath)
 	local function copy(p, cf, color)
@@ -46,10 +47,17 @@ local function posed(movers, props, t)
 		p.LocalTransparencyModifier = 1
 	end
 	for _, m in movers:GetChildren() do
-		local kind, cf, color = m:GetAttribute("Kind"), nil, nil
+		local kind, cf, color = m:IsA("BasePart") and m:GetAttribute("Kind"), nil, nil
 		if kind == "Spin" then
-			local degrees = ((m:GetAttribute("Speed") or 60) * t + (m:GetAttribute("Phase") or 0)) % 360
+			local tick = m:GetAttribute("Tick") or 0
+			local turns = if tick > 0 then KitMath.Ticked(t, tick, m:GetAttribute("TickMove") or 0.25) * tick else t
+			local degrees = ((m:GetAttribute("Speed") or 60) * turns + (m:GetAttribute("Phase") or 0)) % 360
 			cf = m.CFrame * CFrame.Angles(0, math.rad(degrees), 0)
+		elseif kind == "Swing" then
+			local pivot = m:GetAttribute("Pivot") or Vector3.new(0, m.Size.Y / 2, 0)
+			local a = math.rad(KitMath.Swing(t, m:GetAttribute("Period") or 6, m:GetAttribute("Phase") or 0, m:GetAttribute("Angle") or 45))
+			local r = if (m:GetAttribute("Hinge") or "Z") == "X" then CFrame.Angles(a, 0, 0) else CFrame.Angles(0, 0, a)
+			cf = m.CFrame * CFrame.new(pivot) * r * CFrame.new(-pivot)
 		elseif kind == "Flip" then
 			local degrees, state = KitMath.Flip(t, m:GetAttribute("Period"), m:GetAttribute("Phase") or 0,
 				m:GetAttribute("Turn") or 0.5, m:GetAttribute("Telegraph") or 0.8)
@@ -208,6 +216,20 @@ local STAGING = {
 		camera:SetAttribute("ThumbFov", camera.FieldOfView)
 		camera.FieldOfView = 25
 	end,
+	-- SPT10: 10.4 s into a run: the belfry's second hands slanted, the lap 3 pendulums at the ends of their swing; the glass
+	-- door wings and the gust box hidden (in a still they read as stray panes)
+	Stage10 = function(folder, props)
+		posed(folder.Movers, props, 10.4)
+		posed(folder.Tower, props, 10.4)
+		for _, name in { "DoorWing_5", "DoorWing_10" } do
+			folder.Course[name].LocalTransparencyModifier = 1
+		end
+		for _, z in folder.Zones:GetChildren() do
+			if z:IsA("BasePart") then
+				z.LocalTransparencyModifier = 1
+			end
+		end
+	end,
 }
 
 if mode == "show" then
@@ -305,8 +327,8 @@ if mode == "hide" then
 	return string.format("only %s: %d parts hidden, %d GUIs / emitters off; run (\"show\") after the shot", hideKey, hidden, off)
 end
 
--- [stageKey] = { cam = Vector3, look = Vector3, crop = { x, y, w, h }? }. SP0 set three by hand where the auto camera saw a
--- blank wall or stood too close (Stage10 tower, Stage11 climb, Stage14 lab: its open face looks towards Stage13); SPT1–SPT15
+-- [stageKey] = { cam = Vector3, look = Vector3, crop = { x, y, w, h }? }. SP0 set Stage11 and Stage14 by hand where the auto camera saw a
+-- blank wall or stood too close (the climb; the lab: its open face looks towards Stage13); SPT1–SPT15
 -- put each curated camera here. Curated shots are taken with ("hide", key).
 local CURATED = {
 	-- SPT1: the conveyors (Stage 1's new obstacle) in front, the rest of the course climbing to the Finish behind
@@ -328,7 +350,9 @@ local CURATED = {
 	-- SPT9: the shifting maze through the game's own iso camera (Yaw 90, Pitch 70, Distance 260; STAGING sets Fov 25), the
 	-- walls 1 s before a shift (STAGING), the lava tiles burning and the red guards in their lanes
 	Stage9 = { cam = Vector3.new(-616, 322, 612), look = Vector3.new(-705, 78, 612), crop = { 90, 140, 1410, 793 } },
-	Stage10 = { cam = Vector3.new(-270, 175, 540), look = Vector3.new(-349, 150, 680) },
+	-- SPT10: the clock tower against the sky from the south-east, belfry and gargoyle ring to the first door (STAGING poses the
+	-- second hands and pendulums)
+	Stage10 = { cam = Vector3.new(-190, 130, 480), look = Vector3.new(-347, 165, 686), crop = { 300, 90, 1000, 563 } },
 	Stage11 = { cam = Vector3.new(-60, 140, -760), look = Vector3.new(60, 150, -655) },
 	Stage14 = { cam = Vector3.new(-290, 135, -645), look = Vector3.new(-390, 112, -585) },
 }
