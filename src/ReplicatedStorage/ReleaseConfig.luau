@@ -13,6 +13,8 @@ local ReleaseConfig = {}
 ReleaseConfig.Live = {
 	BushHunt = true, -- FM4: the Bush Hunt and the Water Garden, their hub portal and the obby's difficulty sign; released 2026-12-06
 	StagePanel = true, -- SP: the world gate stage panel and its row travel (GoStage); released 2026-12-05
+	GoldenBonsai = true, -- TR art: the Golden apple drawn as the Cloud bonsai (BonsaiTree) instead of the gold round crown; approved 2026-12-07
+	AppleOrchard = true, -- TR art: the Apple drawn as the open staked orchard tree (OrchardTree) instead of the round crown; approved 2026-12-07
 }
 
 function ReleaseConfig.On(name: string): boolean

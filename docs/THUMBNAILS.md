@@ -116,6 +116,28 @@ impression (5 per 10 000) and click → play 3.8 %; the garden images had 0.8–
   (TELEMETRY.md) so a thumbnail that clicks but disappoints is caught. A dip in play-through right after a home-page surge is normal.
 - Testing needs real traffic: it starts with the public launch (or a soft launch with enough impressions to mean something).
 
+**Public benchmarks for reading ad and thumbnail results.** Roblox publishes no per-game click rate, only ad cost per play and aggregate
+lifts; the rest is developer anecdote or third-party data.
+
+| Metric | Public figure | Source | Campaign 1 |
+|---|---|---|---|
+| Ad cost per play | Maximize Plays $0.0073 · Drive Retention $0.0113 · Reactivate $0.011 · Acquire New Users $0.0187 (Nov 2025) | [Roblox](https://devforum.roblox.com/t/ads-manager-updates-home-search-combined-new-benchmarks-and-sunsetting-the-classic-flow/4084863) | $0.08 per new user (Analytics), $0.23 per play credited by Ads Manager |
+| Ad click rate | about 0.5–2.5 %, 1 % called solid | DevForum ([1](https://devforum.roblox.com/t/whats-a-good-ctr-for-sponsors/2523279), [2](https://devforum.roblox.com/t/issue-with-ad-spending-ads-results-home-recommendation-visibility/3148212)) | 0.8–1.4 % |
+| Play-through (plays per Home recommendation impression) | about 0.1–2 % | developer reports via [ClipClip](https://clipclip.io/guides/roblox-thumbnail-ctr) | 0.05–0.10 % (ad impressions, not Home) |
+| D1 / D7 / D30 retention | median 10.3 % / 1.6 % / 0.5 %; D1 p25 8.4 %, p99 22.2 % | [GameAnalytics 2026](https://www.gameanalytics.com/reports/2026-roblox-report) | D1 0 % |
+| Session length per game | median 9.8 min (p25 7.3, p75 12.0) | GameAnalytics 2026 | 11 % still playing at 5 min |
+| Share of players who pay | 3.8 % | GameAnalytics 2026 | — |
+
+- GameAnalytics covers only games with 1M+ players a month, so its medians are above what a small game sees; it calls the usual
+  "20 % D1 good, 40 % excellent" figures inflated. Genre tables on marketing sites (e.g. "Simulator D1 32 %") have no stated method.
+- Roblox's Home recommendations rank on per-player averages: qualified play-through, 7-day playtime (capped at 60 min per player and day),
+  play days, spend days, Robux spent and co-play days; no single signal leads, changes reach impressions a few days later
+  ([Roblox](https://devforum.roblox.com/t/boost-your-discovery-with-the-improved-recommended-for-you-algorithm-and-analytics-for-creators/3587441)).
+- Read every campaign the same way: click rate per image (Ads Manager), plays credited by Ads Manager **and** new users from Sponsored
+  Ads in Analytics → Acquisition (they differ: campaign 1 had 88 against 260), cost per new user against the $0.0187 benchmark, then the
+  5-minute share, the plant rate and D1 from our own telemetry. A click rate in range with a low click → play means the image promises
+  something the first minute does not show.
+
 ## 7. Build approach
 - **Studio-only photo sets:** `ServerStorage.PhotoSet.<A|B|C><n>` (A1…C3, Icon). No scripts, so Argon never syncs them (a rig's
   `Animate` LocalScript once did: `Rig.build` deletes scripts; `$keepUnknowns` keeps the rest). A set is moved into Workspace only
