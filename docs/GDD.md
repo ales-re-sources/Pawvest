@@ -952,3 +952,20 @@ starts at the own plot, so there is no "go to the garden" step. Players who had 
 
 **Later, if playtests ask for it:** an affordable gate unlock (the gate prompt covers it up close), a short ground trail from the Arrival
 to the next gate after a finish, a "Next: <stage>" line in the results popup.
+
+## 12. Sky and lighting
+- **Base look:** the free "Anime Clear Day" preset (IAMPOPO stylized pack, no scripts): its Sky, Atmosphere, Bloom, ColorCorrection,
+  SunRays and DepthOfField (off) in `Lighting`, its Lighting values (latitude 41.7, cool ambient) and drifting 3D `Clouds` in
+  `Workspace.Terrain`, with the **"Vivid toy"** mood on top: ClockTime 12.8, crisp shadows (ShadowSoftness 0.1), Contrast 0.15,
+  Saturation 0.32, thinner Atmosphere (Density 0.18, Haze 0.6), Bloom 0.6 / threshold 1.1, Clouds cover 0.45. Scene-only (Studio); the
+  pack (its Clouds stored as attributes: a `Clouds` object anywhere in the place warns) with its "Midnight Aurora" preset and the
+  pre-change Lighting (`_OriginalLighting`, for rollback) are kept in `ServerStorage.SkyPresets`.
+- **Stud clouds:** our own touch: ~33 blocky clouds built from stud blocks (flat, light blue-grey bottom layer, white puffs on top),
+  a ring 1650–2400 studs from the middle of the play area at 160–340 studs high and a few above everything (360–430). Built by each
+  client from a fixed seed (`StudClouds`, `SkyCloudsClient`), so they cost no streaming or server work; ~540 parts with no collision,
+  query, touch or shadow. The whole field turns once in 40 min around the play area, timed by the server clock, so every player sees
+  the same sky.
+- **Why:** the Lighting values change the look far more than the sky picture; this preset gave the clearest colours, and stud clouds
+  make the sky look built like the islands, which flat cartoon skyboxes do not.
+- **Rules:** a stage's lighting never changes during a run (fair times); weather and time of day are garden / hub only (EXPANSION §9.1).
+  The thumbnail tool snapshots and restores whatever Lighting holds, so it needs no change.
