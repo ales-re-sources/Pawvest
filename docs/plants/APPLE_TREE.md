@@ -58,6 +58,10 @@ gold at the tip) and **B lantern parasol** (silver trunk, flat dark dome, apples
   the sapling; the lower pads' branches grow out to their elbow, then up, and the pad opens at the tip (base, top layer, highlight in
   turn; pads 1–4 from 12–50% to 36–78%).
 - **Seeds:** three crown tendencies (height, width), a mirror, trunk-bend, pad and clump offsets, blossom timing and turn.
+- **Golden shine** (user request; palette `glint`): each ripe apple's skin gets Reflectance 0.12 and a `GoldGlint` ParticleEmitter
+  (sparkle stars up to 0.6 studs on its block faces, ZOffset 0.5 so the face does not hide them; 0.8/s, 0.5–0.8 s, LightEmission
+  0.85), off and cleared while the slot is not ripe; a full tree ≈ 6 glints/s. The mid proxy keeps the sheen, no emitters. A
+  confirmed harvest bursts 16 gold flecks from the crown (`PlayHarvest`).
 - **Geometry:** 121 Parts (4 trunk, 3 knots, 5 roots, 5 × (2 branch rods + 7 clumps), 8 × 8 fruit); 19 trees = 2 299. Max radius
   5.15 over six seeds × three masses × 101 ages. Proxy 36 / 52 / 68 Parts (no roots, stalks, shines, fruit leaves or blossoms).
   Fixed ring height 12.2, review framing 10.9. [Five stills](../art/apple/golden-bonsai-growth.jpg) (0 / 20 / 50 / 75 / 100%,

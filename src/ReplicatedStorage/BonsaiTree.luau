@@ -93,7 +93,7 @@ local function shape(seed: number?, sizeFactor: number?, palette, cap: number)
 	for slot = 1, cap do
 		local pad = s.pads[(slot - 1) % FRUIT_PADS + 1]
 		local side = if slot <= FRUIT_PADS then -1 else 1
-		local top = pad.at + pad.r * V(side * 1.2 * pad.size, -0.3, 0.2 * pad.size) -- at the rim, so its blossom shows + V(vary(0.05), 0, vary(0.05))
+		local top = pad.at + pad.r * V(side * 1.2 * pad.size, -0.3, 0.2 * pad.size) -- at the rim, so its blossom shows
 		local flat = V(top.X, 0, top.Z)
 		local most = LIMIT - s.d * 0.72
 		if flat.Magnitude > most then
@@ -166,8 +166,30 @@ local function scaled(emit)
 	end
 end
 
+local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
+local GLINT_SHEEN = 0.12 -- a ripe glinting apple's Reflectance
+
+-- A ripe apple's occasional star glints over its skin (palette.glint): one emitter on the apple Part, off until the apple ripens.
+local function addGlint(part: BasePart, color: Color3): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Name, e.Texture = "GoldGlint", SPARKLE
+	e.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+	e.LightEmission, e.LightInfluence = 0.85, 0
+	e.Rate, e.Lifetime, e.Speed = 0.8, NumberRange.new(0.5, 0.8), NumberRange.new(0.02, 0.06)
+	-- on the block apple's faces, drawn a little toward the camera so the face does not hide half of each star
+	e.Shape, e.ShapeStyle, e.ZOffset = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Surface, 0.5
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.35, 0.6), NumberSequenceKeypoint.new(1, 0) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0), NumberSequenceKeypoint.new(1, 1) })
+	e.Rotation, e.RotSpeed = NumberRange.new(0, 90), NumberRange.new(-15, 15)
+	e.LockedToPart = true
+	e.Enabled = false
+	e.Parent = part
+	return e
+end
+
 -- The recipe module of tree crop `cropId` drawn with `palette`: { bark, limb, stalk, fruitLeaf, leaves = { base, top layer,
--- highlight }, fruit, facet, shine, unripe, unripeFacet, d (apple size at the standard mass), petal, petalTint, blossomCentre }.
+-- highlight }, fruit, facet, shine, unripe, unripeFacet, d (apple size at the standard mass), petal, petalTint, blossomCentre,
+-- glint? (the colour of a ripe apple's star glints and harvest flecks; no glints without it) }.
 function BonsaiTree.make(cropId: string, palette)
 	local crop = assert(CropConfig.ById[cropId], "Unknown tree " .. cropId)
 	local cap = assert(crop.tree, "Not a tree: " .. cropId).Cap
@@ -196,6 +218,18 @@ function BonsaiTree.make(cropId: string, palette)
 			end
 		end), false)
 		assert(#rig.parts == parts, cropId .. " tree topology changed")
+		if palette.glint then
+			self.glints = {}
+			for i, slot in self.fruitSlots do
+				local skin = {}
+				for _, part in slot.parts do
+					if part.Name == "Fruit" or part.Name == "FruitFacet" then
+						table.insert(skin, part)
+					end
+				end
+				self.glints[i] = { skin = skin, emitter = addGlint(skin[1], palette.glint), ripe = false }
+			end
+		end
 		self:SetTree(0, 0, 0)
 		self.model.Parent = parent
 		return self
@@ -218,6 +252,20 @@ function BonsaiTree.make(cropId: string, palette)
 			rig:block(size, cf, color, opacity)
 		end), false)
 		rig:finish()
+		-- ripe apples shine and glint; a pick or a backward seek clears the glints already showing
+		for i, glint in self.glints or {} do
+			local ripe = s >= 1 and i <= count
+			if glint.ripe ~= ripe then
+				glint.ripe = ripe
+				for _, part in glint.skin do
+					part.Reflectance = if ripe then GLINT_SHEEN else 0
+				end
+				glint.emitter.Enabled = ripe
+				if not ripe then
+					glint.emitter:Clear()
+				end
+			end
+		end
 	end
 
 	-- The reviewer's whole life of a tree (TreeFruit.setGrowth: sapling, mature, bloom and first apple, every slot ripe).
@@ -239,7 +287,27 @@ function BonsaiTree.make(cropId: string, palette)
 			end
 			local part = PlantKit.proxyPart(parent, name, size, soilCFrame * cf, color, variant, role, slot)
 			part.Transparency = 1 - opacity
+			if palette.glint and slot and slot <= count and (name == "Fruit" or name == "FruitFacet") then
+				part.Reflectance = GLINT_SHEEN
+			end
 		end), true)
+	end
+
+	-- A burst of flecks from the crown at a confirmed harvest (palette.glint only), independent of the tree the plot may redraw.
+	if palette.glint then
+		function Plant.PlayHarvest(parent: Instance, soilCFrame: CFrame, _sizeFactor: number?)
+			local anchor = PlantKit.proxyPart(parent, cropId .. "Harvest", V(0.1, 0.1, 0.1), soilCFrame * CFrame.new(0, 4.2 * SCALE, 0),
+				palette.glint, nil, "Effect")
+			anchor.Transparency = 1
+			local e = addGlint(anchor, palette.glint)
+			e.Shape = Enum.ParticleEmitterShape.Box
+			e.Lifetime, e.Speed = NumberRange.new(0.6, 1), NumberRange.new(2, 4)
+			e.Acceleration, e.SpreadAngle = V(0, -5, 0), Vector2.new(70, 70)
+			e.EmissionDirection, e.LockedToPart = Enum.NormalId.Top, false
+			e:Emit(16)
+			game:GetService("Debris"):AddItem(anchor, 1.2)
+			return anchor
+		end
 	end
 
 	return Plant

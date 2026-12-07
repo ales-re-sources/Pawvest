@@ -10,6 +10,7 @@ if ReleaseConfig.On("GoldenBonsai") then
 		leaves = { C(84, 124, 58), C(112, 150, 62), C(176, 174, 62) },
 		fruit = C(239, 178, 40), facet = C(255, 214, 88), shine = C(255, 240, 170), unripe = C(170, 192, 92),
 		unripeFacet = C(198, 214, 124), d = 0.64, petal = C(255, 228, 234), petalTint = C(246, 158, 186), blossomCentre = C(240, 192, 64),
+		glint = C(255, 226, 120),
 	})
 end
 
