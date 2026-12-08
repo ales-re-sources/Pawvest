@@ -535,10 +535,14 @@ local function openByCount(player: Player, garden): string?
 	return opened
 end
 
--- EV3b: one plant of `crop` grown (a harvest by hand or by a Tending pet). Rare crops have no mastery (nil). Returns the Harvest
--- answer's part { mastery = { crop, n, level }, levelUp?, unlocked? }.
+-- EV3b: one plant of `crop` grown (a harvest by hand or by a Tending pet). Rare crops have no mastery (nil), except one with
+-- `masteryOf`, which counts toward that crop's (a Golden apple toward the Apple). Returns the Harvest answer's part
+-- { mastery = { crop, n, level }, levelUp?, unlocked? } (mastery.crop = the crop counted).
 local function addPlant(player: Player, garden, crop)
-	if crop.rare then
+	if crop.masteryOf then
+		crop = CropConfig.ById[crop.masteryOf]
+	end
+	if not crop or crop.rare then
 		return nil
 	end
 	local entry = garden.Crops[crop.id]

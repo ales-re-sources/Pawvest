@@ -46,12 +46,13 @@ CropConfig.Crops = {
 -- held (at the cap the tree stops bearing). Stall trees (`stallOrder`): saplings at `seed` each, sold from the `unlockWith` crop's unlock
 -- in the stall rotation (Stall.Tree*), as many as the player wants (TR5: no cap). Rare trees: tree.MeterEvery = every n-th rare seed of
 -- the world's meter is a sapling instead while the player has fewer than tree.Max. Trees have no rested mastery (no `step`).
+-- `masteryOf` (a rare crop, user decision): its harvests count toward that common crop's mastery instead of none.
 -- TR4: a tree takes a 2 x 2 block of squares (CropConfig.TreeBlock) and earns what 4 squares of its tier earn.
 CropConfig.Trees = {
 	{ id = "Apple", name = "Apple", treeName = "Apple tree", icon = "🍎", letter = "t", growSeconds = 300, sale = 720, seed = 9000, kg = 0.2, xp = 360, -- loc: ignore
 		unlockWith = "Cucumber", stallOrder = 101, tree = { First = 7200, Cap = 8 } },
 	{ id = "GoldenApple", name = "Golden apple", treeName = "Golden apple tree", icon = "🍏", letter = "u", growSeconds = 2700, sale = 16777, seed = 0, kg = 0.25, xp = 8388, -- loc: ignore
-		rare = true, world = 1, tree = { First = 28800, Cap = 8, Max = 3, MeterEvery = 2 } },
+		rare = true, world = 1, masteryOf = "Apple", tree = { First = 28800, Cap = 8, Max = 3, MeterEvery = 2 } },
 }
 for _, tree in CropConfig.Trees do
 	table.insert(CropConfig.Crops, tree)

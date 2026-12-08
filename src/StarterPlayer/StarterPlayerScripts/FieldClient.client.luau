@@ -562,8 +562,10 @@ remotes:WaitForChild("Result").OnClientEvent:Connect(function(action, ok, detail
 			table.insert(lines, table.concat(extra, " "))
 		end
 		local mastery = type(detail.mastery) == "table" and detail.mastery
-		if detail.levelUp and mastery then -- EV3b: "Garlic ★2!"
-			table.insert(lines, Locale.T("field.toast.masteryUp", { crop = name, level = mastery.level }))
+		if detail.levelUp and mastery then -- EV3b: "Garlic ★2!" (a Golden apple's pick raises the Apple's: mastery.crop)
+			local counted = type(mastery.crop) == "string" and CropConfig.ById[mastery.crop]
+			table.insert(lines, Locale.T("field.toast.masteryUp", { crop = if counted then Locale.CropName(counted) else name,
+				level = mastery.level }))
 			table.insert(lines, Locale.T("field.toast.pointFree")) -- EV3c: every level gives a point
 		end
 		local opened = type(detail.unlocked) == "string" and CropConfig.ById[detail.unlocked]

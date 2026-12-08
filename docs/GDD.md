@@ -677,8 +677,9 @@ There is no Garden panel; each piece sits where it is used.
   re-join cannot reroll it; Big = top 20 %, Giant = top 3 %, a record per crop, weight shown as kg × factor. The barn keeps a count and
   the summed size per crop; selling k of n pays the average size.
 - **Crop mastery** (`CropConfig.Mastery`, why in ECONOMY.md → EV3). Every harvest of a common crop (by hand or a Tending pet; not the
-  Shears' extra, not a rare crop) counts one plant of it (`Garden.Crops[id].N`); ★1 / ★2 / ★3 at 25 / 75 / 200 plants, shown as "Mastery
-  ★" on the stall, barn and square card, with a toast at each star. Quick crops need more for ★2 / ★3 (`Mastery.LevelsBy` by base grow
+  Shears' extra, not a rare crop, except that a Golden apple counts for the Apple: `masteryOf`, user decision) counts one plant of it
+  (`Garden.Crops[id].N`); ★1 / ★2 / ★3 at 25 / 75 / 200 plants, shown as "Mastery ★" on the stall, barn and square card, with a toast
+  at each star. Quick crops need more for ★2 / ★3 (`Mastery.LevelsBy` by base grow
   time): ≤ 10 min (Potato, Lettuce, Onion, Garlic) 25 / 225 / 600, ≤ 1 h (Tomato, Cucumber, Corn, Blueberry, Pineapple) 25 / 110 / 300. A
   level never drops: it is at least the points spent on the crop (`MasteryLevel(crop, n, pts)`). The common crops open in list order:
   the next crop at the previous one's `step` plants (12 for Lettuce … 25), except Corn, Pumpkin and Sweet potato, which open by a

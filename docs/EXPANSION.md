@@ -163,7 +163,8 @@ squares of its tier earn; the Apple tree is the cheapest tree and sits in the fi
   ribbons and requests work unchanged). A Tending pet picks, away and online (nothing to replant); crows eat at most one fruit, never the
   tree; a rare tree is never raided.
 - **Mastery:** each picked fruit of a stall tree counts one plant toward that tree's ★ and points (star counts of the quick class by its
-  fruit time); Speed shortens the time between fruits. Rare trees give no mastery (as rare crops).
+  fruit time); Speed shortens the time between fruits. Rare trees give no mastery of their own (as rare crops); a Golden apple pick counts one plant toward the Apple's (`masteryOf`, user
+  decision).
 - **On the field:** a bearing tree's ring is the ripe ring with "3/4" under it; trees stay out of the shared ring height (the
   tallest plant), or one tree lifts every ring. Fruit regrows at the recipe's fixed fruit slots (PLANT_GROWTH → Identify fruit).
 
