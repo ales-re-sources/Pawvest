@@ -23,6 +23,7 @@ challenge coins, talents), pets, and a garden island of 8 plots (incubators, eve
 | [docs/TELEMETRY.md](docs/TELEMETRY.md) | telemetry events and how to read them on the Creator Dashboard |
 | [docs/PET_GROWTH.md](docs/PET_GROWTH.md) | how PetLook derives a pet's look, how pet models are authored |
 | [docs/PLANT_GROWTH.md](docs/PLANT_GROWTH.md) | plant art authoring, Studio commands, recipe contracts, per-crop status; crop designs in `docs/plants/` |
+| [docs/FREE_FIELD.md](docs/FREE_FIELD.md) | free field (FF, scoped): circle placement, pet radius, A/B against the grid, milestones FF0–FF6 |
 | [docs/HYBRIDS.md](docs/HYBRIDS.md) | hybrid plants / breeding design (after 1.0); prototype: `docs/HYBRID_PROTOTYPE.md` |
 | [docs/THUMBNAILS.md](docs/THUMBNAILS.md) | store thumbnails: themes, variants, test plan, how they are built |
 | [docs/BUSH_HUNT.md](docs/BUSH_HUNT.md) | the Bush Hunt mini-game (FM4): first-run feel, layout, rules, guiding pet, rewards, telemetry, checks |

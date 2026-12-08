@@ -37,6 +37,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 | PL | Field pet life: idle motion (PL1), eyes: blink + shut in a nap (PL2), owner reactions (PL3a), jobs (PL3b), followers (PL4) | PL1–PL3a, PL4 | PL1 (2 pets; full field and phone open), PL2, PL3a, PL4 (the user's look in play open) | – |
 | TD | Online tending: Tending pets also harvest and replant while the owner is online | steps 1–5 | server rules, messages, hop and pop (also from a second client), texts (Czech review open) | – |
 | HX1 | Hybrid breeding mechanic ([HYBRIDS.md](HYBRIDS.md)): main rules decided, numbers open | design only | – | – |
+| FF | Free field: circle placement, pet radius, A/B against the grid ([FREE_FIELD.md](FREE_FIELD.md)) | scoped | – | – |
 | K1 | First-hour fixes (kid playtest 2026-11-01): Stage 5, G1 fallback, Double Jump world reward, hatch panel done; the rest is measured in M6a | partial | partial | – |
 | TH | Store thumbnails ([THUMBNAILS.md](THUMBNAILS.md) §8–9): logo, release candidates A1–A3, C1–C3; stud sign decision, grid tile test, kid test open | partial | – | – |
 | M6a | Soft launch + World 1 balancing (balanced by feel 2026-10-30; live test open) | – | – | – |
@@ -60,7 +61,7 @@ without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
 **After 1.0** (a drop every 1–2 weeks, EXPANSION §14; order provisional): **TR Fruit trees first** (the user, 2026-11-27), D2 Comfort shop (M7) with EV2c Sunshine, then M6b obby time
 calibration, D1 Critters, D3 Weekly, D4 Variants, D5 Kitchen, D6 Neighbours, D7 Pet depth, D8 World 4 (S9 / S10), D9 Estate, D10 Season 1;
-EV2d, EV2f and the HX1 build when they fit. **Accepted risk until EV2c:** the Tutorial repeat loop pays ~1 400 Coins / h (watch it in M6a
+EV2d, EV2f and the HX1 build when they fit; FF (free field) when it fits: other field features freeze while its A/B test runs. **Accepted risk until EV2c:** the Tutorial repeat loop pays ~1 400 Coins / h (watch it in M6a
 telemetry).
 
 **Alongside, any time:** plant growth art (open crops and checks: PLANT_GROWTH; review = five snapshots, no animation capture), HX1 (design
@@ -362,6 +363,43 @@ obby (rare tree per world), two kinds in the first update: one stall tree and on
   Open: the pin after the user's review, Czech review (`field.seed.owned`).
 - **Validation:** one playtest boot without errors; a tree aged by a fixture (snapshot first) shows the cap, a pick, regrowth, a Tending
   pick and a crow raid of one fruit; each new control through the real UI; a second client sees the tree and its fruit.
+
+### FF — Free field (after 1.0, order not set; design and scope: [FREE_FIELD.md](FREE_FIELD.md))
+Target: a plant takes a small circle at a free spot on the open soil instead of a whole square, and a field pet covers a circle whose
+radius grows with its level. Squares stay what the player buys. The change ships as an A/B test against the grid.
+
+Decided (the user, 2026-12-08):
+- each crop has its own footprint, and income is balanced per area;
+- free placement, no overlap;
+- only new profiles are split; if the free field loses, those fields convert back to one plant per square;
+- the pet radius grows smoothly with level;
+- admins (`Lekzdrh`) can switch their own field both ways, live or in Studio.
+
+Cut into (about 11–18 sessions before the test; about $150–250 of ads for a readable split):
+- **FF0 Numbers and feel:**
+  - footprints, the pet radius `R(L)`, the packing efficiency η;
+  - the barn, mastery and crows rules;
+  - a throwaway prototype of touch and desktop feel and of dense-field Parts.
+  - Done when the user approves.
+- **FF1 Positions in storage, grid mode only:**
+  - a profile migration, squares → positions;
+  - the server, the plot feed and the readers switch to the shared `FieldGeometry`;
+  - nothing visible changes.
+  - Done when a migrated live snapshot behaves identically.
+- **FF2 Free-mode server:**
+  - validation, the pet radius, area economy (`economy.py` pinned);
+  - the free → grid converter, the admin switch with `FieldBackup`.
+  - Done when fixtures go grid → free → grid with nothing lost.
+- **FF3 Free-mode client:** ghost placement with soft snap, picking, the plant card, drag-harvest, rings, circle reach outlines, pet
+  idle, texts. Done when every control has passed through the real UI on desktop and the phone.
+- **FF4 Density performance:** 8 dense plots on desktop and the phone, with proxies and art scaled to footprints if needed.
+- **FF5 A/B launch:**
+  - a sticky salted-hash group stored at profile creation;
+  - `FieldSplit` / `FieldPlace` / η telemetry;
+  - independent of the FM5 split.
+- **FF6 Decide:**
+  - win: free mode for new profiles, and existing players offered the switch or switched;
+  - lose: free fields convert at their next join.
 
 ### HX1 — Hybrid plants: the breeding mechanic (design only; the build comes after 1.0)
 Notes, decisions and open points: HYBRIDS.md. **Decided (Ales, 2026-11-16):** price = measured kg × inherited value per kg; grow time from
