@@ -50,7 +50,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** publish the current build before 2026-12-07 with the Bush Hunt, the FM3 arrow split and the stage panel on (Release switches); FM3 (ad test; FM1, FM2 and the arrow split are Studio-validated and wait for its new players; the FM4 Bush Hunt ships with it, the Water Garden's per-player water and bridge not checked with two clients); then **FM5 the wild garden** (BUSH_HUNT §11: the bee and rabbit prototype, split-tested on the next new-player cohorts); then the release gates below, MU first.
+**Start here:** publish the current build before 2026-12-07 with the Bush Hunt, the FM3 arrow split and the stage panel on (Release switches); FM3 (ad test; FM1, FM2 and the arrow split are Studio-validated and wait for its new players; the FM4 Bush Hunt ships with it, the Water Garden's per-player water and bridge not checked with two clients); then **FM5 the wild garden** (BUSH_HUNT §11: the bee and rabbit prototype, split-tested on the next new-player cohorts); then **FF the free field** (FREE_FIELD.md; beside the Bush Hunt work, just below it in priority; only ad-campaign findings go before it); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -61,8 +61,8 @@ without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
 **After 1.0** (a drop every 1–2 weeks, EXPANSION §14; order provisional): **TR Fruit trees first** (the user, 2026-11-27), D2 Comfort shop (M7) with EV2c Sunshine, then M6b obby time
 calibration, D1 Critters, D3 Weekly, D4 Variants, D5 Kitchen, D6 Neighbours, D7 Pet depth, D8 World 4 (S9 / S10), D9 Estate, D10 Season 1;
-EV2d, EV2f and the HX1 build when they fit. **FF (free field) has high priority** (the user, 2026-12-08): only findings of the ongoing ad
-campaign go before it; other field features freeze while its A/B test runs. **Accepted risk until EV2c:** the Tutorial repeat loop pays ~1 400 Coins / h (watch it in M6a
+EV2d, EV2f and the HX1 build when they fit. FF (free field) is not in this list: it comes before, after FM5 (Start here);
+other field features freeze while its A/B test runs. **Accepted risk until EV2c:** the Tutorial repeat loop pays ~1 400 Coins / h (watch it in M6a
 telemetry).
 
 **Alongside, any time:** plant growth art (open crops and checks: PLANT_GROWTH; review = five snapshots, no animation capture), HX1 (design
@@ -365,7 +365,7 @@ obby (rare tree per world), two kinds in the first update: one stall tree and on
 - **Validation:** one playtest boot without errors; a tree aged by a fixture (snapshot first) shows the cap, a pick, regrowth, a Tending
   pick and a crow raid of one fruit; each new control through the real UI; a second client sees the tree and its fruit.
 
-### FF — Free field (high priority: only findings of the ongoing ad campaign go first; design and scope: [FREE_FIELD.md](FREE_FIELD.md))
+### FF — Free field (high priority, right after FM5 the wild garden; design and scope: [FREE_FIELD.md](FREE_FIELD.md))
 Target: a plant takes a small circle at a free spot on the open soil instead of a whole square, and a field pet covers a circle whose
 radius grows with its level. Squares stay what the player buys. The change ships as an A/B test against the grid. Why: players ignore
 the field, and a grid of squares may read as one of many similar garden games.

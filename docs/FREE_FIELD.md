@@ -1,6 +1,6 @@
 # Pawvest — Free field (FF)
 
-*Status: scoped, nothing built. Milestone row: ROADMAP → FF (high priority: only findings of the ongoing ad campaign go first). The current field: GDD §7.9.*
+*Status: scoped, nothing built. Milestone row: ROADMAP → FF (high priority: right after FM5, the Bush Hunt's wild garden). The current field: GDD §7.9.*
 
 ## 1. Why and the decisions
 Today every plant takes one 5.5-stud square of the 78-square grid (a tree a 2 × 2 block), and a field pet stands on a square with a
@@ -26,7 +26,8 @@ Decided (the user, 2026-12-08):
 - **Crows stay as they are** (at most 1 crop per absence). Crows and pests get rethought in their own milestone (EV2f).
 - **On a win, everyone is converted:** existing players get a popup explaining the new field and are switched; the grid rules are then
   removed, so only one field is maintained.
-- **Priority: high.** Only findings of the ongoing ad campaign go before it.
+- **Priority: high,** beside the Bush Hunt work and just below it: FF follows FM5 (the wild garden). Only findings of the ongoing ad
+  campaign go before it.
 
 ## 2. What it touches
 There is no scene work: the client builds the whole field in code (`PlotView`). The square model is built into these parts:
