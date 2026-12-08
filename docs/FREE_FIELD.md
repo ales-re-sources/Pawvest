@@ -1,12 +1,15 @@
 # Pawvest — Free field (FF)
 
-*Status: scoped, nothing built. Milestone row: ROADMAP → FF (after 1.0, order not set). The current field: GDD §7.9.*
+*Status: scoped, nothing built. Milestone row: ROADMAP → FF (high priority: only findings of the ongoing ad campaign go first). The current field: GDD §7.9.*
 
 ## 1. Why and the decisions
 Today every plant takes one 5.5-stud square of the 78-square grid (a tree a 2 × 2 block), and a field pet stands on a square with a
 stepped reach: its own square (Lv 1–3), the plus (4–6), the 3 × 3 block (7–10). In the **free field**, a plant takes a **small circle at a
 free position** on open soil, and a pet has a **circular radius that grows with level**. The player still **buys squares** to grow the
 field. The free field ships as an **A/B test** against the grid.
+
+**Why:** players ignore the field. A grid of squares may read as "one of the many" similar garden games; free placement, and pets
+whose circles grow, should make the field feel like Pawvest's own. That is the question the test answers.
 
 Decided (the user, 2026-12-08):
 - **Density: a footprint per crop.** Small crops pack several to a square (Potato, Lettuce), big ones about one (Melon, Pumpkin), and
@@ -18,6 +21,12 @@ Decided (the user, 2026-12-08):
 - **Pet radius: smooth with level**, so every level-up shows on the field.
 - **Dev account:** `Lekzdrh` (and every admin) can switch their own field between the two modes, both ways, live and in Studio, at
   any time (§5).
+- **Barn and mastery count plants**, as now: each plant is still one manual harvest, the work players feel, so a dense crop fills the
+  barn and earns its stars faster.
+- **Crows stay as they are** (at most 1 crop per absence). Crows and pests get rethought in their own milestone (EV2f).
+- **On a win, everyone is converted:** existing players get a popup explaining the new field and are switched; the grid rules are then
+  removed, so only one field is maintained.
+- **Priority: high.** Only findings of the ongoing ad campaign go before it.
 
 ## 2. What it touches
 There is no scene work: the client builds the whole field in code (`PlotView`). The square model is built into these parts:
@@ -72,14 +81,14 @@ through the test.
   field's Coins per hour stay about today's. FF5 telemetry measures the real η.
 - **Pet radius:** `R(L) ≈ 2.5 + 0.8·L` studs, capped at about 14 (Lv 20). At Lv 2 / 5 / 8 it covers the area of today's 1 / 5 / 9
   squares (radius 3.1 / 6.9 / 9.3).
-- **Knock-ons, to decide in FF0:**
-  - **Barn:** it counts units, and small crops now give more, cheaper units. Count its capacity in square-equivalents, or raise it in
-    free mode.
-  - **Mastery:** stars count plants, so dense crops would master about 4× faster. Count area instead (footprint ÷ square).
+- **Knock-ons:**
+  - **Barn and mastery** keep counting plants (decided, §1). Small crops give more, cheaper units, so the barn fills faster and a dense
+    crop earns its stars up to about 4× faster. FF0 checks that against the economy targets (`economy.py check`) without changing the rule.
   - **Harvest taps:** more plants mean more taps. Free mode gets a drag-to-harvest stroke; the Wheelbarrow (D2) stays the paid
     harvest-all.
   - **Requests** are sized from the sale and adapt by themselves.
-  - **Crows:** at most 1 crop per absence, so a dense field loses relatively less. Accept that, or make crows eat by area.
+  - **Crows:** unchanged, at most 1 crop per absence, so a dense field loses relatively less. Accepted until crows and pests are
+    rethought (EV2f).
 - **Tools:** `economy.py` / `economy_ev.py` move to area units, with η as a parameter.
 
 ## 5. Dev account and admin switch
@@ -96,7 +105,7 @@ Each milestone follows the workflow: design check → hard acceptance checks →
 mode stays behind `ReleaseConfig` `FreeField` until FF5.
 
 **FF0 — Numbers and feel** (≈ 1–2 sessions)
-- Measure every crop's footprint and settle §4 (`R(L)`, η, barn, mastery, crows).
+- Measure every crop's footprint and settle §4 (`R(L)`, η, the area prices).
 - A throwaway Studio prototype on one plot, not committed:
   - placement feel with a mouse and in the phone emulator. 86 % of new players are on touch (FM campaign 1), so touch placement is
     first-class;
@@ -159,7 +168,9 @@ live field**)
 - **Other splits:** the FM5 wild-garden split needs an independent salt; log both, or run them one after the other.
 
 **FF6 — Decide** (≈ 1 session)
-- **Win:** new profiles get free mode; existing players are offered the switch, or switched.
+- **Win:** every profile goes to free mode. Existing players are switched at their next join (grid → free changes only the mode) and get
+  a one-time popup explaining the new field. The grid rules, the converter's grid side and `FieldSplit` are then removed (≈ 1 more
+  session), so only one field is maintained.
 - **Lose:** every free-mode profile is converted at its next join (FF2 converter); new profiles get the grid.
 
 ## 7. Cost
@@ -169,9 +180,3 @@ live field**)
   freeze** for the test window.
 - **Economy:** η comes from real play. A wrong guess moves field Coins per hour by roughly ± 15–25 % until the η telemetry corrects it.
 - **Data:** FF1 rewrites every live field, and a lost test rewrites every free field. Both follow TESTING.md (snapshot / fixture).
-
-## 8. Open questions (for FF0)
-- **Barn and mastery** in free mode: square-equivalents or area.
-- **Crows:** per crop or by area.
-- **On a win:** switch existing players, or offer the switch.
-- **Order:** where FF goes in the after-1.0 order.

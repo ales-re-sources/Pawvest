@@ -61,7 +61,8 @@ without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
 **After 1.0** (a drop every 1–2 weeks, EXPANSION §14; order provisional): **TR Fruit trees first** (the user, 2026-11-27), D2 Comfort shop (M7) with EV2c Sunshine, then M6b obby time
 calibration, D1 Critters, D3 Weekly, D4 Variants, D5 Kitchen, D6 Neighbours, D7 Pet depth, D8 World 4 (S9 / S10), D9 Estate, D10 Season 1;
-EV2d, EV2f and the HX1 build when they fit; FF (free field) when it fits: other field features freeze while its A/B test runs. **Accepted risk until EV2c:** the Tutorial repeat loop pays ~1 400 Coins / h (watch it in M6a
+EV2d, EV2f and the HX1 build when they fit. **FF (free field) has high priority** (the user, 2026-12-08): only findings of the ongoing ad
+campaign go before it; other field features freeze while its A/B test runs. **Accepted risk until EV2c:** the Tutorial repeat loop pays ~1 400 Coins / h (watch it in M6a
 telemetry).
 
 **Alongside, any time:** plant growth art (open crops and checks: PLANT_GROWTH; review = five snapshots, no animation capture), HX1 (design
@@ -364,21 +365,24 @@ obby (rare tree per world), two kinds in the first update: one stall tree and on
 - **Validation:** one playtest boot without errors; a tree aged by a fixture (snapshot first) shows the cap, a pick, regrowth, a Tending
   pick and a crow raid of one fruit; each new control through the real UI; a second client sees the tree and its fruit.
 
-### FF — Free field (after 1.0, order not set; design and scope: [FREE_FIELD.md](FREE_FIELD.md))
+### FF — Free field (high priority: only findings of the ongoing ad campaign go first; design and scope: [FREE_FIELD.md](FREE_FIELD.md))
 Target: a plant takes a small circle at a free spot on the open soil instead of a whole square, and a field pet covers a circle whose
-radius grows with its level. Squares stay what the player buys. The change ships as an A/B test against the grid.
+radius grows with its level. Squares stay what the player buys. The change ships as an A/B test against the grid. Why: players ignore
+the field, and a grid of squares may read as one of many similar garden games.
 
 Decided (the user, 2026-12-08):
 - each crop has its own footprint, and income is balanced per area;
 - free placement, no overlap;
 - only new profiles are split; if the free field loses, those fields convert back to one plant per square;
 - the pet radius grows smoothly with level;
-- admins (`Lekzdrh`) can switch their own field both ways, live or in Studio.
+- admins (`Lekzdrh`) can switch their own field both ways, live or in Studio;
+- the barn and mastery keep counting plants (each plant is still one manual harvest);
+- crows stay as they are until crows and pests are rethought (EV2f);
+- on a win, every existing player is converted, with a one-time popup, and the grid rules are removed.
 
 Cut into (about 11–18 sessions before the test; about $150–250 of ads for a readable split):
 - **FF0 Numbers and feel:**
   - footprints, the pet radius `R(L)`, the packing efficiency η;
-  - the barn, mastery and crows rules;
   - a throwaway prototype of touch and desktop feel and of dense-field Parts.
   - Done when the user approves.
 - **FF1 Positions in storage, grid mode only:**
@@ -398,7 +402,7 @@ Cut into (about 11–18 sessions before the test; about $150–250 of ads for a 
   - `FieldSplit` / `FieldPlace` / η telemetry;
   - independent of the FM5 split.
 - **FF6 Decide:**
-  - win: free mode for new profiles, and existing players offered the switch or switched;
+  - win: every profile switches to free mode at its next join with a one-time popup, then the grid rules are removed;
   - lose: free fields convert at their next join.
 
 ### HX1 — Hybrid plants: the breeding mechanic (design only; the build comes after 1.0)
