@@ -41,6 +41,8 @@ local SESSION_WAIT = 15 -- seconds to wait for the client's platform before Sess
 local AREA_INTERVAL = 1 -- seconds between samples of who stands on the garden island (idleArea) and of SessionTime
 local RATE_BASE, RATE_PER_PLAYER = 100, 15 -- events per minute and server (the API allows 120 + 20 × CCU per experience)
 local PLATFORMS = { touch = true, gamepad = true, keyboard = true }
+-- accounts whose events never reach AnalyticsService (the developer's own play would skew every dashboard); the debug print stays
+local EXCLUDED_USERS = { [9892673032] = true } -- Lekzdrh
 local DEATH_BUCKETS = { { 0, "0" }, { 2, "1-2" }, { 5, "3-5" }, { 10, "6-10" } } -- above the last: "11+"
 local STAR_BUCKETS = { { 0, "0" }, { 5, "1-5" }, { 15, "6-15" }, { 30, "16-30" } } -- above the last: "31+"
 local TIME_AREAS = { "garden", "stage", "tutorial", "hunt", "hub" } -- SessionTime's CF01, in send order
@@ -130,6 +132,9 @@ local function send(method: string, player: Player, ...)
 			shown[i] = describe(args[i])
 		end
 		print("[Telemetry]", method, player.Name, table.concat(shown, " "))
+	end
+	if EXCLUDED_USERS[player.UserId] then
+		return
 	end
 	local ok, err = pcall(function()
 		(AnalyticsService :: any)[method](AnalyticsService, player, table.unpack(args, 1, args.n))

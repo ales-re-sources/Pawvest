@@ -18,7 +18,7 @@ per day 2–4, session length 30 min – 2.5 h, online minutes between collects 
 
 ## Backend
 Roblox **AnalyticsService**, read in the Creator Dashboard (Analytics → Funnels, Progression, Economy, Custom events). No servers, no
-DataStore cost. Studio sessions are not recorded by the dashboard, so the attribute `TelemetryDebug = true` on `ServerScriptService` (read on every event, can be toggled during a playtest) prints every event as `[Telemetry] …`; without it the module is silent. Limits (reset daily):
+DataStore cost. The developer account Lekzdrh is excluded (`EXCLUDED_USERS` in `Telemetry.luau`, checked in `send`, the only AnalyticsService call; its events still print in debug). The dashboard cannot filter by user, so data from before the exclusion (Dec 7-8 2026 and earlier) stays in. Studio sessions are not recorded by the dashboard, so the attribute `TelemetryDebug = true` on `ServerScriptService` (read on every event, can be toggled during a playtest) prints every event as `[Telemetry] …`; without it the module is silent. Limits (reset daily):
 
 | Limit | Value |
 |---|---|
