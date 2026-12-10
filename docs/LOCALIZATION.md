@@ -72,7 +72,8 @@ changed, waiting for review; `ok` = reviewed) / `<lang>_en_hash` (the English th
   formula (`check` reports such cells). The hashes start with `h` so Excel keeps them as text.
 
 **Generated:** `python tools/loc.py build` writes `src/ReplicatedStorage/Strings/en.luau`, `cs.luau` and `qps.luau` (flat `["key"] = "text"`
-/ `{ plural forms }` tables, header "GENERATED", never edited by hand; committed, because Argon syncs them into Studio). `Locale.luau` reads only these.
+/ `{ plural forms }` tables, header "GENERATED", never edited by hand; committed, because Argon syncs them into Studio). `Locale.luau` reads only these, each on first use: a
+client loads English and its own language, the server English only, and `qps` only when someone picks it.
 
 **Pseudo-language `qps`:** generated from English: Czech-style accents (tests the glyphs), about 40 % longer (tests the space), wrapped in
 `[!! … !!]`; placeholders and rich-text tags stay intact. Selectable in the Settings row in Studio and by admins (`Locale.PseudoAllowed`).
