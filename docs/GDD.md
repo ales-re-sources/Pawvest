@@ -957,8 +957,9 @@ to the next gate after a finish, a "Next: <stage>" line in the results popup.
 ## 12. Sky and lighting
 - **Base look:** the free "Anime Clear Day" preset (IAMPOPO stylized pack, no scripts): its Sky, Atmosphere, Bloom, ColorCorrection,
   SunRays and DepthOfField (off) in `Lighting`, its Lighting values (latitude 41.7, cool ambient) and drifting 3D `Clouds` in
-  `Workspace.Terrain`, with the **"Vivid toy"** mood on top: ClockTime 12.8, crisp shadows (ShadowSoftness 0.1), Contrast 0.15,
-  Saturation 0.32, thinner Atmosphere (Density 0.18, Haze 0.6), Bloom 0.6 / threshold 1.1, Clouds cover 0.45. Scene-only (Studio); the
+  `Workspace.Terrain`, with our mood on top: ClockTime 12.8, crisp shadows (ShadowSoftness 0.1), thinner Atmosphere (Density 0.18,
+  Haze 0.6), Bloom 0.4 / threshold 1.1, Clouds cover 0.45, and a **natural grade** (ColorCorrection Saturation 0, Contrast 0.08, a light
+  warm tint `255, 250, 242`). Scene-only (Studio); the
   pack (its Clouds stored as attributes: a `Clouds` object anywhere in the place warns) with its "Midnight Aurora" preset and the
   pre-change Lighting (`_OriginalLighting`, for rollback) are kept in `ServerStorage.SkyPresets`.
 - **Stud clouds:** our own touch: ~33 blocky clouds built from stud blocks (flat, light blue-grey bottom layer, white puffs on top),
@@ -966,7 +967,12 @@ to the next gate after a finish, a "Next: <stage>" line in the results popup.
   client from a fixed seed (`StudClouds`, `SkyCloudsClient`), so they cost no streaming or server work; ~540 parts with no collision,
   query, touch or shadow. The whole field turns once in 40 min around the play area, timed by the server clock, so every player sees
   the same sky.
+- **Calm palette:** no scene colour above ~70 % saturation for large surfaces. Foliage greens were pure lime (95–100 %) and outshouted
+  everything even without a saturation boost; they were recoloured to 68 % of their saturation (+5 % value), e.g. `97, 149, 0` →
+  `119, 156, 50` (also `PlotView` `leaf`). Small accents (flowers, signs, gameplay markers) may stay bright: they read better against
+  a calm scene.
 - **Why:** the Lighting values change the look far more than the sky picture; this preset gave the clearest colours, and stud clouds
-  make the sky look built like the islands, which flat cartoon skyboxes do not.
+  make the sky look built like the islands, which flat cartoon skyboxes do not. A colour boost on top of a loud palette looked garish
+  (sea neon cyan, lime trees); a neutral grade with calmer greens keeps the colours alive without glare.
 - **Rules:** a stage's lighting never changes during a run (fair times); weather and time of day are garden / hub only (EXPANSION §9.1).
   The thumbnail tool snapshots and restores whatever Lighting holds, so it needs no change.

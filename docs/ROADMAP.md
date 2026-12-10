@@ -550,6 +550,6 @@ One line per milestone, newest first; the as-built design is in the doc named af
   `-menu-open` / `-menu-close`, `-inventory-open` / `-close`, `-positive-confirmation`, `-negative-error`, `-reward-collect`, `-equip` /
   `-unequip` (search `ui-simple`, Audio, Creator Store): candidates for panel open / close, buy result, error toasts, pet equip.
 - **Blink music:** a real track with its BPM instead of the metronome (S4).
-- **Sky and ambience** (the user, 2026-12-07; as built: GDD §12, Vivid toy + stud clouds): a sky / ambience per world (client preset
+- **Sky and ambience** (the user, 2026-12-07; as built: GDD §12): a sky / ambience per world (client preset
   switch on area change, fixed during a run; tested moods: warm "golden afternoon", lilac "pastel storybook"), night with the pack's
   Midnight Aurora when weather comes (EXPANSION §9.1), stud clouds on a phone (MU).
