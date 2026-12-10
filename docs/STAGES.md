@@ -194,8 +194,9 @@ same way: the two textures flicker (z-fighting). A 2-stud door in a 2-stud frame
   whole stage's static parts; hidden zones are skipped. Known: the gate and finish-arch clones every stage shares have overlapping arch stones.
 
 ### 2.4 Kit architecture
-- One client module (`ObstacleKit`) drives every tagged part through `CollectionService` (`BlinkBeam`, `Mover`, `Rotator`, `TiltPlate`,
-  `Crumble`, `ColourSwitch`, `Piston`, `Pendulum`, `WindZone`, …), configured by attributes on the Studio parts. No script copies per part.
+- One client module (`ObstacleKit`) drives every tagged part through `CollectionService` (`KitMover`, `KitTilt`, `KitBeam`, `KitPlate`,
+  `KitCrumble`, `KitSwitch`, `KitColorPlate`, `KitStep`, `KitButton`, `KitDoor`, `KitKill`, `KitIce`; zones, mazes and ghosts: `KitZone`,
+  `KitMazeWall`, `KitGhostZone`), configured by attributes on the Studio parts. No script copies per part.
 - **Carry**: when the character stands on a kit mover (downward raycast from the root), the client applies the mover's frame delta (move +
   rotation around the axis); a short air-carry (0.5 s) after jumping off. Other players see riders about 0.2 s behind a moving platform.
   Tilt plates need an explicit slide-off (freefall + downhill velocity) because `MaxSlopeAngle` is 89.

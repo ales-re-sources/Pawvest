@@ -6,7 +6,6 @@
 local OnboardConfig = {}
 
 OnboardConfig.Attribute = "Onboard"
-OnboardConfig.FunnelName = "GardenStart"
 
 -- the path (D5: no text boxes, no locked controls; every step is pointed at by a pulse or a marker)
 OnboardConfig.Path = {

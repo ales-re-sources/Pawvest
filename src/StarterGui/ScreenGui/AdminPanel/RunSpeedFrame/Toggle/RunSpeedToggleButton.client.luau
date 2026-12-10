@@ -1,6 +1,4 @@
 local toggle = script.Parent
-local frame = toggle.Parent
-local button = toggle -- Keep reference for compatibility
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = Players.LocalPlayer

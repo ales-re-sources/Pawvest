@@ -1,5 +1,5 @@
 -- Plot-position formula test (E1.0 check 2, E1a1 check 4, docs/ROADMAP.md). Run through the Studio MCP `execute_luau`:
---   * Edit: rays down from the corners of every plot floor and field (GardenConfig.PlotCFrame, the 12-square field PlotView
+--   * Edit: rays down from the corners of every plot floor and field (GardenConfig.PlotCFrame, the field PlotView
 --     draws behind it) must hit Workspace.Garden.Island; the rings are checked for overlap and the gap between plots (floor
 --     alone, and floor + field) and against the path from the bridge (Workspace.Garden.BridgePath);
 --   * Server and Client of one playtest: run it in both and compare the `hash` lines (same formula on both sides).

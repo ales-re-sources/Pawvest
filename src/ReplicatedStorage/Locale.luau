@@ -351,16 +351,4 @@ function Locale.SetText(label: any, text: string)
 	label.Text = text
 end
 
--- English keys that have no text in `lang` (tools/loc.py check is the full check; this one runs inside Studio)
-function Locale.Missing(lang: string): { string }
-	local list = {}
-	for key in english do
-		if (tables[lang] or {})[key] == nil then
-			table.insert(list, key)
-		end
-	end
-	table.sort(list)
-	return list
-end
-
 return Locale

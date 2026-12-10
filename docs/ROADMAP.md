@@ -50,7 +50,7 @@ Status levels: **Implemented** (code in `src/`, committed), **Studio-validated**
 (EV3, ST, E5, SH, FB, EG, FL, FD). **Not in 1.0:** obby time calibration (M6b; the obby stays as built), the comfort shop (D2: 1.0 ships
 without monetization), Sunshine (EV2c), World 4, the HX1 build.
 
-**Start here:** publish the current build before 2026-12-07 with the Bush Hunt, the FM3 arrow split and the stage panel on (Release switches); FM3 (ad test; FM1, FM2 and the arrow split are Studio-validated and wait for its new players; the FM4 Bush Hunt ships with it, the Water Garden's per-player water and bridge not checked with two clients); then **FM5 the wild garden** (BUSH_HUNT §11: the bee and rabbit prototype, split-tested on the next new-player cohorts); then **FF the free field** (FREE_FIELD.md; beside the Bush Hunt work, just below it in priority; only ad-campaign findings go before it); then the release gates below, MU first.
+**Start here:** FM3 (ad test; FM1, FM2 and the arrow split are Studio-validated and wait for its new players; the FM4 Bush Hunt ships with it, the Water Garden's per-player water and bridge not checked with two clients); then **FM5 the wild garden** (BUSH_HUNT §11: the bee and rabbit prototype, split-tested on the next new-player cohorts); then **FF the free field** (FREE_FIELD.md; beside the Bush Hunt work, just below it in priority; only ad-campaign findings go before it); then the release gates below, MU first.
 *Update this line whenever a milestone finishes.*
 
 **Road to 1.0** (in order):
@@ -163,7 +163,7 @@ pre-FM3 publish (the user, 2026-12-05: `ReleaseConfig` `StagePanel` on).
   warnings. The new-best path (`StageResults` sets `Best_` with the profile) is code-reviewed, not played (a finish writes the live
   profile). `Best_<stage>` player attributes (mirrored from `BestTimes`), every stage's Top-10 times replicated from the
   server's cached boards (no new DataStore reads), the client panel, and auto-pilot thumbnails (one computed camera per stage, the live
-  Lighting) uploaded and named in `StageConfig.thumb`. Acceptance: the panel slides in within the gate radius and out past it, on desktop
+  Lighting) uploaded and named in `StageConfig.Thumbs`. Acceptance: the panel slides in within the gate radius and out past it, on desktop
   and the phone emulator; each goal-line rule shown at least once (fixture or a live profile with those states, snapshot first); a new
   best time shows the next time the panel opens; Czech fits (wraps, no clipping); boot without errors.
 - **SP1 Row click travels (Implemented; Studio-validated on desktop and the iPhone 17 Pro landscape emulator 2026-12-05):** remote

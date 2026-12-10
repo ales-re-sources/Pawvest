@@ -9,7 +9,7 @@
 --   * texts: Countdown ("1:00:00"), GrowTime ("3 hours"), CropTitle (icon + name), GrowSecondsOn (with the Growth upgrade),
 --     KgText, BarnOf (seeds the barn holds), CrowLine (the crow forecast's text and colour, E4b);
 --   * ProgressBar + ProgressText: the growth bar with "42% · 3 h 40 min" inside (square card, hatchery rows);
---   * mastery (EV3b): Mastery, PlantsOf, IsUnlocked, Stars, MasteryLine, NextGoal (the tracker line's goal), QuestGot, QuestRows
+--   * mastery (EV3b): Mastery, PlantsOf, IsUnlocked, Stars, NextGoal (the tracker line's goal), QuestGot, QuestRows
 --     (the quest's pieces with Bring buttons: seed stall and Goals panel);
 --   * crop upgrades (EV3c): PointsOf, FreePoints, CropsWithPoints, SalePrice, OpenCropPage (CropPageClient's hook), StarButton (a row's
 --     ★ brick that opens the crop page, "★+" while a point is free);
@@ -529,20 +529,6 @@ function GardenUi.Stars(field, crop): string
 	end
 	local level = CropConfig.MasteryLevel(crop, GardenUi.PlantsOf(field, crop), GardenUi.PointsOf(field, crop))
 	return if level > 0 then " ★" .. level else ""
-end
-
--- The crop's mastery line ("Mastery ★1: 32 / 75", "Mastery ★3: complete"), nil for a rare crop.
-function GardenUi.MasteryLine(field, crop): string?
-	if crop.rare then
-		return nil
-	end
-	local n = GardenUi.PlantsOf(field, crop)
-	local level = CropConfig.MasteryLevel(crop, n, GardenUi.PointsOf(field, crop))
-	local need = CropConfig.LevelsOf(crop)[level + 1]
-	if not need then
-		return Locale.T("field.mastery.max", { level = level })
-	end
-	return Locale.T("field.mastery.line", { level = level, have = n, need = need })
 end
 
 -- EV3c: the crop's points from the state ({ Value = 2, … }; nil = none).

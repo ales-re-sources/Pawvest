@@ -369,7 +369,6 @@ gatepanel.goal.top10free,"World gate stage panel, goal line with Gold while the 
 gatepanel.goal.next,"World gate stage panel, goal line inside the Top 10: the gap to the next place up; {rank} = that place (number), {gap} = seconds with one decimal",#{rank} is {gap} s faster,#{rank} je o {gap} s rychlejší,new,h198be3f3
 gatepanel.goal.record,"World gate stage panel, goal line when the player holds the stage's record (#1 on the Top 10)",You hold the record!,Rekord je tvůj!,new,h8d46fe1c
 garden.sign.plotFree,Sign of a garden plot nobody owns right now (an owned plot shows the owner's name),Free plot,Volný pozemek,new,h456835a7
-garden.sign.incubator.locked,Status above an incubator not bought yet; the number is on its physical plate,🔒 Locked,🔒 Zamčeno,new,h5dfd31c3
 garden.sign.incubator.empty,Status above a bought incubator without an egg; the number is on its physical plate,Empty,Prázdný,new,hc1e47bd8
 garden.sign.likes,"Plot sign, bottom line under the owner's name (SH), centred with a gap before the crop-of-the-week count: likes the plot got from other players in all, the number first and a heart, no word (the user's pick 2026-11-24); {count} = the number",{count}❤,{count}❤,new,hefe8aad1
 garden.sign.ribbons,"Plot sign, bottom line under the owner's name (SH): how many times the owner grew a week's biggest crop of some kind in the Harvest Hall (Síň sklizně; 🏆 like the Hall's title); {count} = the number, ""3×"" = three times; keep it short, the same for boys and girls",🏆 {count}× crop of the week,🏆 {count}× největší úroda týdne,new,h33922b51
@@ -427,7 +426,6 @@ sign.garden.sub,Hub sign pointing to the pet garden (second line),over the bridg
 sign.hub.sub,"Garden sign pointing back to the hub, under the hub's name",stages this way,úrovně tímto směrem,new,h3b9bcf33
 sign.start,"Start line sign at a stage gate, the tutorial and the key arena (capitals)",START,START,new,h718ab2ee
 sign.finish,Label of a stage's finish portal,Finish,Cíl,new,hf25ee280
-sign.exit,Exit sign of the key arena (capitals),EXIT,VÝCHOD,new,h1aab843f
 sign.hubPortal,"Label of a portal that leads back to the hub (tutorial, worlds); not the hub's name",Hub,Zpět,ok,hf7bf415c
 sign.welcome,Welcome board in the tutorial,Welcome!,Vítej!,ok,h258fd7ce
 sign.giveUp.title,"Wooden sign on the checkpoint before the end of Stage 5 (title line, two short lines in big letters); hints that the stage is hard",Too tough?,Moc těžké?,new,hdd71c48b
@@ -449,8 +447,6 @@ field.seed.questHint,"Seed stall row of a quest crop and the Goals panel's next-
 field.quest.piece,"Seed stall, quest row under a locked crop: one crop the quest needs; {got} / {need} = brought so far / needed, {have} = how many the barn holds",Brought {got} / {need} · You have {have},Přineseno {got} / {need} · Máš {have},new,h6dba8198
 field.quest.bring,"Seed stall, quest row: button that hands in the crops from the barn (short, a narrow brick)",Bring,Přines,new,h0282c301
 field.quest.done,"Seed stall, quest row: this crop is fully handed in (replaces the Bring button)",✓ Done,✓ Hotovo,new,h29a2b0f1
-field.mastery.line,"Seed stall row and barn row, extra line: the crop's mastery; {level} = stars so far (0-3), {have} = plants of it grown, {need} = plants for the next star (Czech: Mistrovství)",Mastery ★{level}: {have} / {need} grown,Mistrovství ★{level}: vypěstováno {have} / {need},new,h0be9858a
-field.mastery.max,"Seed stall row and barn row, extra line: the crop has all its stars; {level} = 3",Mastery ★{level}: complete,Mistrovství ★{level}: hotovo,new,h28b468e7
 field.toast.masteryUp,"Harvest toast, extra line: the crop got a mastery star; {crop} = crop name, {level} = its new star count (1-3)",{crop} ★{level}!,{crop} ★{level}!,new,h22208253
 field.cropPage.points[one],Crop page (EV3c) and the Goals panel's Upgrades row: upgrade points of this crop still to spend; {count} = points (1-3). Form for 1,{count} point to spend,{count} bod k utracení,new,hfbc4a926
 field.cropPage.points[few],Form for 2-4 (Czech only),,{count} body k utracení,new,hfbc4a926
@@ -625,7 +621,6 @@ field.reason.aptitude,Refused: the pet has neither the Tending nor the Pest-cont
 field.reason.slots,Refused: every field pet slot is used,All field pet slots are in use,Všechna místa pro mazlíčky jsou obsazená,new,hd52f20d6
 field.reason.slotsMaxed,Refused: every field pet slot is already bought,You have every field pet slot already,Už máš všechna místa pro mazlíčky,new,h34ec9412
 pets.reject.field,Refused in the Pets panel and on the pet page: the pet works on a field square (the pet page has a Remove from field button),Works on the field: remove it from the field first,Pracuje na poli: nejdřív ho odeber z pole,new,h0a137ac8
-pets.guard,"Pet row and field pet labels, after "" · "": the pet's Pest-control level",Pest control {level},Hlídání {level},new,h47c8fa98
 petDetail.where.equipped,"Pet detail page, header: the pet is equipped (follows the player)",✔ With you,✔ Je s tebou,new,hc67d5235
 petDetail.where.field,"Pet detail location: assigned to own field, no square number",🌱 Working on your field,🌱 Pracuje na tvém poli,new,h8b9ef07b
 petDetail.where.resting,"Pet detail page, header: the pet is neither equipped nor working",💤 Resting,💤 Odpočívá,new,hf1d011c8

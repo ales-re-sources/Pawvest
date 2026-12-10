@@ -68,7 +68,6 @@ seedsSection.Parent = ui.content
 sellSection.Parent = ui.content
 
 local TABS_TOP = 44 -- under the title strip
-local CONTENT_TOP = 46 -- initial tab position; render follows the live header height
 local tabs = GardenUi.Create("Frame", {
 	Name = "Tabs",
 	Position = UDim2.new(0, 8, 0, TABS_TOP),

@@ -2,9 +2,9 @@
 -- A stage with an unlock rule is open when the player has the required medal on the previous stage (the bar, derived
 -- from PlayerProfile.Medals every time, never stored) or bought it once for Coins (PlayerProfile.UnlockedStages).
 -- Times or medals recorded on the locked stage itself do not open it (no grandfathering); admins follow the same rules.
--- The state is mirrored to Unlocked_<folder> player attributes for the portal faces and the unlock popup.
+-- The state is mirrored to Unlocked_<folder> player attributes for the portal faces and the gate prompts.
 -- Remotes are created here in ReplicatedStorage.UnlockRemotes: Buy (client → server: stageKey; the price is never sent),
--- Result (server → client: stageKey, ok, reason?) and Locked (server → client: stageKey; a locked portal was touched).
+-- Result (server → client: stageKey, ok, reason?).
 -- StageUnlocks.Changed (player) fires after every re-check of a player's unlocks (TalentService grants world rewards on it).
 
 local Players = game:GetService("Players")
@@ -17,8 +17,8 @@ local PlayerProfile = require(ServerScriptService.PlayerProfile)
 local Remotes = require(ServerScriptService.Remotes)
 local RateLimit = require(ServerScriptService.RateLimit)
 
-local _, remotes = Remotes.Folder("UnlockRemotes", { "Buy", "Result", "Locked" })
-local buyEvent, lockedEvent = remotes.Buy, remotes.Locked
+local _, remotes = Remotes.Folder("UnlockRemotes", { "Buy", "Result" })
+local buyEvent = remotes.Buy
 local reject, succeed = Remotes.Results(remotes.Result)
 local allow = RateLimit.new(0.25) -- seconds between requests per player
 
@@ -59,11 +59,6 @@ function StageUnlocks.IsWorldOpen(player: Player, world): boolean?
 		end
 	end
 	return if loading then nil else false
-end
-
--- Opens the unlock popup on the player's client.
-function StageUnlocks.ShowLocked(player: Player, stage)
-	lockedEvent:FireClient(player, stage.key)
 end
 
 local function publish(player: Player)

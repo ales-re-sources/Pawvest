@@ -35,7 +35,6 @@ local PAD_LEFT, PAD_RIGHT, PAD_Y = 10, 8, 6 -- a row's UIPadding
 local COLOR_BUY = StudStyle.Colors.Green
 local COLOR_LOCKED = StudStyle.Colors.Grey
 local COLOR_TAB = StudStyle.Shade(StudStyle.PanelColors.SkillsPanel, 0.6)
-local COLOR_INFO = StudStyle.Text.Info
 
 local UPGRADE_KEYS = {
 	Growth = { name = "field.upgrade.growth", effect = "field.upgrade.growth.effect", max = "field.upgrade.growth.max" },

@@ -280,12 +280,10 @@ StageConfig.Worlds = {
 		unlock = { world = 3, stars = 10 }, unlockPrice = 6000 },
 }
 StageConfig.WorldByGate = {}
-StageConfig.WorldByName = {}
 StageConfig.WorldByFolder = {}
 for index, world in StageConfig.Worlds do
 	world.index = index
 	StageConfig.WorldByGate[world.gate] = world
-	StageConfig.WorldByName[world.name] = world
 	StageConfig.WorldByFolder[world.folder] = world
 end
 

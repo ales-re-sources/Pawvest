@@ -253,18 +253,14 @@ function StageScripts.ReturnGate(script: LuaSourceContainer)
 	})
 end
 
--- A hub stage portal: a locked stage (GDD §3) does not teleport, the client shows the requirement and price instead.
+-- A hub stage portal: a locked stage (GDD §3) does not teleport; its door's gate prompt (GatePrompts) offers the unlock.
 function StageScripts.HubPortal(script: LuaSourceContainer)
 	local hubPortal = script.Parent :: Instance
 	local stage = StageConfig.ByHubPortal[hubPortal.Name]
 	local target = (workspace :: any)[stage.folder].LandingPad.TeleportDestination
 	portalTouch((hubPortal :: any).Portal, {
 		allow = function(player)
-			local unlocked = StageUnlocks.IsUnlocked(player, stage)
-			if unlocked == false then
-				StageUnlocks.ShowLocked(player, stage)
-			end
-			return unlocked
+			return StageUnlocks.IsUnlocked(player, stage)
 		end,
 		destination = function()
 			return target.CFrame + Vector3.new(0, 5, 0)

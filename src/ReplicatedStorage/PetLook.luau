@@ -191,9 +191,6 @@ local TEXTURE_MATERIALS = {
 	Enum.Material.Pebble,
 	Enum.Material.Ice,
 }
-PetLook.HueJitter = HUE_JITTER
-PetLook.SatJitter = SAT_JITTER
-PetLook.ValueJitter = VALUE_JITTER
 
 export type Variant = {
 	hue: number,
@@ -474,7 +471,6 @@ local ACCESSORIES: { [string]: { skip: { [string]: boolean }, build: (Dress) -> 
 }
 local ACCESSORY_ORDER = { "Crown", "Scarf", "Wings", "Horns", "FlameTail" }
 local ACCESSORY_FORBIDDEN = { { "Crown", "Horns" } } -- both sit on top of the head
-PetLook.AccessoryIds = ACCESSORY_ORDER
 
 function PetLook.AccessoryAllowed(kind: string, id: string): boolean
 	local def = ACCESSORIES[id]

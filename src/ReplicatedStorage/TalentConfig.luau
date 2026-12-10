@@ -62,10 +62,6 @@ function TalentConfig.AttributeName(id: string): string
 	return "Talent_" .. id
 end
 
-function TalentConfig.MaxLevel(id: string): number
-	return #TalentConfig.ById[id].costs
-end
-
 -- Clamps whatever is stored or replicated to a valid whole level (corrupt data counts as 0).
 function TalentConfig.ClampLevel(id: string, level: any): number
 	local talent = TalentConfig.ById[id]
@@ -118,11 +114,6 @@ end
 -- True when the talent resets a lost (falling) character to its checkpoint (level 2).
 function TalentConfig.HasFallReset(level: number): boolean
 	return level >= 2
-end
-
--- Name of `level` of a talent with per-level names (English fallback; players see Locale.TalentName), else its name.
-function TalentConfig.LevelName(talent: Talent, level: number): string
-	return talent.names and talent.names[math.clamp(level, 1, #talent.names)] or talent.name
 end
 
 -- Dash (S7, STAGES §7.10): a flat burst in the air, once per air time. Long Dash (level 2, S8.2, STAGES §7.12) lasts longer

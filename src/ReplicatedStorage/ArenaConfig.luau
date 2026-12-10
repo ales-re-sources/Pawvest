@@ -35,14 +35,4 @@ ArenaConfig.OpenedAttribute = "ArenaOpened" -- gates the player has opened
 ArenaConfig.Encode = IdSet.Encode
 ArenaConfig.Decode = IdSet.Decode
 
--- True when `set` holds every key the exit needs.
-function ArenaConfig.HasAllKeys(set: { [string]: boolean }): boolean
-	for _, id in ArenaConfig.Keys do
-		if not set[id] then
-			return false
-		end
-	end
-	return true
-end
-
 return ArenaConfig

@@ -460,7 +460,6 @@ local function fieldOf(player: Player, profile)
 	GardenRequests.Fill(player, garden)
 	return field, open
 end
-GardenField.FieldOf = fieldOf
 
 -- Garden.Cart for today (a new day starts with nothing bought), and the key under which offer `offer` counts.
 local function cartToday(garden)
