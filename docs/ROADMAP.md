@@ -76,9 +76,6 @@ publish. Studio-validated (2026-12-05: both states in a playtest, no errors or w
 | Switch | Off in the published game | Release |
 |---|---|---|
 | `BushHunt` | `BushHunt` and `WaterGarden` folders, the hub's `HuntPortal` and `ObbySign` go to ServerStorage on boot (HuntService); no `Hunt` remotes; HuntClient does not run; no FM3 arrow split | **on** (the user, 2026-12-06: ships with the pre-FM3 publish, with the arrow split) |
-| `StagePanel` | WorldGatePanel does not run; HomeService ignores `GoStage` (Best_ / Board_ replication stays: unseen data) | **on** (the user, 2026-12-05: ships with the pre-FM3 publish) |
-| `GoldenBonsai` | GoldenApplePlant draws the gold round crown (FruitTree) instead of the Cloud bonsai (BonsaiTree); art only, no saved data | **on** (the user, 2026-12-07: art approved, ships with the next publish) |
-| `AppleOrchard` | ApplePlant draws the round crown (FruitTree) instead of the open staked orchard tree (OrchardTree); art only, no saved data | **on** (the user, 2026-12-07: art approved, ships with the next publish) |
 
 ### FM — First minute and Tutorial (from ad campaign 1, 2026-11-28/29)
 **Measured** (Sponsored Ads, $20, 260 new players, ages 16+ only; profiles + Creator Dashboard): 86 % of new players on touch (tablets

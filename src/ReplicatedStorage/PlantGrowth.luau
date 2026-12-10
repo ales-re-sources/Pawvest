@@ -1,7 +1,7 @@
 -- Shared plant-art entry point. A crop animates when ReplicatedStorage holds a recipe module named `<crop id>Plant`
 -- (the same convention as PlantGrowthReview) that is not marked `Draft = true` (a draft shows only in the reviewer).
 -- Recipes provide new(parent, soilCFrame, seed, sizeFactor?), BuildProxy, RingHeight, and a plant object with model,
--- SetGrowth(0..1) and Destroy() (emit-style recipes: PlantKit.recipe). A fruit tree's plant also has SetTree (FruitTree).
+-- SetGrowth(0..1) and Destroy() (emit-style recipes: PlantKit.recipe). A fruit tree's plant also has SetTree (OrchardTree, BonsaiTree).
 local CropConfig = require(script.Parent.CropConfig)
 
 local recipes = {}

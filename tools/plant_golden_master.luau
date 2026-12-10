@@ -4,9 +4,8 @@
 -- cases and six growths (including a step back), then its proxies at stages 1-3 and its ring height, and hashes every Part's
 -- name, class, size, CFrame, colour, transparency, reflectance, variant, shadow and PlantRole / FruitSlot, plus fruit slots and
 -- particle emitters. Leaves nothing behind. Draft recipes are skipped (not registered); a crop without a recipe prints "none".
--- Release switches follow Studio (all on); set the Workspace attribute ReleasePreview = true first to hash the published look.
 local ONLY = nil -- e.g. { "Cucumber", "SweetPotato" } to hash only these crops
-local SHARED = { PlantKit = true, PlantGrowth = true, FruitTree = true, BonsaiTree = true, OrchardTree = true, TreeFruit = true, ReleaseConfig = true }
+local SHARED = { PlantKit = true, PlantGrowth = true, BonsaiTree = true, OrchardTree = true, TreeFruit = true }
 
 local RS = game:GetService("ReplicatedStorage")
 local old = RS:FindFirstChild("GoldenTmp")

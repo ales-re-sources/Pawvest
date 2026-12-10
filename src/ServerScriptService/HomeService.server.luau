@@ -7,12 +7,15 @@
 -- the server requires the player to stand at that world's hub gate and the world to be open for them (walking in would reach the
 -- same courtyard; a locked stage's own gate stays shut there).
 -- Each remote has its own cooldown (a shared one swallowed Home right after Garden).
+-- At boot the Studio-only kit test stations (Workspace.KitLab) go to ServerStorage in the published game (and in a ReleasePreview
+-- playtest): players could see them across the water from World 3, but they are not part of any stage.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
-local StageConfig = require(ReplicatedStorage.StageConfig)
 local ReleaseConfig = require(ReplicatedStorage.ReleaseConfig)
+local StageConfig = require(ReplicatedStorage.StageConfig)
 local GardenPlots = require(ServerScriptService.GardenPlots)
 local Remotes = require(ServerScriptService.Remotes)
 local RateLimit = require(ServerScriptService.RateLimit)
@@ -22,6 +25,11 @@ local TimerHandler = require(workspace.Handlers.PlayerTimerHandler)
 
 local COOLDOWN = 0.5 -- seconds per player and button: only stops double-click spam, chained hops (stage gate → hub) must feel instant
 local GATE_REACH = 30 -- studs from the hub gate for GoStage: the panel closes at 18, the rest is room for lag
+
+local kitLab = workspace:FindFirstChild("KitLab")
+if kitLab and ReleaseConfig.Published() then
+	kitLab.Parent = ServerStorage
+end
 
 local goHomeEvent = Remotes.Add(ReplicatedStorage, "GoHome")
 local goGardenEvent = Remotes.Add(ReplicatedStorage, "GoGarden")
@@ -70,7 +78,7 @@ goHomeEvent.OnServerEvent:Connect(function(player)
 end)
 
 goStageEvent.OnServerEvent:Connect(function(player, stageKey)
-	if type(stageKey) ~= "string" or not ReleaseConfig.On("StagePanel") then
+	if type(stageKey) ~= "string" then
 		return
 	end
 	local stage = StageConfig.ByKey[stageKey]

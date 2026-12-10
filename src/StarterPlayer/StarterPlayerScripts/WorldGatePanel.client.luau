@@ -13,9 +13,6 @@ local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
-if not require(ReplicatedStorage:WaitForChild("ReleaseConfig")).On("StagePanel") then
-	return -- not released (HomeService ignores GoStage by the same switch)
-end
 local StageConfig = require(ReplicatedStorage:WaitForChild("StageConfig"))
 local StudStyle = require(ReplicatedStorage:WaitForChild("StudStyle"))
 local UiKit = require(ReplicatedStorage:WaitForChild("UiKit"))

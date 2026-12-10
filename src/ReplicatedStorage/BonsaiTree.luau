@@ -1,11 +1,11 @@
 -- The Golden apple's Cloud bonsai (docs/plants/APPLE_TREE.md → Golden apple): a thick S-curved trunk with exposed roots and
 -- five elbowed branches, each ending in a flat cloud pad of leaves at its own height (a wide flat base, a smaller layer on top,
--- a gold highlight); the apples hang in pairs under the four lower pads. Same interface as FruitTree (PlotView, PlantGrowth
+-- a gold highlight); the apples hang in pairs under the four lower pads. Same interface as OrchardTree (PlotView, PlantGrowth
 -- and the reviewer use either): two growths, the structure (sapling -> mature; a pick never resets it) and the fruit slots
 -- (CropConfig tree.Cap, at most 8): `fruit` ripe apples on slots 1..fruit and the next one growing on slot fruit + 1.
 -- The slots bloom and fruit through TreeFruit: each apple starts as a blossom at its own spot.
 -- Parts: 4 trunk + 3 knots + 5 roots + 5 pads x (2 branch rods + 7 leaf clumps) + TreeFruit.PARTS per fruit slot.
--- Authored at the 1 x 1 size and scaled by SCALE when emitted (a 2 x 2 block), like FruitTree.
+-- Authored at the 1 x 1 size and scaled by SCALE when emitted (a 2 x 2 block), like OrchardTree.
 local PlantKit = require(script.Parent.PlantKit)
 local CropConfig = require(script.Parent.CropConfig)
 local TreeFruit = require(script.Parent.TreeFruit)

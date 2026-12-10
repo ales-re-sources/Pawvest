@@ -18,7 +18,7 @@ Testing. **Read this before any playtest, bot run or DataStore write.**
 - Never `require` a client module that starts itself (GardenView, PetClient …), even indirectly through GardenSummary, from the MCP `Client`
   context: it runs a second copy (a second Workspace.GardenView with every plot drawn twice). Read their drawn instances or GUIs instead.
 - **Published-game preview:** Workspace attribute `ReleasePreview` = true (set in Edit, before the playtest) makes Studio run every
-  `ReleaseConfig` switch as published; remove it afterwards.
+  `ReleaseConfig` switch as published (and hides `KitLab`); remove it afterwards.
 - `require` in the **Edit** context caches a ModuleScript across calls (may return the old version after a disk change): check `.Source`, or
   test in a playtest.
 - Don't `require` PlayerProfile from the MCP command context during a playtest (a second copy that also saves).

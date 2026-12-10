@@ -1,11 +1,11 @@
 -- The Apple's open orchard tree (docs/plants/APPLE_TREE.md → Apple: orchard tree), after a real young apple tree: a thin trunk
 -- tied to a stake, seven thin scaffold branches fanning up and out (one hangs low with fruit) plus a leader, each with a side
 -- twig; small leaf clusters along every branch leave the crown open, and the apples hang all through it. Same interface as
--- FruitTree (PlotView, PlantGrowth and the reviewer use either): the structure (sapling -> mature; a pick never resets it) and
+-- BonsaiTree (PlotView, PlantGrowth and the reviewer use either): the structure (sapling -> mature; a pick never resets it) and
 -- the fruit slots (CropConfig tree.Cap, at most 8), which bloom and fruit through TreeFruit (each apple starts as a blossom at
 -- its own spot).
 -- Parts: trunk, 3 roots, stake, tie + 7 branches x (3 rods + 9 leaf clusters) + TreeFruit.PARTS per fruit slot.
--- Authored at the 1 x 1 size and scaled by SCALE when emitted (a 2 x 2 block), like FruitTree. The stake is rigid: full size
+-- Authored at the 1 x 1 size and scaled by SCALE when emitted (a 2 x 2 block), like BonsaiTree. The stake is rigid: full size
 -- from planting.
 local PlantKit = require(script.Parent.PlantKit)
 local CropConfig = require(script.Parent.CropConfig)

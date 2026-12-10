@@ -12,12 +12,11 @@ scaled × 1.6 when emitted (apples × 1.3, the crown spread × 1.1): about 11–
 5.1-stud radius of the block's middle (the block's edge is 5.5).
 Rejected: **B open vase** (apples in the open middle, easiest to count) and **C tiered** (storybook stacked tiers).
 
-The **Golden apple** is the same tree in another palette (Ales's choice): gold apples, warmer leaves and bark; both trees hold 8 fruit. One recipe, [`FruitTree`](../../src/ReplicatedStorage/FruitTree.luau); `ApplePlant` / `GoldenApplePlant` only pass the palette. Both are redrawn (below): the round crown stays only behind the switches.
+The **Golden apple** is the same tree in another palette (Ales's choice): gold apples, warmer leaves and bark; both trees hold 8 fruit. One recipe, `FruitTree`; `ApplePlant` / `GoldenApplePlant` only passed the palette. Both were redrawn (below), and `FruitTree` was removed (git keeps it).
 
 ## Redraw: orchard Apple, bonsai Golden apple, bloom (approved)
 
-Both trees get a new shape (approved by the user, 2026-12-07; `ReleaseConfig` `AppleOrchard` and `GoldenBonsai` on). With a switch
-off the tree is the round crown above (`FruitTree`, unchanged). Both new builders keep `FruitTree`'s interface
+Both trees get a new shape (approved by the user, 2026-12-07). Both builders keep the round crown's interface
 (`SetTree`, `SetGrowth`, `fruitSlots`, `BuildProxy` with fruit) and share the fruit slots and the bloom,
 [`TreeFruit`](../../src/ReplicatedStorage/TreeFruit.luau).
 
@@ -30,7 +29,7 @@ hang the empty slots keep their fruitlets; a pick back to bare blooms again. Slo
 blossoms show from the side and from above. Reviewer life (`TreeFruit.setGrowth`): mature by 45%, bloom and first apple to 65%, the
 other seven to 100% (the 50% still is in full bloom). 8 Parts per slot (stalk, apple, facet, shine, leaf, two petal plates, centre).
 
-### Apple: orchard tree (behind `AppleOrchard`)
+### Apple: orchard tree
 
 The user's pick (study "Apple v2", [still](../art/apple/reshape-apple-v2.jpg)), after a photo of a real young apple tree: a thin
 trunk tied to a full-height stake, seven thin scaffold branches fanning up and out (one low limb) plus a leader, each with a side twig;
@@ -46,7 +45,7 @@ small leaf clusters along every branch leave the crown open. Recipe [`OrchardTre
   5.11 over six seeds × three masses × 101 ages. Proxy 25 / 58 / 74 Parts. Fixed ring height 13.4, review framing 12.2.
   [Five stills](../art/apple/orchard-growth.jpg) (0 / 20 / 50 / 75 / 100%, seed 1), [bloom](../art/apple/orchard-bloom.jpg).
 
-### Golden apple: Cloud bonsai (behind `GoldenBonsai`)
+### Golden apple: Cloud bonsai
 
 Chosen by Ales from three richer static studies ([row](../art/apple/reshape-row.jpg), `golden_apple_ripe_studies.luau`): a thick
 S-curved trunk with five exposed roots and five elbowed branches, each ending in a flat cloud pad (three wide flat base clumps, three
