@@ -371,30 +371,35 @@ Decided (the user, 2026-12-08):
 - each crop has its own footprint, and income is balanced per area;
 - free placement, no overlap;
 - only new profiles are split; if the free field loses, those fields convert back to one plant per square;
-- the pet radius grows smoothly with level;
+- Tending and Pest Control reach each grow with every level of that aptitude through level 20;
 - admins (`Lekzdrh`) can switch their own field both ways, live or in Studio;
 - the barn and mastery keep counting plants (each plant is still one manual harvest);
 - crows stay as they are until crows and pests are rethought (EV2f);
 - on a win, every existing player is converted, with a one-time popup, and the grid rules are removed.
 
-Cut into (about 11–18 sessions before the test; about $150–250 of ads for a readable split):
+Estimated at 11–18 sessions before the test, with a provisional ad budget of $150–250.
 - **FF0 Numbers and feel:**
-  - footprints, the pet radius `R(L)`, the packing efficiency η;
-  - a throwaway prototype of touch and desktop feel and of dense-field Parts.
+  - settle footprints, packing efficiency η and the pet radius curve against today's grid reach (own square at levels 1–7, plus at
+    8–13, 3 × 3 at 14–20);
+  - on a phone, a newcomer with the four starter seeds can plant two potatoes close together, tell them apart and harvest the
+    intended one. Compare what selling all four buys in each mode. Also check mouse placement and dense-field Part counts.
   - Done when the user approves.
 - **FF1 Positions in storage, grid mode only:**
   - a profile migration, squares → positions;
   - the server, the plot feed and the readers switch to the shared `FieldGeometry`;
   - nothing visible changes.
-  - Done when a migrated live snapshot behaves identically.
+  - Done when a migrated live snapshot behaves identically, including a pet sharing a crop's square and reach through one corner of a tree.
 - **FF2 Free-mode server:**
   - validation, the pet radius, area economy (`economy.py` pinned);
-  - the free → grid converter, the admin switch with `FieldBackup`.
-  - Done when fixtures go grid → free → grid with nothing lost.
+  - admins switch their own field both ways using the normal conversion rules. On grid → free, keep the crop and move a pet
+    sharing its square nearby, or return it to the collection if the field is full.
+  - Check both directions on fixtures, including a full field. Account for every plant and pet and grant each refund exactly once.
 - **FF3 Free-mode client:** ghost placement with soft snap, picking, the plant card, drag-harvest, rings, circle reach outlines, pet
   idle, texts. Done when every control has passed through the real UI on desktop and the phone.
 - **FF4 Density performance:** 8 dense plots on desktop and the phone, with proxies and art scaled to footprints if needed.
 - **FF5 A/B launch:**
+  - primary outcome is the share of all assigned newcomers in each group who plant and then harvest during their first session.
+    Include players who never reach the garden. Session length, return and field Coins per hour are secondary;
   - a sticky salted-hash group stored at profile creation;
   - `FieldSplit` / `FieldPlace` / η telemetry;
   - independent of the FM5 split.
